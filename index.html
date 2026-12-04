@@ -298,7 +298,7 @@ if(!M.pk)M.pk=['護照','日圓現金','信用卡','行動電源','保暖內衣'
 const LN={pk:['🧳 行李清單','例如：充電線'],sh:['🛍 購物清單','例如：六花亭奶油夾心餅乾'],todo:['✅ 待辦清單','例如：預約乃之風接駁']};
 function rMemo(){$('#memoBox').innerHTML=`<div class="side-card"><h3>📝 備忘錄</h3><textarea id="memo" placeholder="訂位、集合時間、想買的伴手禮…">${esc(M.memo)}</textarea></div>`+Object.entries(LN).map(([k,[h,ph]])=>{const L=M[k]||[];return `<div class="side-card"><h3>${h} <small>${L.filter(x=>x.d).length}/${L.length}</small></h3><div class="ex"><input id="l_${k}" placeholder="${ph}"><button class="pri" data-ladd="${k}">新增</button></div>${L.map((t,i)=>`<div class="row"><button class="icon-btn" data-lt="${k}|${i}">${t.d?'✓':'○'}</button><div class="g" style="${t.d?'text-decoration:line-through;opacity:.6':''}">${esc(t.t)}</div><button class="icon-btn" data-ld="${k}|${i}">${AR==='l'+k+i?'確定？':'×'}</button></div>`).join('')}</div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if(d.ladd){const t=document.getElementById('l_'+d.ladd).value.trim();if(!t)return;(M[d.ladd]=M[d.ladd]||[]).push({t,d:false});sv();rMemo()}
+if(d.ladd){const t=document.getElementById('l_'+d.ladd).value.trim();if(!t)return;(M[d.ladd]=M[d.ladd]||[]).push({t,d:false,w:window.__ownNew?window.__ownNew():2});sv();rMemo()}
 else if(d.lt){const[k,i]=d.lt.split('|');M[k][i].d=!M[k][i].d;sv();rMemo()}
 else if(d.ld){const[k,i]=d.ld.split('|');if(!armed('l'+k+i,rMemo))return;M[k].splice(+i,1);sv();rMemo()}});
 document.addEventListener('keydown',e=>{const id=e.target.id||'';if(e.key==='Enter'&&!e.isComposing&&id.startsWith('l_')){const q=document.querySelector(`[data-ladd="${id.slice(2)}"]`);if(q)q.click()}});
@@ -533,7 +533,7 @@ if(d.sted!==undefined){toSel('f_sm',['無早餐','含早餐','早餐待確認','
 const SUG={pk:['護照','日圓現金','暖暖包','保暖手套','防滑鞋套','保濕乳液','護唇膏','轉接頭','洗衣袋','口罩','常備藥','折疊傘'],sh:['白色戀人','六花亭奶油夾心餅','北菓樓泡芙','LeTAO 起司蛋糕','Royce 生巧克力','薯條三兄弟','昆布','鮭魚卵','合利他命','牛奶糖','泡麵','護手霜']};
 function rMemo(){if(MT==='todo')MT='memo';const T=[['memo','📝 備忘'],['pk','🧳 行李'],['sh','🛍 購物']];let body;if(MT==='memo')body=`<div class="side-card"><h3>📝 備忘錄</h3><textarea id="memo" style="width:100%;min-height:160px" placeholder="訂位、集合時間、想買的伴手禮…">${esc(M.memo)}</textarea></div>`;else{const[h,ph]=LN[MT],L=M[MT]||[],have=new Set(L.map(x=>x.t)),sg2=(SUG[MT]||[]).filter(x=>!have.has(x));body=`<div class="side-card"><h3>${h} <small>${L.filter(x=>x.d).length}/${L.length}</small></h3>${sg2.length?`<div class="chips wrap"><small style="color:var(--muted);width:100%">點一下直接加入</small>${sg2.map(x=>`<button data-sug="${MT}|${esc(x)}">＋ ${esc(x)}</button>`).join('')}</div>`:''}<div class="ex"><input id="l_${MT}" placeholder="${ph}"><button class="pri" data-ladd="${MT}">新增</button></div>${L.map((t,i)=>`<div class="row"><button class="icon-btn" data-lt="${MT}|${i}">${t.d?'✓':'○'}</button><div class="g" style="${t.d?'text-decoration:line-through;opacity:.6':''}">${esc(t.t)}</div><button class="icon-btn" data-ld="${MT}|${i}">${AR==='l'+MT+i?'確定？':'×'}</button></div>`).join('')}</div>`}
 $('#memoBox').innerHTML=`<div class="seg" style="margin-bottom:12px">${T.map(([k,l])=>`<button data-mt="${k}" class="${MT===k?'on':''}">${l}</button>`).join('')}</div>`+body}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-sug]');if(!b)return;const i=b.dataset.sug.indexOf('|'),k=b.dataset.sug.slice(0,i),t=b.dataset.sug.slice(i+1);(M[k]=M[k]||[]).push({t,d:false});sv();rMemo()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sug]');if(!b)return;const i=b.dataset.sug.indexOf('|'),k=b.dataset.sug.slice(0,i),t=b.dataset.sug.slice(i+1);(M[k]=M[k]||[]).push({t,d:false,w:window.__ownNew?window.__ownNew():2});sv();rMemo()});
 refresh();
 
 /* ===== round 12: cream palette, quick-add sheet, spot→expense, home card, route, xlsx, backup ===== */
@@ -593,7 +593,7 @@ function buildXlsx(){const{E,R,tw,paid,bear,net}=calc(),N=M.names,r=n=>Math.roun
 const cat={};E.forEach(x=>cat[x.k]=(cat[x.k]||0)+tw(x));const ce=Object.entries(cat).sort((a,c)=>c[1]-a[1]);
 const H=(...a)=>a.map(v=>({v,s:1})),srt=[...E].sort((a,c)=>String(a.d).localeCompare(c.d)||Number(a.id)-Number(c.id));
 const S1=[[{v:'北海道旅行支出總覽',s:6}],[],H('項目','金額'),['日圓支出（¥）',{v:jp,s:2}],['台幣支出（NT$）',{v:td,s:2}],['匯率（¥1＝NT$）',{v:R,s:8}],[{v:'總支出（換算台幣）',s:4},{v:r(total),s:5}],[],H('分類','台幣金額','佔比'),...ce.map(([k,v])=>[k,{v:r(v),s:2},{v:total?v/total:0,s:3}]),[],H('雙人結算','已付款','應負擔','差額'),...N.map((n,i)=>[n,{v:r(paid[i]),s:2},{v:r(bear[i]),s:2},{v:i?-b0:b0,s:2}]),[{v:'結算結果',s:4},{v:res,s:4}]];
-const S2=[H('日期','品項','分類','幣別','金額','台幣換算','付款人','負擔方式','關聯景點'),...srt.map(x=>[{v:String(x.d),s:7},{v:x.n,s:7},{v:x.k,s:7},{v:x.c,s:7},{v:x.a,s:2},{v:r(tw(x)),s:2},{v:x.p==null?'未指定':N[x.p],s:7},{v:x.p==null?'未指定（暫記，未列入結算）':bearLbl(x),s:7},{v:refName(x.ref)||'-',s:7}])];
+const S2=[H('日期','品項','分類','幣別','金額','台幣換算','付款人','負擔方式','關聯景點'),...srt.map(x=>[{v:String(x.d),s:7},{v:x.n,s:7},{v:x.k,s:7},{v:x.c,s:7},{v:x.a,s:2},{v:r(tw(x)),s:2},{v:x.p==null?'未指定':N[x.p],s:7},{v:x.p==null?'未指定（未列入結算）':bearLbl(x),s:7},{v:refName(x.ref)||'-',s:7}])];
 const D={};E.forEach(x=>{const o=D[x.d]=D[x.d]||{n:0,jp:0,td:0};o.n++;o.w=(o.w||0)+tw(x);if(x.c==='¥')o.jp+=x.a;else o.td+=x.a});
 const S3=[H('日期','筆數','日圓合計（¥）','台幣合計（NT$）','換算台幣合計'),...Object.keys(D).sort().map(d=>[{v:d,s:7},{v:D[d].n,s:2},{v:D[d].jp,s:2},{v:D[d].td,s:2},{v:r(D[d].w),s:2}]),[{v:'合計',s:4},{v:E.length,s:5},{v:jp,s:5},{v:td,s:5},{v:r(total),s:5}]];
 const S4=[[{v:'雙人結算',s:6}],[],H('姓名','已付款（NT$）','應負擔（NT$）','差額（已付－應負擔）'),...N.map((n,i)=>[{v:n,s:7},{v:r(paid[i]),s:2},{v:r(bear[i]),s:2},{v:i?-b0:b0,s:2}]),[],[{v:'結算結果',s:4},{v:res,s:4}],['差額為正＝多付，可收回；為負＝少付，應支付。']];
@@ -1052,7 +1052,7 @@ html:not([data-theme="light"]) .catb i{filter:saturate(.8) brightness(1.1)}
       S('snow','雪還在下','今天也穿暖一點。');
     }else{
       const c=calc(),b=Math.round(c.net[0]);
-      if(b!==0)S('yen','還有一筆待結算',`${b>0?M.names[1]:M.names[0]} 要給 ${b>0?M.names[0]:M.names[1]} NT$${Math.abs(b).toLocaleString()}`);
+      if(b!==0)S('yen','還有一筆待結算',`${b>0?M.names[1]:M.names[0]} 要給 ${b>0?M.names[0]:M.names[1]} NT$${Math.abs(b).toLocaleString()}（約 ¥${Math.round(Math.abs(b)/(M.rate||0.21)).toLocaleString()}）`);
       S('camera','旅程結束囉','整理照片、回味一下這趟旅行。');S('home','平安回家','辛苦了，好好休息。');
     }
     const seen=new Set;return L.filter(x=>!seen.has(x.k+x.a)&&seen.add(x.k+x.a));
@@ -1550,6 +1550,125 @@ html .hero.hero:after{background-image:radial-gradient(circle at 36px 10px,#fff 
 
 /* v4o5: one text size for the checklist page: tabs, category chips and rows all 14.5px / 700 */
 #memoBox>.seg button,#memoBox .seg button,#memoBox .chips button,#memoBox .pkchips button,#memoBox .pkc button{font-size:14.5px!important;font-weight:700!important}
+
+/* v4o6: ledger summary avatars: equal size, full head visible */
+.sumc .sumtop{gap:10px!important;align-items:center!important}
+.sumc .sav{width:68px!important;height:46px!important;flex:none;display:flex!important;align-items:center;justify-content:center;overflow:visible}
+.sumc .sav .avh{display:block!important;width:68px!important;height:46px!important;object-fit:contain;object-position:center bottom;margin:0!important}
+.sumc .sumtx{flex:1;min-width:0;text-align:center}
+
+/* v4q: checklist owner bar, yen under settlement, Google place field */
+.ownbar{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
+.ownbar button{flex:none;display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;min-height:40px;font:inherit;font-size:14.5px;font-weight:700;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.ownbar button.on{background:var(--mustard)}.ownbar button small{font-size:12px;opacity:.75}
+.ownbar .avh{width:24px!important;height:24px!important;margin:0!important}
+.ownb{width:42px!important;min-width:42px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:18px}
+.ownb .avh{width:28px;height:28px;margin:0}
+.ownhide{display:none!important}
+.sumamt .yen{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-top:2px}
+.mapact{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.mapact .filter{text-decoration:none;display:inline-flex;align-items:center;min-height:40px;font-size:14px;font-weight:700}
+.maphint{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin-bottom:6px}
+
+/* v4r: clear "saved" banner in the quick-add dialog */
+#q2last.q2ok{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin:8px 0;padding:9px 12px;border:2px solid var(--ink);border-radius:14px;background:#DCE5D7;color:var(--ink);font-size:14.5px;animation:q2pop .35s ease-out 1}
+#q2last.q2ok b{color:#2F665B;font-size:15px}
+#q2last.q2ok small{flex:1 0 100%;color:var(--muted);font-size:12.5px}
+@keyframes q2pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+
+/* v4s: smaller pop-ups for typing + unsaved-input warning */
+html #dlg[open]{width:calc(100% - 20px)!important;max-width:400px!important;margin:10px auto auto auto!important;inset-inline:0!important;max-height:calc(100dvh - 20px)!important;overflow:auto;padding:12px 14px 10px!important;border-radius:20px!important;border-bottom:2px solid var(--ink)!important}
+html #dlg[open] label{margin-top:5px!important;font-size:12.5px!important}
+html #dlg[open] input:not([type=range]),html #dlg[open] select{min-height:42px!important;height:42px!important;font-size:16px!important;padding:0 10px!important}
+html #dlg[open] textarea{min-height:64px!important;font-size:16px!important;padding:6px 10px!important}
+html #dlg[open] b[style*="font-size:20px"],html #dlg[open] .edt,html #dlg[open] .qh b{font-size:17px!important}
+html #dlg[open] .qamt input{height:50px!important;min-height:50px!important;font-size:26px!important}
+html #dlg[open][data-k="q"] .q2 input,html #dlg[open][data-k="q"] .q2 select{height:42px!important;font-size:16px!important}
+html #dlg[open][data-k="q"] .qseg button,html #dlg[open] .seg button{height:40px!important;min-height:40px!important;font-size:14.5px!important;padding:0 6px!important}
+html #dlg[open] .tpick select{height:40px!important}
+html #dlg[open] .ex3,html #dlg[open] .qfoot{padding:8px 0 4px!important;margin-top:4px!important}
+html #dlg[open] .pri{min-height:44px;font-size:16px}
+html #dlg[open] .maphint{display:none}
+html #dlg[open] .delrow{margin-top:6px!important}
+.dguard{position:sticky;top:0;z-index:5;margin:0 0 8px;padding:10px 12px;border:2px solid var(--ink);border-radius:14px;background:#F6E2BB;color:var(--ink);display:flex;flex-direction:column;gap:6px;font-size:14px}
+.dguard b{font-size:15px}.dguard .dgb{display:flex;gap:8px;flex-wrap:wrap}.dguard .dgb button{min-height:42px;font-size:14.5px;font-weight:700}
+html #dlg[open] .seg,html #dlg[open] .qseg,html #dlg[open] .chips,html #dlg[open] .qcat{margin:4px 0!important;gap:6px!important}
+html #dlg[open] .qamt{margin:6px 0!important;gap:6px!important}
+html #dlg[open] .qfoot{margin-top:2px!important}
+html #dlg[open] .qh{margin-bottom:4px!important}
+
+/* v4t: close ✕, two-way footers, shared icon pair */
+html #dlg .dlx{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.06);color:inherit;font-size:16px;line-height:1;padding:0;cursor:pointer}
+html #dlg .qh,html #dlg .edh{position:relative;padding-right:44px}
+html #dlg .qfoot,html #dlg .ex3{display:flex;gap:8px}
+html #dlg .qfoot>button,html #dlg .ex3>button{flex:1;white-space:nowrap}
+.pair{display:inline-flex;align-items:center;vertical-align:middle}
+.pair>*{width:22px!important;height:22px!important;object-fit:contain}
+.pair>*+*{margin-left:-6px}
+.ownb .pair>*{width:19px!important;height:auto!important;max-height:20px}
+.ownb .pair>*+*{margin-left:-4px}
+/* v4u: same trash icon + same colour everywhere */
+html #dlg .trash,html #dlg .ex3 .dl.trash{color:#8F7D6E!important;border-color:transparent!important;background:transparent!important}
+html #dlg .trash .trs{width:20px;height:20px}
+.deltxt.trashtxt{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#8F7D6E}
+.deltxt.trashtxt .trs{width:18px;height:18px;flex:none}
+.deltxt.trashtxt span{text-decoration:underline;text-underline-offset:3px}
+:root[data-theme="dark"] .deltxt.trashtxt{color:#B7A596}
+/* v4x: import dialog */
+html #dlg[data-k="imp"] .impl{display:grid;gap:6px;margin:8px 0}
+html #dlg[data-k="imp"] .impr{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-bottom:1px dashed rgba(0,0,0,.15);padding:4px 0}
+html #dlg[data-k="imp"] .impr em{color:#a4493c;font-style:normal;font-weight:700}
+html #dlg[data-k="imp"] .impn{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0}
+html #dlg[data-k="imp"] .impe{font-size:13px;background:rgba(200,117,107,.12);border-radius:12px;padding:8px 10px;margin:8px 0}
+html #dlg[data-k="imp"] .impe ul{margin:6px 0 0 16px;padding:0}
+.xhint{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+/* v4v: chunky trash in the app's own icon style (ink outline, mustard bin, vermilion lid) */
+html .trash,html #dlg .trash,html #dlg .ex3 .dl.trash,.icon-btn.trash{color:#3b2f2a!important;width:46px!important;height:46px!important;min-width:46px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border:2px solid #3b2f2a!important;border-radius:14px!important;background:#fffdf7!important;box-shadow:2px 2px 0 #3b2f2a!important}
+html .trash.trash-i{background:#fffdf7!important;border-color:#3b2f2a!important;box-shadow:2px 2px 0 #3b2f2a!important}
+html .trash .trs,html #dlg .trash .trs{width:28px!important;height:28px!important;display:block}
+html .trash.armed{width:auto!important;border-radius:14px!important;padding:0 14px!important;background:#d85d3d!important;color:#fff!important}
+html .trash:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #3b2f2a!important}
+.deltxt.trashtxt{color:#3b2f2a;gap:8px}.deltxt.trashtxt .trs{width:26px;height:26px}.deltxt.trashtxt span{color:#a4493c}
+html #dlg .ex3>button.trash{flex:none!important}
+/* v4v2: no ovals — every control that was a pill becomes the same rounded square */
+html #syncBtn,html .theme,html [data-saddr],html a.nv,html [data-lfd],html [data-ow],html .ownb,html .statc>summary{border-radius:14px!important}
+html .ownb{width:54px!important;min-width:54px!important;height:42px!important}
+html details.statc{border-radius:18px!important}
+html a.nv,html .acts .nv,html [data-saddr]{border-radius:10px!important}
+html [data-lfd],html [data-ow],html [data-day].date-btn,html .dchips button,html #syncBtn,html .theme{border-radius:11px!important}
+html .ownb{border-radius:11px!important}
+/* v4w: nothing important is cut off */
+html .sl1,html .stl .sl1{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+html .sl1 .cpy{vertical-align:middle}
+html .xr .xm b{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+html .xr .xm small{white-space:normal!important;overflow-wrap:anywhere}
+html #dlg code,html #dlg .code,html #dlg [data-copy-code]{white-space:normal;word-break:break-all;overflow-wrap:anywhere}
+html #dlg .ex3{flex-wrap:wrap}
+html #dlg .trash.armed,html #dlg .ex3>button.trash.armed{width:auto!important;min-width:46px!important;flex:1 1 100%!important;padding:0 14px!important;white-space:nowrap}
+.tmpchip{display:none!important}
+/* v4y: pie follows filters, tag/place management, inline add */
+.pscope{margin-left:8px;font-size:12px;color:var(--muted);font-weight:600}
+.pwrap{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.piesvg{flex:none;max-width:100%}
+.psl{cursor:pointer;transition:opacity .15s}.psl.dim{opacity:.28}
+.plg{display:grid;gap:4px;flex:1;min-width:160px}
+html .plgi{display:flex!important;align-items:center;gap:6px;border:0!important;box-shadow:none!important;background:transparent!important;font:inherit;font-size:13.5px;color:var(--ink);padding:6px 8px!important;border-radius:10px!important;text-align:left;min-height:38px;width:100%;cursor:pointer}
+html .plgi b{margin-left:auto}.plgi small{color:var(--muted);min-width:64px;text-align:right}
+html .plgi.on{background:var(--surface2)!important;outline:2px solid var(--ink)}html .plgi.dim{opacity:.45}
+.lcat summary,.spmg summary{cursor:pointer;font-weight:800}
+.tagl{margin-top:6px}.ccnt{flex:none;font-size:12px;color:var(--muted);min-width:34px;text-align:right}
+html .addb{flex:none;height:44px!important;min-width:64px;padding:0 12px!important}
+.newtag{display:flex;gap:6px;align-items:center;margin:8px 0;padding:8px;border:2px dashed var(--ink);border-radius:14px;flex-wrap:wrap}
+.newtag .cnm{flex:1;min-width:120px}.newtag button{height:44px;flex:none}
+html .qnew{border-style:dashed!important}
+.tnew{display:inline-block;margin:6px 0 2px;font-size:14px}
+.tie{font-size:18px;line-height:1}
+.mgh{margin:12px 0 2px;font-size:14px}
+.bchip{display:inline-flex;align-items:center;gap:3px;margin:3px 6px 0 0;padding:2px 8px;border:1.5px solid var(--line);border-radius:10px;font-size:12.5px;color:var(--ink)}
+.bchip .ti{width:16px;height:16px}
+.spmg{min-width:0;max-width:100%;box-sizing:border-box;margin:10px 0}.spmg .cat-row,.lcat .cat-row{min-width:0}
+html .lcat input,html .spmg input,html #dlg .newtag input{border:2px solid var(--ink);border-radius:14px;background:var(--surface);color:var(--ink);padding:0 10px;height:44px;box-sizing:border-box}
+/* pre-existing: after the quick-add dialog the note box in the next dialog shrank to ~60% width */
+html #dlg textarea{width:100%;box-sizing:border-box;display:block}
 </style>
 <script id="v4-script">
 /* ===== v4 part A: characters, 7 scenes, runner, map ===== */
@@ -1695,7 +1814,7 @@ function q2save(btn){const ai=document.getElementById('q2_a'),a=Number(ai.value)
   if(state.tab==='ledger')rLedger()}
 /* ---------- ledger wrapper: remove old settings block, mark provisional rows ---------- */
 {const _rl=window.rLedger;window.rLedger=function(){_rl();const L=document.getElementById('ledger');if(!L)return;const d=L.querySelector('details[data-dk="set"]');if(d)d.remove();
-  L.querySelectorAll('[data-xe]').forEach(b=>{const x=M.exp.find(e=>e.id===b.dataset.xe);if(x&&x.tmp){const row=b.closest('.row'),bb=row&&row.querySelector('.g b');if(bb&&!bb.querySelector('.tmpchip'))bb.insertAdjacentHTML('beforeend',' <small class="tmpchip">暫記</small>')}})}}
+  L.querySelectorAll('[data-xe]').forEach(b=>{const x=M.exp.find(e=>e.id===b.dataset.xe);if(x&&x.tmp){const row=b.closest('.row'),bb=row&&row.querySelector('.g b');if(bb&&!bb.querySelector('.tmpchip'))void 0}})}}
 /* ---------- settings (⚙) ---------- */
 function openSettings(){const c=SYC();dlg.dataset.k='set';
   dlg.innerHTML=`<b style="font-size:20px">⚙️ 設定</b>
@@ -1751,8 +1870,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
   else if(d.cdel!==undefined){const i=+d.cdel;if(AR==='cat'+i){AR='';catDelete(i);openSettings()}else{AR='cat'+i;openSettings()}}
   else if(d.cadd){const n=v('cn_n'),em=v('cn_e')||'🏷️';if(!n)return;if(M.cats.some(c=>c.n===n)){flash('已有同名分類');return}M.cats.push({n,e:em});applyCats();sv();openSettings()}
   else if(d.pkc){PC=d.pkc;rMemo()}
-  else if(d.padd){const i=document.getElementById('p_in'),tx=(i.value||'').trim();if(!tx)return;(M.pk=M.pk||[]).push({t:tx,d:false,c:PC==='全部'?pkCat(tx):PC});sv();rMemo()}
-  else if(d.ptpl){M.pk=M.pk||[];PKC.forEach(c=>PKT[c].forEach(x=>{if(!M.pk.some(y=>y.t===x))M.pk.push({t:x,d:false,c})}));sv();rMemo()}
+  else if(d.padd){const i=document.getElementById('p_in'),tx=(i.value||'').trim();if(!tx)return;(M.pk=M.pk||[]).push({t:tx,d:false,c:PC==='全部'?pkCat(tx):PC,w:window.__ownNew?window.__ownNew():2});sv();rMemo()}
+  else if(d.ptpl){M.pk=M.pk||[];PKC.forEach(c=>PKT[c].forEach(x=>{if(!M.pk.some(y=>y.t===x))M.pk.push({t:x,d:false,c,w:window.__ownNew?window.__ownNew():2})}));sv();rMemo()}
   else if(d.pedit!==undefined){const el=t;}
 });
 document.addEventListener('click',e=>{const g=e.target.closest('[data-pedit]');if(!g||g.querySelector('input'))return;const i=+g.dataset.pedit,x=M.pk[i];if(!x)return;g.innerHTML=`<input class="pin" value="${esc(x.t)}" maxlength="40">`;const inp=g.querySelector('input');inp.focus();inp.select();const fin=()=>{const nv=inp.value.trim();if(nv&&nv!==x.t){x.t=nv;x.c=x.c||pkCat(nv);sv()}rMemo()};inp.addEventListener('blur',fin,{once:true});inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')inp.blur()})});
@@ -1787,7 +1906,7 @@ TYPES.splice(0,TYPES.length,'全部','景點','美食','購物','其他');
 /* ---------- ledger: edit one expense (restyled) ---------- */
 window.openExp=function(id){const x=M.exp.find(e=>e.id===id);if(!x)return;const N=M.names,bo=String(bearOf(x)),pp=String(x.p||0);dlg.dataset.k='xe';
   const grp=(hid,vals,cur)=>`<div class="seg xseg" data-xh="${hid}">${vals.map(([v,l])=>`<button type="button" data-xg="${hid}|${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div><input type="hidden" id="${hid}" value="${esc(String(cur))}">`;
-  dlg.innerHTML=`<div class="edh"><span class="edt">✏️ 修改這一筆</span>${x.tmp?' <small class="tmpchip">暫記</small>':''}</div>
+  dlg.innerHTML=`<div class="edh"><span class="edt">✏️ 修改這一筆</span></div>
   <label>📝 品項</label><input id="x_n" value="${esc(x.n)}" autocomplete="off">
   <label>💰 金額</label><div class="xamt"><input id="x_a" type="number" inputmode="decimal" value="${x.a}">${grp('x_c',[['¥','¥ 日圓'],['NT$','NT$ 台幣']],x.c)}</div>
   <div class="r2"><div><label>🙋 誰先付</label><select id="x_p">${so(N.map((n,i)=>[i,(AVS[i]?'':'')+n]),pp)}</select></div><div><label>➗ 怎麼分</label><select id="x_s">${so([['both','兩人平分'],['0',N[0]+' 負擔'],['1',N[1]+' 負擔']],bo)}</select></div></div>
@@ -1804,19 +1923,23 @@ document.addEventListener('click',e=>{const pl=e.target.closest('.place.pc');if(
 /* ====== v4.1 glanceable ledger ====== */
 LF.d=LF.d||'all';
 window.rLedger=function(){const{E,R,tw,paid,bear,net}=calc(),N=M.names,jp=E.filter(x=>x.c==='¥').reduce((a,x)=>a+x.a,0),td=E.filter(x=>x.c==='NT$').reduce((a,x)=>a+x.a,0),total=E.reduce((a,x)=>a+tw(x),0),b=Math.round(net[0]),rd=n=>Math.round(n).toLocaleString();
- const cat={};E.forEach(x=>{cat[x.k]=(cat[x.k]||0)+tw(x)});const ce=Object.entries(cat).sort((a,c)=>c[1]-a[1]),ct=ce.reduce((a,x)=>a+x[1],0);
  const days=[...new Set(E.map(x=>x.d))].sort();if(LF.d!=='all'&&!days.includes(LF.d))LF.d='all';
- const L=E.filter(x=>(LF.d==='all'||x.d===LF.d)&&(LF.p==='all'||String(x.p==null?'':x.p)===LF.p)&&(LF.k==='全部'||x.k===LF.k)),G={};L.forEach(x=>(G[x.d]=G[x.d]||[]).push(x));
+ /* one filter for pie, total and list: the existing date chips (LF.d) + payer select (LF.p) */
+ const F=E.filter(x=>(LF.d==='all'||x.d===LF.d)&&(LF.p==='all'||String(x.p==null?'':x.p)===LF.p)),ftot=F.reduce((a,x)=>a+tw(x),0),fjp=F.filter(x=>x.c==='¥').reduce((a,x)=>a+x.a,0),ftd=F.filter(x=>x.c==='NT$').reduce((a,x)=>a+x.a,0),scope=[LF.d==='all'?'全部日期':fmtDate(LF.d),LF.p==='all'?'全部人':N[+LF.p]+'付'].join('・');
+ const cat={};F.forEach(x=>{cat[x.k]=(cat[x.k]||0)+tw(x)});const ce=Object.entries(cat).sort((a,c)=>c[1]-a[1]),ct=ce.reduce((a,x)=>a+x[1],0);
+ const L=F.filter(x=>LF.k==='全部'||x.k===LF.k),G={};L.forEach(x=>(G[x.d]=G[x.d]||[]).push(x));
  const shown=L.reduce((a,x)=>a+tw(x),0);
  const res=b===0?'目前互不相欠 🎉':`<b>${esc(b>0?N[1]:N[0])}</b> 要給 <b>${esc(b>0?N[0]:N[1])}</b>`;
- const list=Object.keys(G).sort().map(d=>`<div class="xdh"><span>${fmtDate(d)}（${weekday(d)}）</span><span>NT$${rd(G[d].reduce((a,x)=>a+tw(x),0))}</span></div>${G[d].map(x=>`<button class="xr" data-xe="${x.id}"><span class="xi">${CE[x.k]||'✨'}</span><span class="xm"><b>${esc(x.n)}${x.tmp?' <small class="tmpchip">暫記</small>':''}</b><small>${x.p==null?'付款人未定 · 未列入結算':esc(N[x.p||0])+'付 · '+esc(bearOf(x)==='both'?'平分':N[+bearOf(x)]+'負擔')}${refName(x.ref)?' · 📍'+esc(refName(x.ref)):''}</small></span><span class="xa">${x.c}${x.a.toLocaleString()}</span></button>`).join('')}`).join('')||'<div class="empty">'+(E.length?'沒有符合的消費':'還沒有花費，按「＋ 記一筆」開始 ✨')+'</div>';
+ const list=Object.keys(G).sort().map(d=>`<div class="xdh"><span>${fmtDate(d)}（${weekday(d)}）</span><span>NT$${rd(G[d].reduce((a,x)=>a+tw(x),0))}</span></div>${G[d].map(x=>`<button class="xr" data-xe="${x.id}"><span class="xi">${CE[x.k]||'✨'}</span><span class="xm"><b>${esc(x.n)}</b><small>${x.p==null?'付款人未定 · 未列入結算':esc(N[x.p||0])+'付 · '+esc(bearOf(x)==='both'?'平分':N[+bearOf(x)]+'負擔')}${refName(x.ref)?' · 📍'+esc(refName(x.ref)):''}</small></span><span class="xa">${x.c}${x.a.toLocaleString()}</span></button>`).join('')}`).join('')||'<div class="empty">'+(E.length?'沒有符合的消費':'還沒有花費，按「＋ 記一筆」開始 ✨')+'</div>';
  const dchip=(v,l)=>`<button data-lfd="${v}" class="${LF.d===v?'on':''}">${l}</button>`;
  $('#ledger').innerHTML=`<button class="bigadd" data-fab="1">＋ 記一筆</button>
- <div class="sumc"><div class="sumtop"><span class="sav">${AVS[0]}</span><div class="sumtx"><div class="sumres">${res}</div><div class="sumamt">${b===0?'':'NT$'+Math.abs(b).toLocaleString()}</div></div><span class="sav">${AVS[1]}</span></div>
- <div class="sumsub"><span>${esc(N[0])} 已付 ${rd(paid[0])}</span><span>總支出 <b>NT$${rd(total)}</b></span><span>${esc(N[1])} 已付 ${rd(paid[1])}</span></div></div>
- <details class="side-card statc"><summary>📊 分類統計（點開看圓餅圖）</summary>${ce.length?`<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px">${pie(ce,ct)}<div style="font-size:13px;line-height:1.8">${ce.map(([k,v],i)=>`<div><span style="color:${CL[i%6]}">●</span> ${CE[k]||''} ${esc(k)} ${Math.round(v/ct*100)}%　NT$${rd(v)}</div>`).join('')}</div></div>`:'<p>還沒有資料</p>'}<p class="hint2">日圓 ¥${jp.toLocaleString()} ＋ 台幣 NT$${td.toLocaleString()}（匯率 ${R}）</p></details>
+ <div class="sumc"><div class="sumtop"><span class="sav">${AVS[0]}</span><div class="sumtx"><div class="sumres">${res}</div><div class="sumamt">${b===0?'':'NT$'+Math.abs(b).toLocaleString()+'<small class="yen">約 ¥'+Math.round(Math.abs(b)/(M.rate||0.21)).toLocaleString()+'</small>'}</div></div><span class="sav">${AVS[1]}</span></div>
+ <div class="sumsub"><span>${esc(N[0])} 已付 ${rd(paid[0])}</span><span>總支出 <b>NT$${rd(ftot)}</b></span><span>${esc(N[1])} 已付 ${rd(paid[1])}</span></div></div>
+ <details class="side-card statc"${LSTAT?' open':''}><summary>📊 分類統計<small class="pscope">${esc(scope)}</small></summary>${ce.length?`<div class="pwrap">${pie(ce,ct)}<div class="plg">${ce.map(([k,v],i)=>`<button type="button" class="plgi${LF.k===k?' on':''}${LF.k!=='全部'&&LF.k!==k?' dim':''}" data-lfk="${esc(k)}"><span style="color:${CL[i%6]}">●</span> ${CE[k]||''} ${esc(k)} <b>${v/ct>0&&v/ct<.005?'<1':Math.round(v/ct*100)}%</b><small>NT$${rd(v)}</small></button>`).join('')}</div></div><p class="hint2">點圓餅或分類，下方明細只顯示該分類${LF.k!=='全部'?'　<button type="button" class="linkb" data-lfk="全部">顯示全部分類</button>':''}</p>`:'<p>這個範圍還沒有花費</p>'}<p class="hint2">日圓 ¥${fjp.toLocaleString()} ＋ 台幣 NT$${ftd.toLocaleString()}（匯率 ${R}）</p></details>
  <div class="side-card xlist"><div class="xhead"><h3>🧾 消費明細</h3><button class="filter" data-xlsx="1">📊 Excel</button></div>${E.length?`<div class="dchips">${dchip('all','全部')}${days.map(d=>dchip(d,fmtDate(d))).join('')}</div><div class="xfil"><select id="lf_p" aria-label="誰付"><option value="all">誰付：全部</option><option value="0" ${LF.p==='0'?'selected':''}>${esc(N[0])}付</option><option value="1" ${LF.p==='1'?'selected':''}>${esc(N[1])}付</option></select><select id="lf_k" aria-label="分類"><option value="全部">分類：全部</option>${CATS.map(k=>`<option value="${esc(k)}" ${LF.k===k?'selected':''}>${CE[k]||''} ${esc(k)}</option>`).join('')}</select></div><div class="xtot">${L.length} 筆 · 合計 <b>NT$${rd(shown)}</b></div>`:''}${list}</div>`};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lfd]');if(b){LF.d=b.dataset.lfd;rLedger()}});
+let LSTAT=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('statc'))LSTAT=e.target.open},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lfd]');if(b){LF.d=b.dataset.lfd;rLedger();return}
+  const k=e.target.closest('[data-lfk]');if(k){e.preventDefault();const v=k.dataset.lfk;LF.k=(v==='全部'||LF.k===v)?'全部':v;rLedger();if(LF.k!=='全部'){const x=document.querySelector('#ledger .xlist');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})}}});
 document.addEventListener('change',e=>{if(e.target.id==='lf_p'){LF.p=e.target.value;rLedger()}if(e.target.id==='lf_k'){LF.k=e.target.value;rLedger()}});
 if(state.tab==='ledger')rLedger();
 try{refresh()}catch(e){console.error(e)}
@@ -1879,7 +2002,7 @@ window.calc=function(){const E=M.exp,R=M.rate,tw=x=>x.a*(x.c==='¥'?R:1),paid=[0
  return{E,R,tw,paid,bear,pend,pendN,net:[paid[0]-bear[0],paid[1]-bear[1]]}};
 /* ledger: note about unassigned rows */
 const _rl=window.rLedger;
-window.rLedger=function(){_rl.apply(this,arguments);const c=calc();const L=document.getElementById('ledger');if(!L||!c.pendN)return;const s=L.querySelector('.sumc');if(s&&!L.querySelector('.pendn'))s.insertAdjacentHTML('afterend',`<div class="pendn">⏳ 有 ${c.pendN} 筆暫記（NT$${Math.round(c.pend).toLocaleString()}）還沒指定誰先付、怎麼分，<b>尚未列入結算</b>。點那一筆選好就會算進去。</div>`)};
+window.rLedger=function(){_rl.apply(this,arguments);const c=calc();const L=document.getElementById('ledger');if(!L||!c.pendN)return;const s=L.querySelector('.sumc');if(s&&!L.querySelector('.pendn'))s.insertAdjacentHTML('afterend',`<div class="pendn">⏳ 有 ${c.pendN} 筆（NT$${Math.round(c.pend).toLocaleString()}）還沒指定誰先付、怎麼分，<b>尚未列入結算</b>。點那一筆選好就會算進去。</div>`)};
 /* edit dialog: force an explicit choice for unassigned rows */
 const _oe=window.openExp;
 window.openExp=function(id){_oe.apply(this,arguments);const x=M.exp.find(e=>e.id===id);if(!x||!isPend(x))return;['x_p','x_s'].forEach(i=>{const s=document.getElementById(i);if(s){s.insertAdjacentHTML('afterbegin','<option value="" disabled>請選擇</option>');s.value='';s.classList.add('need')}})};
@@ -1894,7 +2017,7 @@ try{refresh()}catch(x){}
 /* ---- stay price linked to its ledger entry (both directions, never duplicated) ---- */
 const sid=i=>'17000000000'+String(i).padStart(3,'0');
 const _os=window.openStay;
-window.openStay=function(i){_os.apply(this,arguments);const ex=dlg.querySelector('.ex');if(!ex||dlg.querySelector('#f_spr'))return;const s=STAYS[i];ex.insertAdjacentHTML('beforebegin',`<label>💰 住宿費用（NT$，可先暫記，之後再改）</label><input id="f_spr" type="number" inputmode="decimal" min="0" value="${Number(s.price)||''}" placeholder="例如 6834">`)};
+window.openStay=function(i){_os.apply(this,arguments);const ex=dlg.querySelector('.ex');if(!ex||dlg.querySelector('#f_spr'))return;const s=STAYS[i];ex.insertAdjacentHTML('beforebegin',`<label>💰 住宿費用（NT$）</label><input id="f_spr" type="number" inputmode="decimal" min="0" value="${Number(s.price)||''}" placeholder="例如 6834">`)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-stsave2]');if(!b)return;const i=+b.dataset.stsave2,f=document.getElementById('f_spr'),fn=document.getElementById('f_sn');if(fn&&fn.value.trim()&&STAYS[i]){const x0=M.exp.find(q=>q.id===sid(i));if(x0&&x0.src==='stay')x0.n='住宿｜'+fn.value.trim().replace(/（.*?）/g,'')}if(!f||!STAYS[i]){sv();return}const val=f.value===''?null:Math.max(0,Number(f.value));if(val==null||isNaN(val))return;
   STAYS[i].price=val;M.sn[i]={...(M.sn[i]||{}),price:val};const x=M.exp.find(q=>q.id===sid(i)&&q.src==='stay'||q.id===sid(i));if(x){x.a=val;if(x.c!=='NT$')x.c='NT$'}sv();try{renderStays();if(state.tab==='ledger')rLedger();tot()}catch(_){}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-xsave]');if(!b)return;const id=b.dataset.xsave;setTimeout(()=>{const x=M.exp.find(q=>q.id===id);if(!x||x.src!=='stay')return;const i=Number(id.slice(11));if(STAYS[i]&&x.c==='NT$'&&Number(STAYS[i].price)!==x.a){STAYS[i].price=x.a;M.sn[i]={...(M.sn[i]||{}),price:x.a};sv();try{renderStays();tot()}catch(_){}}},0)},false);
@@ -2170,7 +2293,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='dmemo')return;setSt('儲
   c.insertAdjacentHTML('afterbegin',`<div class="sumtotal"><span>總支出</span><b>${b.textContent}</b></div>`);mid.style.display='none'}})();
 /* ===== one quiet, thin-line SVG trash for every delete button ===== */
 (function(){
-const SV='<svg class="trs" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15"/><path d="M9.5 6.5V4.8c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2v1.7"/><path d="M6.5 6.5l.8 12.2c.1.9.8 1.6 1.7 1.6h6c.9 0 1.6-.7 1.7-1.6l.8-12.2"/><path d="M10.2 10.5v6M13.8 10.5v6"/></svg>';
+const SV='<svg class="trs" viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="#3b2f2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h6.6c.7 0 1.2.5 1.2 1.2V7" fill="#fffdf7"/><path d="M6.5 9.5h15l-1.2 14.2c-.1.8-.7 1.3-1.5 1.3H9.2c-.8 0-1.4-.5-1.5-1.3Z" fill="#f4c44e"/><rect x="4" y="6.5" width="20" height="4" rx="2" fill="#d85d3d"/><path d="M11.5 14v7M16.5 14v7" stroke="#3b2f2a" stroke-width="1.8"/></svg>';
 const SEL='[data-ld],[data-edel],[data-tdel],[data-xdel],[data-cdel],[data-cat-del]';
 function fix(){document.querySelectorAll(SEL).forEach(b=>{const t=b.textContent.trim(),armed=/確定|確認/.test(t);
   if(armed){b.classList.add('trash','armed');b.classList.remove('trash-i');return}
@@ -2186,6 +2309,567 @@ window.curArea=function(){const di=Math.max(0,DAYS.indexOf(state.day)),it=daySpo
 (function(){const _r=window.renderDay;window.renderDay=function(){const r=_r.apply(this,arguments);const t=document.querySelector('.dmemo-box textarea');if(t&&!document.getElementById('dmemoSt'))t.insertAdjacentHTML('afterend','<small id="dmemoSt" class="savest" aria-live="polite"></small>');return r};
 try{window.renderDay()}catch(_){}})();
 
+/* ===== v4 part Q: checklist by person (豬豬/山羊/共用), Google place + navigation in the itinerary editor ===== */
+(function(){
+const N=()=>M.names||['豬豬','山羊'];
+let OW=null;
+/* owner lives in x.w (0/1 = person, 2 = shared). x.o is the sync sort-order and must not be used for the owner. */
+const mig1=x=>{if(x&&x.w===undefined){x.w=(x.o===0||x.o===1)?x.o:2;return x.o===0||x.o===1}return false};
+const mig=()=>{['pk','sh'].forEach(k=>{const L=M[k];if(!Array.isArray(L))return;let re=false;L.forEach(x=>{if(mig1(x))re=true});if(re)L.forEach((x,i)=>{x.o=i})})};
+window.__ownMig=mig;window.__ownNew=()=>OW==='0'?0:OW==='1'?1:2;
+try{mig()}catch(_){}
+{const _w=window.wantOf;if(_w)window.wantOf=function(){try{mig()}catch(_){}return _w.apply(this,arguments)}}
+const own=x=>(x&&(x.w===0||x.w===1))?String(x.w):'b';
+const ico=k=>k==='0'?(AVS&&AVS[0]||'🐷'):k==='1'?(AVS&&AVS[1]||'🐐'):'<span class="pair">'+(AVS&&AVS[0]||'🐷')+(AVS&&AVS[1]||'🐐')+'</span>';
+const lbl=k=>k==='all'?'全部':k==='b'?'共用':N()[+k];
+/* ---- 1. checklist split ---- */
+function decorate(){
+  const box=document.getElementById('memoBox');if(!box||(MT!=='pk'&&MT!=='sh'))return;
+  try{mig()}catch(_){}const L=M[MT]||[],seg=box.querySelector('.seg');if(!seg)return;
+  if(OW===null){OW=['0','1','b'].find(k=>L.some(x=>own(x)===k))||'0';if(OW!=='0'||L.some(x=>own(x)==='0'))return rMemo()}
+  const cnt=k=>{const a=L.filter(x=>k==='all'||own(x)===k);return[a.filter(x=>x.d).length,a.length]};
+  seg.insertAdjacentHTML('afterend','<div class="ownbar" role="group" aria-label="依人篩選">'+['0','1','b'].map(k=>{const[a,b]=cnt(k);return`<button type="button" data-ow="${k}" class="${OW===k?'on':''}">${ico(k)}<span>${esc(lbl(k))}</span><small>${a}/${b}</small></button>`}).join('')+'</div>');
+  const rows=[...box.querySelectorAll('.row')];
+  rows.forEach(r=>{
+    const lt=r.querySelector('[data-lt]');if(!lt)return;const i=+lt.dataset.lt.split('|')[1],x=L[i];if(!x)return;
+    const k=own(x),t=r.querySelector('[data-ld]');
+    if(t)t.insertAdjacentHTML('beforebegin',`<button type="button" class="icon-btn ownb" data-own="${MT}|${i}" aria-label="負責人：${esc(lbl(k))}（點一下更換）">${ico(k)}</button>`);
+    if(OW!=='all'&&k!==OW)r.classList.add('ownhide');
+  });
+  if(OW==='all')return;
+  const vis=rows.filter(r=>!r.classList.contains('ownhide')),done=vis.filter(r=>{const g=r.querySelector('.g');return g&&g.classList.contains('dn')||(g&&g.style.textDecoration)}).length;
+  const left=box.querySelector('.pkleft');if(left){const n=vis.length-done;left.textContent=n?`${lbl(OW)}還沒帶 ${n} 項`:(vis.length?'都帶好了 🎉':'');left.classList.toggle('ok',!n&&vis.length>0)}
+  box.querySelectorAll('.pkh').forEach(h=>{let n=h.nextElementSibling,tot=0,dn=0;while(n&&!n.classList.contains('pkh')){if(n.classList.contains('row')&&!n.classList.contains('ownhide')){tot++;const g=n.querySelector('.g');if(g&&g.classList.contains('dn'))dn++}n=n.nextElementSibling}
+    if(!tot)h.classList.add('ownhide');else{const s=h.querySelector('small');if(s)s.textContent=dn+'/'+tot}});
+  box.querySelectorAll('[data-pkc]').forEach(b=>{const c=b.dataset.pkc;let a=0,d=0;L.forEach(x=>{if(own(x)!==OW)return;if(c==='全部'){a++;if(x.d)d++;return}let cc;try{cc=x.c||pkCat(x.t)}catch(_){return}if(cc===c){a++;if(x.d)d++}});const s=b.querySelector('small');if(s)s.textContent=d+'/'+a});
+  const h3s=box.querySelector('.side-card h3 small');if(h3s)h3s.textContent=done+'/'+vis.length;
+  const ex=box.querySelector('.side-card .ex');
+  if(!vis.length&&ex)ex.insertAdjacentHTML('beforebegin','<div class="empty">'+esc(lbl(OW))+' 還沒有項目</div>');
+  const inp=box.querySelector('#p_in,[id^="l_"]');if(inp&&(OW==='0'||OW==='1'))inp.placeholder=(inp.placeholder||'新增項目')+'（給 '+N()[+OW]+'）';
+}
+const _r=window.rMemo;window.rMemo=function(){const r=_r.apply(this,arguments);try{decorate()}catch(e){}return r};
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-ow]');if(f){OW=f.dataset.ow;rMemo();return}
+  const o=e.target.closest('[data-own]');if(o){const[k,i]=o.dataset.own.split('|'),x=(M[k]||[])[+i];if(!x)return;const c=own(x);x.w=c==='b'?0:c==='0'?1:2;sv();rMemo();
+    try{flash('「'+x.t+'」改為 '+lbl(own(x))+(OW!=='all'&&own(x)!==OW?'（已移到「'+lbl(own(x))+'」分頁）':''))}catch(_){}}
+});
+/* ---- 2. Google place + navigation in the itinerary editor ---- */
+const isUrl=s=>/^https?:\/\//i.test(s);
+const dirUrl=q=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
+const srchUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const nameFrom=u=>{const m=u.match(/\/maps\/place\/([^/@?]+)/);if(!m)return'';try{return decodeURIComponent(m[1].replace(/\+/g,' '))}catch(_){return''}};
+const norm2=v=>{v=(v||'').trim();return !v?'':isUrl(v)?v:dirUrl(v)};
+function links(){const nm=(document.getElementById('f_name')||{}).value||'',ar=(document.getElementById('f_area')||{}).value||'',mv=((document.getElementById('f_map')||{}).value||'').trim();
+  const f=document.getElementById('f_mapfind'),g=document.getElementById('f_mapgo');
+  if(f)f.href=srchUrl((nm.replace(/^[^\p{L}\p{N}]+/u,'')+' '+ar+' 北海道').trim());
+  if(g){g.href=mv?norm2(mv):srchUrl((nm+' '+ar+' 北海道').trim());g.textContent=mv?'🧭 測試導航':'🧭 以名稱搜尋'}}
+const _o=window.openEd;
+window.openEd=function(id,pre2){_o.apply(this,arguments);try{
+  const p=id?ALL().find(x=>x.id===id):null;if(p&&p.type==='交通')return;const nmEl=document.getElementById('f_name');if(!nmEl||document.getElementById('f_map'))return;
+  nmEl.insertAdjacentHTML('afterend',`<label>📍 Google 地圖地點（選填，用來產生導航）</label><input id="f_map" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="貼上 Google 地圖連結，或直接輸入地址" value="${esc(p&&p.map||'')}"><div class="mapact"><a id="f_mapfind" class="filter" target="_blank" rel="noopener">🔎 在 Google 地圖找</a><a id="f_mapgo" class="filter" target="_blank" rel="noopener">🧭 以名稱搜尋</a></div><small class="maphint">在 Google 地圖找到地點 → 按「分享」→「複製連結」→ 貼到上面。存檔後，行程和景點卡片會出現「🧭 導航」按鈕，點了直接開 Google 地圖。</small>`);
+  links()}catch(e){}};
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='f_map'){const nm=document.getElementById('f_name');if(nm&&!nm.value.trim()){const n=nameFrom(t.value);if(n)nm.value=n}links()}else if(t.id==='f_name')links()});
+document.addEventListener('change',e=>{if(e.target.id==='f_area')links()});
+const _s=window.saveEd;
+window.saveEd=function(){const mf=document.getElementById('f_map'),mv=mf?norm2(mf.value):null,id0=cur,before=new Set(ALL().map(x=>x.id)),nm=((document.getElementById('f_name')||{}).value||'').trim();
+  const r=_s.apply(this,arguments);
+  if(mv===null)return r;
+  try{let id=id0;if(!id){const n=ALL().find(x=>!before.has(x.id));id=n&&n.id}
+    if(id){if(id[0]==='n'){const i=M.add.findIndex(x=>x.id===id);if(i>=0)M.add[i]={...M.add[i],map:mv}}else M.ed[id]={...(M.ed[id]||{}),map:mv};sv();try{save()}catch(_){}try{refresh()}catch(_){}}}catch(e){}
+  return r};
 
+/* ---- 3. ledger quick-add: say clearly that it is saved ---- */
+window.q2done=function(x){const el=document.getElementById('q2last');if(!el)return;
+  if(!x){el.innerHTML='';el.classList.remove('q2ok');return}
+  el.classList.remove('q2ok');void el.offsetWidth;el.classList.add('q2ok');
+  el.innerHTML=`<b>✓ 已儲存</b>　${esc(x.c)}${x.a.toLocaleString()} ${esc(x.n)}<small>明細已更新，可以直接記下一筆。</small><button type="button" class="linkb" data-q2undo="1">復原</button>`};
+})();
+/* ===== v4 part S: never lose typed input silently ===== */
+(function(){
+const dl=document.getElementById('dlg');if(!dl)return;
+let snap='';
+const cur=()=>JSON.stringify([...dl.querySelectorAll('input,select,textarea')].filter(e=>!e.closest('.dguard')).map(e=>e.type==='checkbox'?e.checked:e.value));
+const take=()=>{if(dl.open&&!dl.querySelector('.dguard'))setTimeout(()=>{if(dl.open&&!dl.querySelector('.dguard'))snap=cur()},120)};
+new MutationObserver(()=>{if(dl.open)take();else snap=''}).observe(dl,{attributes:true,attributeFilter:['open'],childList:true});
+const dirty=()=>{if(!dl.open)return false;const a=dl.querySelector('#q2_a');if(a)return a.value.trim()!=='';return snap!==''&&cur()!==snap};
+const saveBtn=()=>dl.querySelector('[data-q2save],[data-xsave],[data-stsave],[data-save],.qfoot .pri,.ex3 .pri,.ex .pri,.pri:not([data-prm]):not([data-pdel])');
+function guard(){
+  if(dl.querySelector('.dguard'))return;
+  const q2=dl.querySelector('#q2_a'),canSave=!(q2&&!(Number(q2.value)>0));
+  dl.insertAdjacentHTML('afterbegin',`<div class="dguard" role="alertdialog"><b>⚠️ 還沒儲存</b><span>你輸入的內容還沒存，現在關閉會不見。</span><div class="dgb">${canSave?'<button type="button" class="pri" data-dg="save">儲存</button>':''}<button type="button" class="filter" data-dg="drop">不儲存，關閉</button><button type="button" class="filter" data-dg="stay">繼續編輯</button></div></div>`);
+  dl.scrollTop=0;
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-dg]');
+  if(g&&dl.contains(g)){e.preventDefault();e.stopImmediatePropagation();const k=g.dataset.dg,bar=dl.querySelector('.dguard');
+    if(k==='stay'){bar&&bar.remove();return}
+    if(k==='drop'){bar&&bar.remove();dl.close();return}
+    if(k==='save'){bar&&bar.remove();const s=saveBtn();if(s){s.click();if(dl.open&&dl.querySelector('#q2_a'))dl.close()}return}}
+  const c=e.target.closest('[data-close]');
+  if(c&&dl.contains(c)&&dl.open){
+    if(dirty()){e.preventDefault();e.stopImmediatePropagation();guard()}}
+},true);
+dl.addEventListener('cancel',e=>{if(dirty()){e.preventDefault();guard()}});
+})();
+
+/* ===== v4 part T: two-way save buttons (close / keep going) for 記一筆 and 新增行程 ===== */
+(function(){
+const dl=document.getElementById('dlg');if(!dl)return;
+const X='<button type="button" class="dlx" data-close="1" aria-label="關閉">✕</button>';
+function upgrade(){
+  if(!dl.open)return;
+  const qf=dl.querySelector('.qfoot');
+  if(qf&&!qf.dataset.t2&&typeof Q2!=='undefined'&&Q2&&!Q2.close&&dl.querySelector('#q2_a')){
+    qf.dataset.t2='1';
+    qf.innerHTML='<button type="button" class="pri" data-q2sc="1">儲存並關閉</button><button type="button" class="filter" data-q2save="1">儲存，再記一筆</button>';
+    const qh=dl.querySelector('.qh');if(qh&&!qh.querySelector('.dlx'))qh.insertAdjacentHTML('beforeend',X)}
+  const ef=dl.querySelector('.ex3');
+  if(ef&&!ef.dataset.t2&&dl.querySelector('#f_name')&&!cur&&dl.querySelector('.edt')&&!/編輯/.test(dl.querySelector('.edt').textContent)){
+    ef.dataset.t2='1';
+    ef.innerHTML='<button type="button" class="pri" data-save="1">儲存</button><button type="button" class="filter" data-sv2="1">儲存，再新增一個</button>';
+    const eh=dl.querySelector('.edh');if(eh&&!eh.querySelector('.dlx'))eh.insertAdjacentHTML('beforeend',X)}
+}
+new MutationObserver(upgrade).observe(dl,{attributes:true,attributeFilter:['open'],childList:true});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-q2sc]');
+  if(b&&dl.contains(b)){e.preventDefault();e.stopImmediatePropagation();
+    const before=LASTX;q2save(b);
+    if(LASTX!==before&&LASTX){const x=LASTX;dl.close();flash(`已儲存 ${x.c}${x.a.toLocaleString()} ${x.n}`)}
+    return}
+  const c=e.target.closest('[data-sv2]');
+  if(c&&dl.contains(c)){e.preventDefault();e.stopImmediatePropagation();
+    const g=id=>{const el=document.getElementById(id);return el?el.value:''};
+    if(!g('f_name').trim()){window.saveEd();return}
+    const date=g('f_date'),type=g('f_type'),tm=g('f_tm');
+    window.saveEd();
+    if(dl.open)return;
+    setTimeout(()=>{
+      window.openEd(null);
+      const sd=document.getElementById('f_date');if(sd){sd.value=date;sd.dispatchEvent(new Event('change',{bubbles:true}))}
+      const tb=dl.querySelector('[data-ftype="'+type+'"]');if(tb)tb.click();
+      if(date&&/^\d\d:\d\d$/.test(tm)){const h=Math.min(23,+tm.slice(0,2)+1),mm=tm.slice(3),H=String(h).padStart(2,'0');
+        const th=document.getElementById('f_th'),tn=document.getElementById('f_tmn');
+        if(th){th.value=H;th.dispatchEvent(new Event('change',{bubbles:true}))}
+        if(tn){tn.value=mm;tn.dispatchEvent(new Event('change',{bubbles:true}))}
+        const ft=document.getElementById('f_tm');if(ft)ft.value=H+':'+mm}
+      const nm=document.getElementById('f_name');if(nm)nm.focus();
+    },60)}
+},true);
+})();
+
+/* ===== v4 part U: one trash icon everywhere (text delete links in editors get the same icon) ===== */
+(function(){
+const SV='<svg class="trs" viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="#3b2f2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h6.6c.7 0 1.2.5 1.2 1.2V7" fill="#fffdf7"/><path d="M6.5 9.5h15l-1.2 14.2c-.1.8-.7 1.3-1.5 1.3H9.2c-.8 0-1.4-.5-1.5-1.3Z" fill="#f4c44e"/><rect x="4" y="6.5" width="20" height="4" rx="2" fill="#d85d3d"/><path d="M11.5 14v7M16.5 14v7" stroke="#3b2f2a" stroke-width="1.8"/></svg>';
+window.__SV=SV;
+function fix(){document.querySelectorAll('.deltxt[data-pdel]').forEach(b=>{if(b.querySelector('.trs'))return;const t=b.textContent.trim();b.innerHTML=SV+'<span>'+t+'</span>';b.classList.add('trashtxt')})}
+let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fix()})}).observe(document.body,{childList:true,subtree:true});fix();
+})();
+
+/* ===== v4 part V: the delete button always sits in the save row (儲存｜取消｜🗑) ===== */
+(function(){
+const dl=document.getElementById('dlg');if(!dl)return;
+function dock(){
+  const del=dl.querySelector('.deltxt[data-pdel]');if(!del||!dl.open)return;
+  const row=dl.querySelector('.ex3');if(!row||!window.__SV)return;
+  if(!row.querySelector('[data-pdel]'))row.insertAdjacentHTML('beforeend',`<button type="button" class="icon-btn trash trash-i" data-pdel="${del.dataset.pdel}" aria-label="${(del.textContent||'刪除').trim()}">${window.__SV}</button>`);
+  const dr=del.closest('.delrow');del.remove();if(dr&&!dr.children.length)dr.remove()}
+new MutationObserver(()=>dock()).observe(dl,{childList:true,subtree:true});
+})();
+
+/* ===== v4 part W: hotels can be edited fully and get a Google Maps link / 導航 ===== */
+(function(){
+const dl=document.getElementById('dlg');if(!dl)return;
+const enc=encodeURIComponent;
+const stayMap=s=>{const m=(s.map||'').trim();if(/^https?:\/\//i.test(m))return m;const q=m||s.addr||s.name;return 'https://www.google.com/maps/search/?api=1&query='+enc(q)};
+window.__stayMap=stayMap;
+const _os=window.openStay;
+window.openStay=function(i){_os.apply(this,arguments);if(dl.querySelector('#f_sme'))return;const s=STAYS[i];
+  const e=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  /* fewer fields: 訂房編號 is hidden (stored value is kept), 地址 doubles as the Google Maps link */
+  const sb=dl.querySelector('#f_sb');if(sb){sb.style.display='none';const l=sb.previousElementSibling;if(l&&l.tagName==='LABEL')l.style.display='none'}
+  const sa=dl.querySelector('#f_sad');if(sa){const l=sa.previousElementSibling;if(l&&l.tagName==='LABEL')l.textContent='📍 地址或 Google 地圖連結（導航用）';sa.placeholder='貼上 Google 地圖連結或飯店地址';sa.value=s.map||s.addr||'';sa.setAttribute('inputmode','url');sa.setAttribute('autocapitalize','off')}
+  const pr=dl.querySelector('#f_spr');
+  (pr||dl.querySelector('.ex')).insertAdjacentHTML(pr?'afterend':'beforebegin',`<label>🍳 餐點</label><input id="f_sme" value="${e(s.meal)}" placeholder="例如：含早餐">`)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-stsave2]');if(!b||!dl.contains(b))return;const i=+b.dataset.stsave2,sa=document.getElementById('f_sad');if(!sa||!STAYS[i])return;
+  const val=sa.value.trim(),o={meal:(document.getElementById('f_sme')||{}).value||'',map:/^https?:\/\//i.test(val)?val:''};
+  Object.assign(STAYS[i],o);M.sn[i]={...(M.sn[i]||{}),...o};sv();try{save()}catch(_){}setTimeout(()=>{try{renderStays();renderDay()}catch(_){}},0)},true);
+/* nav buttons: stay cards + the 入住/今晚住宿 lines use the saved link */
+function nav(){
+  document.querySelectorAll('.stay-card').forEach((c,i)=>{const s=STAYS[i];if(!s)return;c.querySelectorAll('a').forEach(a=>{if(/導航/.test(a.textContent)){const h=stayMap(s);if(a.getAttribute('href')!==h)a.setAttribute('href',h)}})});
+  document.querySelectorAll('.stl .sl1 .cpy[data-copy]').forEach(b=>{if(b.nextElementSibling&&b.nextElementSibling.classList.contains('nv'))return;const s=STAYS.find(x=>{try{return shortStay(x)===b.dataset.copy}catch(_){return false}});if(!s)return;b.insertAdjacentHTML('afterend',`<a class="nv" href="${stayMap(s)}" target="_blank" rel="noopener">🧭 導航</a>`)})}
+let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;nav()})}).observe(document.body,{childList:true,subtree:true});nav();
+})();
+
+/* ===== v4 part X: export everything to one Excel, import it back (merge by ID) ===== */
+(function(){
+const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const H=(...a)=>a.map(v=>({v,s:1})),T=v=>({v:v==null?'':String(v),s:7}),NUM=v=>({v:Number(v)||0,s:2});
+const NM=()=>M.names||['豬豬','山羊'];
+const SH={trip:'行程景點',exp:'記帳明細',pk:'行李清單',sh:'購物清單',todo:'待辦',stay:'住宿',memo:'備忘錄',sum:'記帳總覽（匯入時略過）'};
+function pack(names,sheets){
+  return zipStore([['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>'],
+  ['_rels/.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+  ['xl/workbook.xml',X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+names.map((n,i)=>`<sheet name="${xe(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+names.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${names.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+  ['xl/styles.xml',XSTY],...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,s])])}
+function buildAll(){
+  const N=NM(),A=ALL(),sorted=[...M.exp].sort((a,c)=>String(a.d).localeCompare(c.d)||Number(a.id)-Number(c.id));
+  const trip=[H('ID','日期（空白＝只收藏）','時間','名稱','分類','區域','備註','Google 地點'),...A.map(p=>[T(p.id),T(p.date||''),T(tk(p.tm)),T(p.name),T(t4(p.type)),T(p.area||''),T(p.note||''),T(p.map||'')])];
+  const exp=[H('ID','日期','品項','分類','幣別','金額','付款人','負擔方式'),...sorted.map(x=>[T(x.id),T(x.d),T(x.n),T(x.k),T(x.c),{v:Number(x.a)||0,s:2},T(x.p==null?'未指定':N[x.p]),T(x.p==null?'未指定':bearLbl(x))])];
+  const lst=k=>[H('項目','分類','完成（是／否）'),...(M[k]||[]).map(x=>{let c=x.c;if(!c)try{c=pkCat(x.t)}catch(_){c=''}return[T(x.t),T(c||''),T(x.d?'是':'否')]})];
+  const todo=[H('項目','完成（是／否）'),...(M.todo||[]).map(x=>[T(x.t),T(x.d?'是':'否')])];
+  const stay=[H('序號','住宿名稱','地區','日期','晚數','餐點','價格（NT$）','地址','Google 地點'),...STAYS.map((s,i)=>[NUM(i+1),T(s.name),T(s.area),T(s.dates),T(s.nights),T(s.meal),NUM(s.price),T(s.addr||''),T(s.map||'')])];
+  const memo=[H('備忘錄'),[T(M.memo||'')]];
+  const c=calc(),r=n=>Math.round(n),total=c.E.reduce((a,x)=>a+c.tw(x),0),b0=r(c.net[0]);
+  const sum=[[{v:'以下只是統計，匯入時會略過',s:6}],[],H('項目','金額'),['總支出（換算台幣）',NUM(r(total))],['匯率（¥1＝NT$）',{v:c.R,s:8}],[],H('雙人結算','已付款','應負擔'),...N.map((n,i)=>[T(n),NUM(r(c.paid[i])),NUM(r(c.bear[i]))]),[T(b0===0?'目前互不相欠':(b0>0?`${N[1]} 要給 ${N[0]} NT$${b0.toLocaleString()}`:`${N[0]} 要給 ${N[1]} NT$${(-b0).toLocaleString()}`))]];
+  const names=[SH.trip,SH.exp,SH.pk,SH.sh,SH.todo,SH.stay,SH.memo,SH.sum];
+  return pack(names,[sheetXml(trip,[16,22,8,28,8,10,30,40]),sheetXml(exp,[16,12,22,10,8,12,10,12]),sheetXml(lst('pk'),[26,10,14]),sheetXml(lst('sh'),[26,10,14]),sheetXml(todo,[30,14]),sheetXml(stay,[8,34,10,16,8,14,14,30,40]),sheetXml(memo,[80]),sheetXml(sum,[26,16,16])])}
+window.exportXlsx=function(){dl(buildAll(),`北海道旅行資料_${todayISO()}.xlsx`);flash('已匯出全部資料（Excel）')};
+
+/* ---------- read xlsx (zip + deflate) ---------- */
+async function inflate(u8){const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
+async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('不是 Excel 檔');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={},td=new TextDecoder();
+  for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=td.decode(u.subarray(p+46,p+46+nl));
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u.subarray(ds,ds+cs);out[name]=(async()=>td.decode(m===0?raw:await inflate(raw)))();p+=46+nl+el+cl}
+  for(const k in out)out[k]=await out[k];return out}
+const col=r=>{let n=0;for(const ch of r.replace(/\d+/g,''))n=n*26+ch.charCodeAt(0)-64;return n-1};
+async function readBook(buf){
+  const z=await unzip(buf),P=s=>new DOMParser().parseFromString(s,'application/xml'),wb=P(z['xl/workbook.xml']),rel=P(z['xl/_rels/workbook.xml.rels']);
+  const tg={};[...rel.getElementsByTagName('Relationship')].forEach(r=>tg[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const ss=z['xl/sharedStrings.xml']?[...P(z['xl/sharedStrings.xml']).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].filter(t=>!t.closest||!t.closest('rPh')).map(t=>t.textContent).join('')):[];
+  const book={};
+  [...wb.getElementsByTagName('sheet')].forEach(s=>{const id=s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id');let t=tg[id]||'';t=t.replace(/^\//,'');const path=t.startsWith('xl/')?t:'xl/'+t,xml=z[path];if(!xml)return;
+    const rows=[];[...P(xml).getElementsByTagName('row')].forEach(row=>{const ri=+row.getAttribute('r')-1,arr=[];[...row.getElementsByTagName('c')].forEach(c=>{const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],ci=col(c.getAttribute('r'));let val='';
+      if(t==='s')val=v?ss[+v.textContent]||'':'';else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else if(t==='str'||t==='e')val=v?v.textContent:'';else if(t==='b')val=v&&v.textContent==='1'?'是':'否';else val=v&&v.textContent!==''?Number(v.textContent):'';
+      arr[ci]=val});rows[ri]=arr});
+    book[s.getAttribute('name')]=rows});
+  return book}
+
+/* ---------- value helpers ---------- */
+const sv_=v=>v==null?'':(typeof v==='number'?String(v):String(v).trim());
+const idv=v=>typeof v==='number'?String(Math.round(v)):sv_(v);
+const pad=n=>String(n).padStart(2,'0');
+function nDate(v){if(v===''||v==null)return'';if(typeof v==='number'&&v>20000&&v<80000)return new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5).toISOString().slice(0,10);const s=sv_(v);let m=/^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(s);if(m)return m[1]+'-'+pad(m[2])+'-'+pad(m[3]);m=/^(\d{1,2})[\/-](\d{1,2})$/.exec(s);if(m)return '2026-'+pad(m[1])+'-'+pad(m[2]);return null}
+function nTime(v){if(v===''||v==null)return'';if(typeof v==='number'&&v>=0&&v<1){const t=Math.round(v*1440);return pad(Math.floor(t/60))+':'+pad(t%60)}const m=/^(\d{1,2})[:：](\d{2})/.exec(sv_(v));return m&&+m[1]<24&&+m[2]<60?pad(m[1])+':'+m[2]:null}
+const yes=v=>/^(是|y|yes|true|1|✓|v|完成|已完成)$/i.test(sv_(v));
+const nrm=s=>sv_(s).replace(/\s+/g,'').toLowerCase();
+function table(rows,want){ // header row -> list of {rowNo, f:{header:value}}
+  if(!rows)return null;let hi=rows.findIndex(r=>r&&r.some(c=>sv_(c)!==''));if(hi<0)return[];const hd=rows[hi].map(h=>sv_(h)),idx={};want.forEach(w=>{idx[w]=hd.findIndex(h=>h.startsWith(w))});
+  const out=[];for(let i=hi+1;i<rows.length;i++){const r=rows[i];if(!r||r.every(c=>sv_(c)===''))continue;const f={};want.forEach(w=>f[w]=idx[w]>=0?r[idx[w]]:undefined);out.push({no:i+1,f,has:idx})}return out}
+
+/* ---------- plan ---------- */
+function plan(book){
+  const P={sheets:[],ops:[],err:[],note:[]};const N=NM();
+  const S=(name,fn)=>{const rows=book[name];if(!rows){P.note.push('找不到工作表「'+name+'」，已略過');return}const st={name,add:0,upd:0,same:0,err:0};P.sheets.push(st);fn(rows,st,msg=>{st.err++;P.err.push(`「${name}」第 ${msg.no} 列：${msg.t}`)})};
+  const upd=(id,o)=>{if(id[0]==='n'){const i=M.add.findIndex(x=>x.id===id);if(i>=0)M.add[i]={...M.add[i],...o}}else M.ed[id]={...(M.ed[id]||{}),...o}};
+  /* trip */
+  S(SH.trip,(rows,st,bad)=>{
+    const tb=table(rows,['ID','日期','時間','名稱','分類','區域','備註','Google']);if(!tb)return;const A=ALL(),seen=new Set();let k=0;
+    tb.forEach(({no,f})=>{const id=idv(f['ID']),name=sv_(f['名稱']),date=nDate(f['日期']),tm=nTime(f['時間']),type=sv_(f['分類'])||'景點';
+      if(!name)return bad({no,t:'名稱是空的'});if(date===null||(date&&!DAYS.includes(date)))return bad({no,t:`日期「${sv_(f['日期'])}」不在 12/19–12/27 範圍內或格式不對`});if(tm===null)return bad({no,t:`時間「${sv_(f['時間'])}」格式不對（請用 09:30）`});if(!T4.includes(type))return bad({no,t:`分類「${type}」不存在（現有：${T4.join('、')}）`});
+      const o={name,date,tm:date?tm:'',type,area:sv_(f['區域']),note:sv_(f['備註']),map:sv_(f['Google'])};
+      if(id){const p=A.find(x=>x.id===id);if(!p)return bad({no,t:`ID「${id}」不存在（可能已被刪除）；要新增請把 ID 留空`});
+        const diff=['name','date','area','note','map'].some(q=>sv_(p[q])!==sv_(o[q]))||t4(p.type)!==o.type||tk(p.tm)!==o.tm;
+        if(!diff){st.same++;return}st.upd++;P.ops.push(()=>{const old=ALL().find(x=>x.id===id)||{};upd(id,o);if(window.__ensureArea)window.__ensureArea(o.area);if(o.date&&(old.date!==o.date||tk(old.tm)!==o.tm))placeByTime(o.date,id,o.tm)})}
+      else{const same=A.find(x=>nrm(x.name)===nrm(name)&&x.type!=='交通'&&(!x.date||!o.date||x.date===o.date));if(same){st.same++;return}
+        st.add++;const nid='n'+Date.now()+(k++);P.ops.push(()=>{M.add.push({area:'',tr:'',cost:null,...o,id:nid});if(window.__ensureArea)window.__ensureArea(o.area);if(o.date)placeByTime(o.date,nid,o.tm)})}})});
+  /* ledger */
+  S(SH.exp,(rows,st,bad)=>{
+    const tb=table(rows,['ID','日期','品項','分類','幣別','金額','付款人','負擔方式']);if(!tb)return;const cats=(M.cats||[]).map(c=>c.n);let k=0;
+    tb.forEach(({no,f})=>{const id=idv(f['ID']),d=nDate(f['日期']),n=sv_(f['品項']),kk=sv_(f['分類']),cu=/日|¥|jpy|yen/i.test(sv_(f['幣別']))?'¥':/台|nt|twd/i.test(sv_(f['幣別']))?'NT$':null,a=Number(typeof f['金額']==='number'?f['金額']:sv_(f['金額']).replace(/,/g,''));
+      if(!d)return bad({no,t:`日期「${sv_(f['日期'])}」格式不對`});if(!n)return bad({no,t:'品項是空的'});if(!cats.includes(kk))return bad({no,t:`分類「${kk}」不存在（現有：${cats.join('、')}）`});if(!cu)return bad({no,t:`幣別「${sv_(f['幣別'])}」請填 ¥ 或 NT$`});if(!(a>0))return bad({no,t:`金額「${sv_(f['金額'])}」要是大於 0 的數字`});
+      const ps=sv_(f['付款人']);let p;if(ps===''||ps==='未指定')p=null;else{p=N.indexOf(ps);if(p<0)return bad({no,t:`付款人「${ps}」要填 ${N.join('／')} 或 未指定`})}
+      const bs=sv_(f['負擔方式']);let s;if(p==null)s=undefined;else if(/平分|兩人/.test(bs)||bs==='')s='both';else{const m=/只有\s*(.+)/.exec(bs),who=m?N.indexOf(m[1].trim()):-1;if(who<0)return bad({no,t:`負擔方式「${bs}」要填 兩人平分 或 只有 ${N.join('／只有 ')}`});s=who===p?'self':'other'}
+      const cur=id?M.exp.find(x=>x.id===id):null;
+      if(id){if(!cur)return bad({no,t:`ID「${id}」不存在（可能已被刪除）；要新增請把 ID 留空`});
+        const ns=p==null?cur.s:s,diff=cur.d!==d||cur.n!==n||cur.k!==kk||cur.c!==cu||Number(cur.a)!==a||(cur.p==null?null:cur.p)!==p||(p!=null&&(cur.s||'both')!==ns);
+        if(!diff){st.same++;return}st.upd++;P.ops.push(()=>{const x=M.exp.find(e=>e.id===id);if(!x)return;Object.assign(x,{d,n,k:kk,c:cu,a});if(p==null)x.p=null;else{x.p=p;x.s=s}})}
+      else{if(M.exp.some(x=>x.d===d&&x.n===n&&Number(x.a)===a&&x.c===cu&&x.k===kk&&(x.p==null?null:x.p)===p)){st.same++;return}
+        st.add++;const nid=''+Date.now()+(k++);P.ops.push(()=>{const x={id:nid,n,a,c:cu,k:kk,d,p,s:p==null?'both':s};M.exp.unshift(x)})}})});
+  /* checklists */
+  [['pk',SH.pk],['sh',SH.sh]].forEach(([key,name])=>S(name,(rows,st,bad)=>{
+    const tb=table(rows,['項目','分類','完成']);if(!tb)return;const cats=new Set();(M[key]||[]).forEach(x=>x.c&&cats.add(x.c));
+    tb.forEach(({no,f})=>{const t=sv_(f['項目']);if(!t)return bad({no,t:'項目是空的'});const c=sv_(f['分類']),d=yes(f['完成']),ex=(M[key]||[]).find(x=>nrm(x.t)===nrm(t));
+      if(ex){let ec=ex.c;if(!ec)try{ec=pkCat(ex.t)}catch(_){ec=''}const diff=!!ex.d!==d||(c&&c!==ec);if(!diff){st.same++;return}st.upd++;P.ops.push(()=>{const x=(M[key]||[]).find(y=>nrm(y.t)===nrm(t));if(!x)return;x.d=d;if(c)x.c=c})}
+      else{st.add++;P.ops.push(()=>{(M[key]=M[key]||[]).push(c?{t,d,c}:{t,d})})}})}));
+  S(SH.todo,(rows,st,bad)=>{const tb=table(rows,['項目','完成']);if(!tb)return;
+    tb.forEach(({no,f})=>{const t=sv_(f['項目']);if(!t)return bad({no,t:'項目是空的'});const d=yes(f['完成']),ex=(M.todo||[]).find(x=>nrm(x.t)===nrm(t));
+      if(ex){if(!!ex.d===d){st.same++;return}st.upd++;P.ops.push(()=>{const x=M.todo.find(y=>nrm(y.t)===nrm(t));if(x)x.d=d})}else{st.add++;P.ops.push(()=>{M.todo.push({t,d})})}})});
+  S(SH.stay,(rows,st,bad)=>{const tb=table(rows,['序號','住宿名稱','地區','日期','晚數','餐點','價格','地址','Google']);if(!tb)return;
+    tb.forEach(({no,f})=>{const i=Number(f['序號'])-1;if(!(i>=0&&i<STAYS.length))return bad({no,t:`序號「${sv_(f['序號'])}」要是 1–${STAYS.length}（不能新增住宿）`});const name=sv_(f['住宿名稱']);if(!name)return bad({no,t:'住宿名稱是空的'});const pr=Number(typeof f['價格']==='number'?f['價格']:sv_(f['價格']).replace(/,/g,''));if(!(pr>=0))return bad({no,t:'價格要是數字'});
+      const dts=sv_(f['日期']).replace(/[–-]/g,'—');if(!/^\d{2}\/\d{2}—\d{2}\/\d{2}$/.test(dts))return bad({no,t:`日期「${sv_(f['日期'])}」格式要像 12/19—12/21`});const o={name,area:sv_(f['地區']),dates:dts,map:sv_(f['Google']),nights:sv_(f['晚數']),meal:sv_(f['餐點']),price:pr,addr:sv_(f['地址'])},s=STAYS[i];
+      if(['name','area','dates','nights','meal','price'].every(k=>String(s[k]??'')===String(o[k]))&&sv_(s.addr)===o.addr&&sv_(s.map)===o.map){st.same++;return}
+      st.upd++;P.ops.push(()=>{Object.assign(STAYS[i],o);M.sn[i]={...(M.sn[i]||{}),...o};M.sp[i]=o.price})})});
+  S(SH.memo,(rows,st,bad)=>{const r=(rows||[]).filter(x=>x&&x.some(c=>sv_(c)!==''));const txt=r.length>1?sv_(r[1][0]):'';if(txt===sv_(M.memo)){st.same++;return}st.upd++;P.ops.push(()=>{M.memo=txt})});
+  return P}
+
+/* ---------- UI ---------- */
+let LAST=null;
+const snapshot=()=>JSON.stringify({M,stays:STAYS.map(s=>({...s}))});
+function applyAll(){try{sv();if(typeof save==='function')save()}catch(_){}try{renderStays();tot()}catch(_){}try{refresh()}catch(_){}try{if(state.tab==='ledger')rLedger()}catch(_){}try{rMemo()}catch(_){}}
+function showPlan(P){
+  const tot=P.sheets.reduce((a,s)=>({add:a.add+s.add,upd:a.upd+s.upd,err:a.err+s.err}),{add:0,upd:0,err:0});
+  dlg.dataset.k='imp';dlg.innerHTML=`<div class="edh"><span class="edt">📥 匯入預覽</span></div><div class="impl">${P.sheets.map(s=>`<div class="impr"><b>${esc(s.name)}</b><span>新增 ${s.add}　更新 ${s.upd}　沒變 ${s.same}${s.err?`　<em>有問題 ${s.err}</em>`:''}</span></div>`).join('')}</div>${P.note.length?`<p class="impn">${P.note.map(esc).join('<br>')}</p>`:''}${P.err.length?`<div class="impe"><b>⚠️ 這 ${P.err.length} 列有問題，會被略過：</b><ul>${P.err.slice(0,12).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>${P.err.length>12?`<small>還有 ${P.err.length-12} 列沒列出</small>`:''}</div>`:''}<p class="impn">確認後才會寫入。不會刪除任何現有資料；匯入前會先留一份可復原的備份。</p><div class="ex3"><button class="pri" data-impok="1"${tot.add+tot.upd?'':' disabled'}>${tot.add+tot.upd?`確認匯入（新增 ${tot.add}、更新 ${tot.upd}）`:'沒有可匯入的變更'}</button><button class="filter" data-close="1">取消</button></div>`;
+  LAST=P;if(!dlg.open)dlg.showModal()}
+async function pick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  try{if(typeof DecompressionStream==='undefined')throw new Error('這個瀏覽器不支援讀取 Excel，請改用較新的 Chrome／Safari');const book=await readBook(await f.arrayBuffer());const known=Object.values(SH).filter(n=>book[n]);if(!known.length)throw new Error('找不到本網站匯出的工作表（行程景點、記帳明細…），請用「匯出全部」產生的檔案修改');showPlan(plan(book))}
+  catch(e){dlg.dataset.k='imp';dlg.innerHTML=`<div class="edh"><span class="edt">📥 無法匯入</span></div><p class="impn">${esc(e.message||'檔案讀取失敗')}</p><div class="ex3"><button class="pri" data-close="1">好</button></div>`;if(!dlg.open)dlg.showModal()}}
+document.addEventListener('change',e=>{if(e.target.id==='xin'){e.stopImmediatePropagation();pick(e.target)}},true);
+document.addEventListener('click',e=>{
+  const ok=e.target.closest('[data-impok]');
+  if(ok&&LAST){e.preventDefault();e.stopImmediatePropagation();const P=LAST;LAST=null;const snap=snapshot();window.__preImport=snap;try{localStorage.setItem('hokkaido-pre-import',snap)}catch(_){}
+    let bad=0;P.ops.forEach(f=>{try{f()}catch(_){bad++}});applyAll();
+    dlg.innerHTML=`<div class="edh"><span class="edt">✅ 匯入完成</span></div><p class="impn">已寫入 ${P.ops.length-bad} 項變更${bad?`，${bad} 項失敗`:''}。畫面已更新。</p><div class="ex3"><button class="pri" data-close="1">完成</button><button class="filter" data-impundo="1">復原這次匯入</button></div>`;return}
+  const un=e.target.closest('[data-impundo]');
+  if(un){e.preventDefault();e.stopImmediatePropagation();try{const o=JSON.parse(window.__preImport||localStorage.getItem('hokkaido-pre-import')||'null');if(!o)throw 0;Object.keys(M).forEach(k=>delete M[k]);Object.assign(M,o.M);(o.stays||[]).forEach((s,i)=>STAYS[i]&&Object.assign(STAYS[i],s));applyAll();dlg.close();flash('已復原匯入')}catch(_){flash('無法復原')}return}
+  const b=e.target.closest('[data-xlsx]');if(b){e.preventDefault();e.stopImmediatePropagation();window.exportXlsx();return}
+},true);
+/* put the buttons where the backup buttons live; relabel the old ledger button */
+function mount(){
+  document.querySelectorAll('[data-xlsx]').forEach(b=>{const t='📗 匯出全部 Excel';if(b.textContent.trim()!==t)b.textContent=t});
+  document.querySelectorAll('[data-bk]').forEach(b=>{const seg=b.closest('.seg');if(!seg||seg.nextElementSibling&&seg.nextElementSibling.classList.contains('xrow'))return;
+    seg.insertAdjacentHTML('afterend','<div class="seg xrow" style="margin-top:8px"><button type="button" data-xlsx="1">📗 匯出全部 Excel</button><label class="segl">📥 匯入 Excel<input type="file" id="xin" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label></div><small class="xhint">改完 Excel 再匯入就會更新；用 ID 對應，不會刪除任何資料。</small>')});
+}
+let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;mount()})}).observe(document.body,{childList:true,subtree:true});mount();
+})();
+
+/* ===== v4 part Y: ledger tags live in the ledger page, pie follows the existing filters,
+   spot tags + spot places are managed in the spots page; every form can add a new one in place ===== */
+(function(){
+const dl=document.getElementById('dlg');
+const SVI=()=>window.__SV||'🗑';
+const nrm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+const persist=()=>{sv();try{save()}catch(_){}};
+let ARM='',ARMT=0;const arm=k=>{if(ARM===k&&Date.now()-ARMT<4000){ARM='';return true}ARM=k;ARMT=Date.now();return false};
+const delBtn=(attr,i,label)=>{const k=attr+i,on=ARM===k&&Date.now()-ARMT<4000;return `<button type="button" class="icon-btn trash ${on?'armed':'trash-i'}" data-${attr}="${i}" aria-label="${label}">${on?'再按一次刪除':SVI()}</button>`};
+
+/* ---------- 1. pie: slices are tappable and show the selected tag ---------- */
+window.pie=function(ce,ct){let a=-Math.PI/2;const sel=(typeof LF!=='undefined'&&LF.k)||'全部';
+  const P=ce.map(([k,v],i)=>{const f=v/ct,b=a+f*2*Math.PI,x1=100+90*Math.cos(a),y1=100+90*Math.sin(a),x2=100+90*Math.cos(b),y2=100+90*Math.sin(b),m=(a+b)/2,c=CL[i%6];a=b;
+    const sl=ce.length===1?`<circle cx="100" cy="100" r="90" fill="${c}"/>`:`<path d="M100 100L${x1} ${y1}A90 90 0 ${f>.5?1:0} 1 ${x2} ${y2}Z" fill="${c}" stroke="var(--surface)" stroke-width="2"/>`;
+    const lb=f>=.08?`<text x="${100+55*Math.cos(m)}" y="${104+55*Math.sin(m)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" pointer-events="none">${Math.round(f*100)}%</text>`:'';
+    return `<g class="psl${sel!=='全部'&&sel!==k?' dim':''}${sel===k?' on':''}" data-lfk="${esc(k)}" role="button" aria-label="${esc(k)} ${Math.round(f*100)}%">${sl}${lb}</g>`}).join('');
+  return `<svg class="piesvg" viewBox="0 0 200 200" style="width:200px;height:200px">${P}</svg>`};
+
+/* ---------- 2. ledger tags (M.cats) managed inside the ledger page ---------- */
+let LCAT=false;
+function catRows(){const cnt=n=>M.exp.filter(x=>x.k===n).length;
+  return `<details class="side-card lcat"${LCAT?' open':''}><summary>🏷️ 記帳標籤<small class="pscope">${M.cats.length} 個</small></summary>
+  <div class="tagl">${M.cats.map((c,i)=>`<div class="cat-row"><input class="cemo" data-lcemo="${i}" value="${esc(c.e)}" maxlength="4" aria-label="圖示"><input class="cnm" data-lcnm="${i}" value="${esc(c.n)}" aria-label="標籤名稱"><small class="ccnt">${cnt(c.n)} 筆</small>${delBtn('lcdel',i,'刪除標籤')}</div>`).join('')}</div>
+  <div class="cat-row"><input class="cemo" id="lc_e" value="🏷️" maxlength="4" aria-label="新標籤圖示"><input class="cnm" id="lc_n" placeholder="新增標籤" aria-label="新標籤名稱"><button type="button" class="pri addb" data-lcadd="1">新增</button></div>
+  <p class="hint2">改名會一起更新已記的帳；刪除時，用到它的記帳會移到「其他」，不會消失。</p></details>`}
+function scopeLabel(){const N=M.names;return [LF.d==='all'?'':fmtDate(LF.d),LF.p==='all'?'':N[+LF.p]+'付'].filter(Boolean).join('・')}
+const _rl=window.rLedger;
+window.rLedger=function(){_rl.apply(this,arguments);const L=document.getElementById('ledger');if(!L)return;
+  const st=L.querySelector('.sumtotal span');if(st){const s=scopeLabel();st.textContent=s?'總支出（'+s+'）':'總支出'}
+  const sc=L.querySelector('.statc');if(sc&&!L.querySelector('.lcat'))sc.insertAdjacentHTML('afterend',catRows())};
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('lcat'))LCAT=e.target.open},true);
+function addCat(n,e){n=String(n||'').trim();if(!n){flash('請輸入標籤名稱');return null}
+  const ex=M.cats.find(c=>nrm(c.n)===nrm(n));if(ex){flash('已有「'+ex.n+'」，直接幫你選它');return ex.n}
+  M.cats.push({n,e:(e||'').trim()||'🏷️'});applyCats();persist();return n}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-lcadd]');
+  if(a){const n=addCat(document.getElementById('lc_n').value,document.getElementById('lc_e').value);if(n){LCAT=true;rLedger();flash('已新增標籤「'+n+'」')}return}
+  const d=e.target.closest('[data-lcdel]');
+  if(d){const i=+d.dataset.lcdel;if(!M.cats[i])return;if(M.cats.length<=1){flash('至少要保留一個標籤');return}
+    if(!arm('lcdel'+i)){LCAT=true;rLedger();return}
+    const old=M.cats[i].n;catDelete(i);if(LF.k===old)LF.k='全部';persist();LCAT=true;rLedger()}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.lcnm!==undefined){const i=+t.dataset.lcnm,old=M.cats[i]&&M.cats[i].n,nn=t.value.trim();if(!old)return;
+    if(!nn){t.value=old;return}if(M.cats.some((c,j)=>j!==i&&nrm(c.n)===nrm(nn))){flash('已有同名標籤');t.value=old;return}
+    catRename(i,nn);if(LF.k===old)LF.k=nn;persist();LCAT=true;rLedger()}
+  if(t.dataset&&t.dataset.lcemo!==undefined){const i=+t.dataset.lcemo;if(!M.cats[i])return;M.cats[i].e=t.value.trim()||'🏷️';applyCats();persist();LCAT=true;rLedger()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lc_n'){e.preventDefault();const b=document.querySelector('[data-lcadd]');b&&b.click()}});
+/* the global settings dialog no longer manages ledger tags */
+const _os=window.openSettings;
+window.openSettings=function(){_os.apply(this,arguments);const c=dl&&dl.querySelector('#catl');const box=c&&c.closest('.setb');if(box)box.innerHTML='<h4>🏷️ 記帳標籤</h4><p class="hint2">已移到「記帳」頁的「🏷️ 記帳標籤」。記帳時也可以直接在分類裡「＋ 新增標籤」。</p>'};
+
+/* ---------- 3. inline "add new" row used by every form ---------- */
+function inlineRow(after,kind,emoji){const old=dl.querySelector('.newtag');if(old)old.remove();
+  after.insertAdjacentHTML('afterend',`<div class="newtag" data-ntk="${kind}">${emoji?'<input class="cemo" data-nte value="🏷️" maxlength="4" aria-label="圖示">':''}<input class="cnm" data-ntn placeholder="${kind==='area'?'新地點名稱':'新標籤名稱'}" aria-label="名稱" autocomplete="off"><button type="button" class="pri addb" data-ntok="1">新增</button><button type="button" class="filter" data-ntno="1">取消</button></div>`);
+  const n=dl.querySelector('[data-ntn]');setTimeout(()=>n&&n.focus(),30)}
+/* quick add (記一筆): chips + "＋ 新增標籤" */
+function q2plus(){const kk=dl&&dl.querySelector('#q2_kk');if(!kk||kk.querySelector('[data-q2new]'))return;kk.insertAdjacentHTML('beforeend','<button type="button" class="qnew" data-q2new="1">＋ 新增標籤</button>')}
+/* edit expense: select + "＋ 新增標籤…" */
+const NEW='__new__';
+function xkPlus(){const s=dl&&dl.querySelector('#x_k');if(!s||s.querySelector('option[value="'+NEW+'"]'))return;s.insertAdjacentHTML('beforeend',`<option value="${NEW}">＋ 新增標籤…</option>`);s.dataset.prev=s.value}
+if(dl)new MutationObserver(()=>{if(!dl.open)return;q2plus();xkPlus();tPlus();areaPlus()}).observe(dl,{childList:true,subtree:false,attributes:true,attributeFilter:['open']});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-q2new]')){e.preventDefault();inlineRow(dl.querySelector('#q2_kk'),'q2',true);return}
+  if(e.target.closest('[data-ftnew]')){e.preventDefault();inlineRow(e.target.closest('[data-ftnew]'),'st',true);return}
+  const no=e.target.closest('[data-ntno]');
+  if(no){e.preventDefault();const r=no.closest('.newtag'),k=r&&r.dataset.ntk;r&&r.remove();
+    if(k==='xk'){const s=dl.querySelector('#x_k');if(s)s.value=s.dataset.prev||CATS[0]}
+    if(k==='area'){const s=dl.querySelector('#f_area');if(s)s.value=s.dataset.prev||''}return}
+  const ok=e.target.closest('[data-ntok]');
+  if(ok){e.preventDefault();e.stopImmediatePropagation();const r=ok.closest('.newtag'),k=r.dataset.ntk,nm=r.querySelector('[data-ntn]').value,em=(r.querySelector('[data-nte]')||{}).value;
+    if(k==='q2'){const n=addCat(nm,em);if(!n)return;const kk=dl.querySelector('#q2_kk');if(kk&&!kk.querySelector(`[data-q2k="${CSS.escape(n)}"]`)){const plus=kk.querySelector('[data-q2new]');plus.insertAdjacentHTML('beforebegin',`<button type="button" data-q2k="${esc(n)}">${CE[n]||''} ${esc(n)}</button>`)}r.remove();const b=kk.querySelector(`[data-q2k="${CSS.escape(n)}"]`);b&&b.click();flash('已新增並選取「'+n+'」');return}
+    if(k==='xk'){const n=addCat(nm,em);if(!n)return;const s=dl.querySelector('#x_k');if(s){if(!s.querySelector(`option[value="${CSS.escape(n)}"]`))s.querySelector(`option[value="${NEW}"]`).insertAdjacentHTML('beforebegin',`<option value="${esc(n)}">${CE[n]||''} ${esc(n)}</option>`);s.value=n;s.dataset.prev=n}r.remove();flash('已新增並選取「'+n+'」');return}
+    if(k==='st'){const n=addSTag(nm,em);if(!n)return;const seg=dl.querySelector('#f_tseg');if(seg&&!seg.querySelector(`[data-ftype="${CSS.escape(n)}"]`))seg.insertAdjacentHTML('beforeend',`<button type="button" data-ftype="${esc(n)}">${ICO[n]||''}${esc(n)}</button>`);r.remove();const b=seg&&seg.querySelector(`[data-ftype="${CSS.escape(n)}"]`);b&&b.click();flash('已新增並選取「'+n+'」');return}
+    if(k==='area'){const n=addArea(nm);if(!n)return;const s=dl.querySelector('#f_area');if(s){if(!s.querySelector(`option[value="${CSS.escape(n)}"]`))s.querySelector(`option[value="${NEW}"]`).insertAdjacentHTML('beforebegin',`<option value="${esc(n)}">${esc(n)}</option>`);s.value=n;s.dataset.prev=n;s.dispatchEvent(new Event('change',{bubbles:true}))}r.remove();flash('已新增並選取「'+n+'」');return}}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-ntn]')){e.preventDefault();const b=e.target.closest('.newtag').querySelector('[data-ntok]');b&&b.click()}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='x_k'){if(t.value===NEW)inlineRow(t.closest('.r2')||t,'xk',true);else t.dataset.prev=t.value}
+  if(t.id==='f_area'){if(t.value===NEW)inlineRow(t,'area',false);else t.dataset.prev=t.value}},true);
+/* never save the "＋ 新增…" placeholder value */
+document.addEventListener('click',e=>{if(!e.target.closest('[data-xsave],[data-save],[data-sv2],[data-dg="save"]'))return;
+  const s=dl&&dl.querySelector('#x_k');if(s&&s.value===NEW)s.value=s.dataset.prev||CATS[0];
+  const a=dl&&dl.querySelector('#f_area');if(a&&a.value===NEW)a.value=a.dataset.prev||''},true);
+
+/* ---------- 4. spot tags (built-in 4 + M.stags) and spot places (built-in areas + M.areas) ---------- */
+const BT=['景點','美食','購物','其他'],BA=()=>Object.keys(NODES);
+M.stags=Array.isArray(M.stags)?M.stags:[];M.areas=Array.isArray(M.areas)?M.areas:[];
+function applySTags(){T4.length=0;BT.forEach(t=>T4.push(t));M.stags.forEach(t=>{if(!T4.includes(t.n))T4.push(t.n);ICO[t.n]=`<span class="tie">${esc(t.e||'🏷️')}</span>`});
+  TYPES.length=0;TYPES.push('全部',...T4);if(state.filter!=='全部'&&!TYPES.includes(state.filter))state.filter='全部'}
+function allAreas(){return[...BA(),...M.areas]}
+function setSpot(id,o){if(String(id)[0]==='n'){const i=M.add.findIndex(x=>x.id===id);if(i>=0)M.add[i]={...M.add[i],...o}}else M.ed[id]={...(M.ed[id]||{}),...o}}
+function addSTag(n,e){n=String(n||'').trim();if(!n){flash('請輸入標籤名稱');return null}if(n==='全部'){flash('不能用「全部」當名稱');return null}
+  const ex=T4.find(t=>nrm(t)===nrm(n));if(ex){flash('已有「'+ex+'」，直接幫你選它');return ex}
+  M.stags.push({n,e:(e||'').trim()||'🏷️'});applySTags();persist();return n}
+function addArea(n){n=String(n||'').trim();if(!n){flash('請輸入地點名稱');return null}if(n==='全部'||n===NEW){flash('這個名稱不能用');return null}
+  const ex=allAreas().find(a=>nrm(a)===nrm(n));if(ex){flash('已有「'+ex+'」，直接幫你選它');return ex}
+  M.areas.push(n);persist();return n}
+window.__ensureArea=n=>{n=String(n||'').trim();if(!n||allAreas().some(a=>nrm(a)===nrm(n)))return;M.areas.push(n)};
+const rer=()=>{try{renderSpots()}catch(_){}try{refresh()}catch(_){}mg()};
+/* editor: tag chip + place option */
+function tPlus(){const seg=dl&&dl.querySelector('#f_tseg');if(!seg||dl.querySelector('[data-ftnew]'))return;seg.insertAdjacentHTML('afterend','<button type="button" class="linkb tnew" data-ftnew="1">＋ 新增標籤</button>')}
+function areaPlus(){const s=dl&&dl.querySelector('#f_area');if(!s||s.querySelector(`option[value="${NEW}"]`))return;
+  M.areas.forEach(a=>{if(!s.querySelector(`option[value="${CSS.escape(a)}"]`))s.insertAdjacentHTML('beforeend',`<option value="${esc(a)}">${esc(a)}</option>`)});
+  s.insertAdjacentHTML('beforeend',`<option value="${NEW}">＋ 新增地點…</option>`);
+  let id=null;try{id=cur}catch(_){}
+  const p=id?ALL().find(x=>x.id===id):null;if(p&&p.area&&s.value!==p.area&&s.querySelector(`option[value="${CSS.escape(p.area)}"]`))s.value=p.area;
+  s.dataset.prev=s.value}
+/* the area <select> is added by an earlier openEd wrapper, so look again right after opening */
+const _oe=window.openEd;window.openEd=function(){const r=_oe.apply(this,arguments);tPlus();areaPlus();return r};
+/* spots-page management card */
+let SMG=false;
+function mg(){const fl=document.getElementById('filters');if(!fl)return;let box=document.getElementById('spMg');
+  const cntT=n=>ALL().filter(p=>p.type===n).length,cntA=n=>ALL().filter(p=>p.area===n).length;
+  const html=`<summary>🏷️ 景點標籤與地點</summary>
+   <h4 class="mgh">標籤</h4><p class="hint2">內建：${BT.map(t=>`<span class="bchip">${ICO[t]||''}${esc(t)}</span>`).join('')}</p>
+   <div class="tagl">${M.stags.map((t,i)=>`<div class="cat-row"><input class="cemo" data-stemo="${i}" value="${esc(t.e)}" maxlength="4" aria-label="圖示"><input class="cnm" data-stnm="${i}" value="${esc(t.n)}" aria-label="標籤名稱"><small class="ccnt">${cntT(t.n)} 個</small>${delBtn('stdel',i,'刪除標籤')}</div>`).join('')}</div>
+   <div class="cat-row"><input class="cemo" id="st_e" value="🏷️" maxlength="4" aria-label="新標籤圖示"><input class="cnm" id="st_n" placeholder="新增景點標籤" aria-label="新標籤名稱"><button type="button" class="pri addb" data-stadd="1">新增</button></div>
+   <h4 class="mgh">地點</h4><p class="hint2">內建：${BA().map(a=>`<span class="bchip">${esc(a)}</span>`).join('')}</p>
+   <div class="tagl">${M.areas.map((a,i)=>`<div class="cat-row"><input class="cnm" data-arnm="${i}" value="${esc(a)}" aria-label="地點名稱"><small class="ccnt">${cntA(a)} 個</small>${delBtn('ardel',i,'刪除地點')}</div>`).join('')}</div>
+   <div class="cat-row"><input class="cnm" id="ar_n" placeholder="新增地點（例如：美瑛）" aria-label="新地點名稱"><button type="button" class="pri addb" data-aradd="1">新增</button></div>
+   <p class="hint2">內建的標籤和地點會用在地圖與篩選，不能刪除。刪除自訂標籤時，用到它的景點改成「其他」；刪除自訂地點時，用到它的景點改成「未指定」，景點本身不會被刪除。</p>`;
+  if(!box){const tb=fl.closest('.toolbar')||fl;tb.insertAdjacentHTML('afterend',`<details class="side-card spmg" id="spMg"${SMG?' open':''}></details>`);box=document.getElementById('spMg')}
+  box.innerHTML=html;if(SMG)box.open=true}
+document.addEventListener('toggle',e=>{if(e.target.id==='spMg')SMG=e.target.open},true);
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-stadd]')){const n=addSTag(document.getElementById('st_n').value,document.getElementById('st_e').value);if(n){SMG=true;rer();flash('已新增標籤「'+n+'」')}return}
+  if(e.target.closest('[data-aradd]')){const n=addArea(document.getElementById('ar_n').value);if(n){SMG=true;rer();flash('已新增地點「'+n+'」')}return}
+  const d=e.target.closest('[data-stdel]');
+  if(d){const i=+d.dataset.stdel,t=M.stags[i];if(!t)return;SMG=true;if(!arm('stdel'+i)){mg();return}
+    let n=0;ALL().forEach(p=>{if(p.type===t.n){setSpot(p.id,{type:'其他'});n++}});M.stags.splice(i,1);delete ICO[t.n];applySTags();persist();rer();flash(n?`已刪除，${n} 個景點改成「其他」`:'已刪除標籤');return}
+  const a=e.target.closest('[data-ardel]');
+  if(a){const i=+a.dataset.ardel,ar=M.areas[i];if(ar==null)return;SMG=true;if(!arm('ardel'+i)){mg();return}
+    let n=0;ALL().forEach(p=>{if(p.area===ar){setSpot(p.id,{area:''});n++}});M.areas.splice(i,1);if(state.area===ar)state.area='全部';persist();rer();flash(n?`已刪除，${n} 個景點改成「未指定」`:'已刪除地點');return}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
+  if(d.stnm!==undefined){const i=+d.stnm,old=M.stags[i]&&M.stags[i].n,nn=t.value.trim();if(!old)return;if(!nn||nn==='全部'){t.value=old;return}
+    if(T4.some(x=>x!==old&&nrm(x)===nrm(nn))){flash('已有同名標籤');t.value=old;return}
+    ALL().forEach(p=>{if(p.type===old)setSpot(p.id,{type:nn})});M.stags[i].n=nn;ICO[nn]=ICO[old];delete ICO[old];if(state.filter===old)state.filter=nn;applySTags();persist();SMG=true;rer();flash('已改名，景點一起更新')}
+  if(d.stemo!==undefined){const i=+d.stemo;if(!M.stags[i])return;M.stags[i].e=t.value.trim()||'🏷️';applySTags();persist();SMG=true;rer()}
+  if(d.arnm!==undefined){const i=+d.arnm,old=M.areas[i],nn=t.value.trim();if(old==null)return;if(!nn||nn==='全部'){t.value=old;return}
+    if(allAreas().some(x=>x!==old&&nrm(x)===nrm(nn))){flash('已有同名地點');t.value=old;return}
+    ALL().forEach(p=>{if(p.area===old)setSpot(p.id,{area:nn})});M.areas[i]=nn;if(state.area===old)state.area=nn;persist();SMG=true;rer();flash('已改名，景點一起更新')}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;const m={st_n:'[data-stadd]',ar_n:'[data-aradd]'}[id];if(m){e.preventDefault();const b=document.querySelector(m);b&&b.click()}});
+const _rs=window.renderSpots;window.renderSpots=function(){const r=_rs.apply(this,arguments);mg();return r};
+
+/* ---------- 5. two-person sync carries the custom tags and places (same pattern as ledger tags) ---------- */
+try{['stags','areas','tagmeta'].forEach(k=>{if(!CT.includes(k))CT.push(k)});
+  const _w=window.wantOf;window.wantOf=function(){const W=_w();M.stags.forEach((t,i)=>{W['stags/'+i]=t});W['tagmeta/stagsN']=M.stags.length;M.areas.forEach((a,i)=>{W['areas/'+i]=a});W['tagmeta/areasN']=M.areas.length;return W};
+  const _a=window.apply;window.apply=function(){const r=_a.apply(this,arguments);try{const F=flat(SY.R);
+    const pick=k=>Object.entries(F).filter(([p])=>p.startsWith(k+'/')).sort((a,b)=>+a[0].split('/')[1]-+b[0].split('/')[1]).map(x=>x[1]);
+    let ch=false;const sN=F['tagmeta/stagsN'],aN=F['tagmeta/areasN'];if(sN!=null){const s=pick('stags').slice(0,+sN);if(JSON.stringify(s)!==JSON.stringify(M.stags)){M.stags=s;ch=true}}
+    if(aN!=null){const s=pick('areas').slice(0,+aN);if(JSON.stringify(s)!==JSON.stringify(M.areas)){M.areas=s;ch=true}}
+    if(ch){applySTags();sv();try{if(state.tab==='spots')renderSpots()}catch(_){}}}catch(_){}return r}}catch(_){}
+
+applySTags();
+try{if(document.getElementById('filters'))mg()}catch(_){}
+})();
+
+
+</script>
+<style id="v5-style">
+/* v5: obvious close/cancel on every pop-up, inline rename with ✓/✕, stay edit button */
+html #dlg .dlx5{position:sticky;top:0;float:right;z-index:6;display:inline-flex;align-items:center;gap:4px;margin:-2px -2px 6px 10px;min-height:38px;padding:0 12px;border:2px solid var(--ink);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+html #dlg .dlx5:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+html #dlg .dlx{width:40px!important;height:40px!important;font-size:18px!important;border:2px solid var(--ink)!important;background:var(--surface)!important;box-shadow:2px 2px 0 var(--ink)}
+html #dlg [data-close]:not(.dlx):not(.dlx5){font-weight:700}
+.iedit{display:flex;align-items:center;gap:6px;width:100%}
+.iedit .pin{flex:1;min-width:0}
+#memoBox .row.ieon>button,#memoBox .row.ieon>.ownb{display:none!important}
+#memoBox .row.ieon .g{flex:1;min-width:0}
+.iedit button{flex:none;min-width:40px;height:38px;border:2px solid var(--ink);border-radius:12px;font:inherit;font-size:14px;font-weight:700;padding:0 10px;cursor:pointer}
+.iedit .ieok{background:var(--mustard,#f4c44e);color:var(--ink)}
+.iedit .ieno{background:var(--surface);color:var(--ink)}
+.stl .stedit{flex:none;margin-left:6px;min-height:32px;padding:0 10px;font-size:13px;white-space:nowrap}
+.stdt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stdt label{display:block}
+.stdt input{width:100%;box-sizing:border-box}
+</style>
+<script id="v5-script">
+(function(){
+const dl=document.getElementById('dlg');
+/* ---- 1. every pop-up gets a clear "✕ 取消" in the top corner, and tapping outside closes it (unsaved input is still guarded) ---- */
+if(dl){
+  const addX=()=>{if(!dl.open||dl.querySelector('.dlx,.dlx5'))return;
+    const sv0=dl.querySelector('.pri:not(.dang)'),t=sv0?'取消':'關閉';dl.insertAdjacentHTML('afterbegin',`<button type="button" class="dlx5" data-close="1" aria-label="${t}">✕ ${t}</button>`)};
+  new MutationObserver(addX).observe(dl,{attributes:true,attributeFilter:['open'],childList:true});
+  /* dialogs whose only close button is a save-less "完成"/"關閉" are fine; dialogs with a save button but no cancel get one */
+  const addCancel=()=>{if(!dl.open)return;dl.querySelectorAll('.ex,.ex3').forEach(ex=>{if(ex.closest('.dguard'))return;const pri=ex.querySelector('.pri');if(pri&&!ex.querySelector('[data-close]')&&!dl.querySelector('.qfoot'))ex.insertAdjacentHTML('beforeend','<button type="button" class="filter" data-close="1">取消</button>')})};
+  new MutationObserver(addCancel).observe(dl,{attributes:true,attributeFilter:['open'],childList:true});
+  /* tap on the dimmed background = cancel */
+  let downOut=false;
+  const outside=e=>{const r=dl.getBoundingClientRect();return e.target===dl&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+  dl.addEventListener('pointerdown',e=>{downOut=outside(e)});
+  dl.addEventListener('click',e=>{if(!downOut||!outside(e))return;downOut=false;const x=dl.querySelector('.dlx5,.dlx,[data-close]');if(x)x.click();else dl.close()});
+}
+/* ---- 2. checklist rename: tap an item → edit box with ✓ 儲存 and ✕ 取消 (Esc also cancels) ---- */
+let IE=null;
+function finish(ok){if(!IE)return;const{inp,x,k}=IE;IE=null;if(ok){const nv=inp.value.trim();if(nv&&nv!==x.t){x.t=nv;if(k==='pk')x.c=x.c||pkCat(nv);sv()}}rMemo()}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.iedit button'))e.preventDefault()},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.iedit button');
+  if(b){e.preventDefault();e.stopImmediatePropagation();finish(b.classList.contains('ieok'));return}
+  const g=e.target.closest('[data-pedit],[data-sedit]');if(!g||!document.getElementById('memoBox').contains(g))return;
+  e.stopImmediatePropagation();if(g.querySelector('input'))return;
+  if(IE)finish(true);
+  const k=g.dataset.pedit!==undefined?'pk':'sh',i=+(g.dataset.pedit!==undefined?g.dataset.pedit:g.dataset.sedit),x=(M[k]||[])[i];if(!x)return;
+  g.removeAttribute('style');
+  g.innerHTML=`<div class="iedit"><input class="pin" value="${esc(x.t)}" maxlength="40" aria-label="修改項目" enterkeyhint="done"><button type="button" class="ieok" aria-label="儲存">✓</button><button type="button" class="ieno" aria-label="取消">✕ 取消</button></div>`;
+  const row=g.closest('.row');if(row)row.classList.add('ieon');const inp=g.querySelector('input');IE={inp,x,k};inp.focus();inp.select();
+  inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();finish(true)}else if(ev.key==='Escape'){ev.preventDefault();finish(false)}});
+  /* tapping somewhere else still keeps what was typed */
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(IE&&IE.inp===inp&&document.activeElement!==inp)finish(true)},200));
+},true);
+/* ---- 3. stays: a visible ✏️ 編輯 on every hotel line, and the dialog can change check-in / check-out dates ---- */
+const _sh=window.stayHTML;
+if(_sh)window.stayHTML=function(d){const h=_sh.apply(this,arguments);if(!h)return h;
+  const idx=[];stayRanges().forEach(({i,inn,out})=>{if(out===d)idx.push(i);if(inn<=d&&d<out)idx.push(i)});
+  const t=document.createElement('div');t.innerHTML=h;
+  t.querySelectorAll('.stl').forEach((el,k)=>{const i=idx[k];if(i==null)return;
+    el.querySelectorAll('.sl2 [data-saddr]').forEach(b=>{if(b.textContent.trim()==='✎')b.remove()});
+    const sl1=el.querySelector('.sl1');if(sl1)sl1.insertAdjacentHTML('beforeend',`<button class="filter sm stedit" data-saddr="${i}" aria-label="編輯住宿">✏️ 編輯</button>`)});
+  return t.innerHTML};
+const toISO=md=>{md=String(md||'').trim();const m=md.match(/^(\d{1,2})\/(\d{1,2})$/);return m?'2026-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0'):''};
+const toMD=iso=>{const m=String(iso||'').match(/^\d{4}-(\d{2})-(\d{2})$/);return m?m[1]+'/'+m[2]:''};
+const _os=window.openStay;
+if(_os&&dl)window.openStay=function(i){_os.apply(this,arguments);if(dl.querySelector('#f_sin'))return;const s=STAYS[i];if(!s)return;
+  const[a,b]=String(s.dates||'').split(/[—–]/);
+  const nm=dl.querySelector('#f_sn');if(!nm)return;
+  nm.insertAdjacentHTML('afterend',`<div class="stdt"><div><label>📅 入住日</label><input id="f_sin" type="date" min="2026-12-01" max="2026-12-31" value="${toISO(a)}"></div><div><label>📅 退房日</label><input id="f_sout" type="date" min="2026-12-01" max="2026-12-31" value="${toISO(b)}"></div></div>`)};
+window.addEventListener('click',e=>{const b=e.target.closest('[data-stsave2]');if(!b||!dl||!dl.contains(b))return;const i=+b.dataset.stsave2,s=STAYS[i];if(!s)return;
+  const fi=document.getElementById('f_sin'),fo=document.getElementById('f_sout');if(!fi||!fo)return;
+  const fn=document.getElementById('f_sn');if(fn&&!fn.value.trim()){e.preventDefault();e.stopImmediatePropagation();flash('請填飯店名稱');fn.focus();return}
+  const a=fi.value,c=fo.value;if(!a||!c)return;
+  if(c<=a){e.preventDefault();e.stopImmediatePropagation();flash('退房日要晚於入住日');fo.focus();return}
+  const n=Math.round((new Date(c)-new Date(a))/864e5),o={dates:toMD(a)+'—'+toMD(c),nights:n+' 晚'};
+  Object.assign(s,o);M.sn[i]={...(M.sn[i]||{}),...o};
+  setTimeout(()=>{try{renderDay()}catch(_){}try{renderStays()}catch(_){}},0)},true);
+try{renderDay()}catch(_){}
+})();
 </script>
 </body></html>
