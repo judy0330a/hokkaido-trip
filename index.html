@@ -2641,7 +2641,7 @@ const dl=document.getElementById('dlg');
 const SVI=()=>window.__SV||'🗑';
 const nrm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
 const persist=()=>{sv();try{save()}catch(_){}};
-let ARM='',ARMT=0;const arm=k=>{if(ARM===k&&Date.now()-ARMT<4000){ARM='';return true}ARM=k;ARMT=Date.now();return false};
+let ARM='',ARMT=0;window.__disarmY=()=>{ARM=''};window.__mgY=()=>{try{mg()}catch(_){}};const arm=k=>{if(ARM===k&&Date.now()-ARMT<4000){ARM='';return true}ARM=k;ARMT=Date.now();return false};
 const delBtn=(attr,i,label)=>{const k=attr+i,on=ARM===k&&Date.now()-ARMT<4000;return `<button type="button" class="icon-btn trash ${on?'armed':'trash-i'}" data-${attr}="${i}" aria-label="${label}">${on?'再按一次刪除':SVI()}</button>`};
 
 /* ---------- 1. pie: slices are tappable and show the selected tag ---------- */
@@ -2809,6 +2809,12 @@ html #dlg [data-close]:not(.dlx):not(.dlx5){font-weight:700}
 .stl .stedit{flex:none;margin-left:6px;min-height:32px;padding:0 10px;font-size:13px;white-space:nowrap}
 .stdt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stdt label{display:block}
 .stdt input{width:100%;box-sizing:border-box}
+
+/* v5b: every "tap again to delete" gets a 取消 right next to it */
+.dcancel{flex:none!important;min-height:38px;margin-left:6px!important;padding:0 14px!important;border:2px solid var(--ink)!important;border-radius:14px!important;background:var(--surface)!important;color:var(--ink)!important;font:inherit;font-size:14px!important;font-weight:700!important;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;cursor:pointer;width:auto!important}
+html body #dlg .ex3>button.trash.armed,html body #dlg .ex>button.trash.armed,html body #dlg .ex3>button.armed,html body #dlg .ex>button.armed{flex:1 1 55%!important;background:#d85d3d!important;color:#fff!important;border-color:var(--ink)!important}
+html body #dlg .ex3:has(>.dcancel)>button:not(.armed):not(.dcancel),html body #dlg .ex:has(>.dcancel)>button:not(.armed):not(.dcancel){display:none!important}
+html body #dlg .ex3>.dcancel,html body #dlg .ex>.dcancel{flex:1 1 35%!important;margin:0!important;min-height:44px}
 </style>
 <script id="v5-script">
 (function(){
@@ -2869,6 +2875,35 @@ window.addEventListener('click',e=>{const b=e.target.closest('[data-stsave2]');i
   const n=Math.round((new Date(c)-new Date(a))/864e5),o={dates:toMD(a)+'—'+toMD(c),nights:n+' 晚'};
   Object.assign(s,o);M.sn[i]={...(M.sn[i]||{}),...o};
   setTimeout(()=>{try{renderDay()}catch(_){}try{renderStays()}catch(_){}},0)},true);
+
+/* ---- 4. delete confirmation: "確定？" always comes with a 取消 button ---- */
+const DSEL='[data-ld],[data-edel],[data-xdel],[data-cdel],[data-fdel],[data-lcdel],[data-stdel],[data-ardel],[data-tdel]';
+const isArmed=b=>b.classList.contains('armed')||/確定|確認|再按一次/.test(b.textContent);
+document.addEventListener('click',e=>{const b=e.target.closest(DSEL);if(b&&!isArmed(b)&&b.dataset.orig==null)b.dataset.orig=b.innerHTML},true);
+function addDC(){
+  document.querySelectorAll('.dcancel').forEach(c=>{const p=c.previousElementSibling;if(!p||!p.matches(DSEL)||!isArmed(p))c.remove()});
+  document.querySelectorAll('[data-dh]').forEach(el=>{const pa=el.parentElement;if(!pa||!pa.querySelector('.dcancel')){el.style.removeProperty('display');el.removeAttribute('data-dh')}});
+  document.querySelectorAll('#dlg .dcancel').forEach(c=>{const pa=c.parentElement,ar=c.previousElementSibling;if(!pa)return;
+    [...pa.children].forEach(el=>{if(el!==c&&el!==ar&&!el.dataset.dh){el.style.setProperty('display','none','important');el.dataset.dh='1'}});
+    ar.style.setProperty('flex','1 1 0','important');c.style.setProperty('flex','1 1 0','important')});
+  document.querySelectorAll(DSEL).forEach(b=>{if(!isArmed(b))return;const n=b.nextElementSibling;if(n&&n.classList.contains('dcancel'))return;
+    b.classList.add('armed');b.insertAdjacentHTML('afterend',`<button type="button" class="dcancel" aria-label="取消刪除">${b.closest('#dlg')?'不刪除':'取消'}</button>`)});if(document.querySelector('#dlg .dcancel:not([data-lay])')){document.querySelectorAll('#dlg .dcancel').forEach(c=>c.dataset.lay='1');addDC()}}
+let dq=0;new MutationObserver(()=>{if(dq)return;dq=requestAnimationFrame(()=>{dq=0;addDC()})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+addDC();
+document.addEventListener('click',e=>{const c=e.target.closest('.dcancel');if(!c)return;e.preventDefault();e.stopImmediatePropagation();
+  const b=c.previousElementSibling,d=b?b.dataset:{};c.remove();
+  try{AR=''}catch(_){}try{window.__disarmY&&window.__disarmY()}catch(_){}
+  try{
+    if(d.ld!=null||d.tdel!=null)rMemo();
+    else if(d.edel!=null)rLedger();
+    else if(d.lcdel!=null)rLedger();
+    else if(d.cdel!=null)openSettings();
+    else if(d.stdel!=null||d.ardel!=null)window.__mgY();
+    else if(b){delete b.dataset.arm;b.classList.remove('armed');if(b.dataset.orig!=null)b.innerHTML=b.dataset.orig;else b.textContent=d.xdel!=null?'刪除':'刪除'}
+  }catch(_){}
+  try{window.__fixTrash&&window.__fixTrash()}catch(_){}
+  try{flash('已取消，沒有刪除')}catch(_){}
+},true);
 try{renderDay()}catch(_){}
 })();
 </script>
