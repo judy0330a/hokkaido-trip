@@ -10,7 +10,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
-const SITE = path.resolve(__dirname, '../..');
+const SITE = process.env.SITE_DIR ? path.resolve(process.env.SITE_DIR) : path.resolve(__dirname, '../..');
 
 function cert() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fbmock-'));

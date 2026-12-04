@@ -9,3 +9,11 @@
 
 報告會寫到 `docs/test-results/<報告名稱>.md`。每個測試都以「正確行為」為通過標準。
 需要 `node`、`openssl`，以及可以 `require('playwright')` 的環境。
+
+指定要測試的網站版本（預設是 repo 根目錄的 `index.html`）：
+
+    SITE_DIR=/某個資料夾 SITE_LABEL="說明文字" node tests/sync-sim/run.js <報告名稱> [測試編號 ...]
+
+例如測試正式部署版：`git archive origin/main | tar -x -C /tmp/prod`，然後讓 `SITE_DIR=/tmp/prod`（`R0B-5` 需要把 `tests/sync-sim/blank.html` 複製到相同的相對路徑）。
+
+測試檔：`tests.js`（S 系列，1-0 基準）、`r0b.js`（R0-A、R0-B 止血驗證）。

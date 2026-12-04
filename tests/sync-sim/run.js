@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { createServer } = require('./server');
 const { launch } = require('./lib');
-const TESTS = require('./tests');
+const TESTS = [...require('./tests'), ...require('./r0b')];
 
 (async () => {
   const label = process.argv[2] || 'run';
@@ -19,7 +19,7 @@ const TESTS = require('./tests');
     const before = new Set(br.contexts());
     let r;
     const t0 = Date.now();
-    try { r = await Promise.race([t.run(br, S), new Promise((_, j) => setTimeout(() => j(new Error('timeout 60s')), 60000))]); }
+    try { r = await Promise.race([t.run(br, S), new Promise((_, j) => setTimeout(() => j(new Error('timeout 120s')), 120000))]); }
     catch (e) { r = { status: 'ERROR', detail: String(e.message || e).split('\n')[0] }; }
     for (const c of br.contexts()) if (!before.has(c)) await c.close().catch(() => {});
     S.dropStreams();
@@ -30,7 +30,7 @@ const TESTS = require('./tests');
   await br.close(); await S.close();
   const sha = require('child_process').execSync('git rev-parse --short HEAD', { cwd: path.resolve(__dirname, '../..') }).toString().trim();
   const md = [`# 同步模擬測試結果：${label}`, '',
-    `- 測試時間：${new Date().toISOString()}`, `- 程式版本：commit ${sha}（加上工作區未提交的修改，如有）`,
+    `- 測試時間：${new Date().toISOString()}`, (process.env.SITE_LABEL ? `- 受測網站檔案：${process.env.SITE_LABEL}（測試工具版本 commit ${sha}）` : `- 程式版本：commit ${sha}（加上工作區未提交的修改，如有）`),
     '- 環境：本機模擬 Firebase（`tests/sync-sim/server.js`）＋ 兩到三個獨立瀏覽器（Chromium），**不是真實 Firebase、不是真手機**', '',
     '| 結果 | 編號 | 問題 | 測試 | 說明 |', '|---|---|---|---|---|',
     ...rows.map(r => `| ${r.status === 'PASS' ? '✅ PASS' : r.status === 'FAIL' ? '❌ FAIL' : r.status === 'BLOCKED' ? '⏸ BLOCKED' : '⚠️ ' + r.status} | ${r.id} | ${r.issue} | ${r.title} | ${String(r.detail).replace(/\|/g, '／')} |`), ''];

@@ -19,3 +19,12 @@
 | ❌ FAIL | S9 | S9 | 同名清單項目（兩個「白色戀人」）→ 同步後仍是兩個 | 雲端=1，B=1 |
 | ❌ FAIL | S10 | S10 | 雙機同時：A 刪除第 2 個分類、B 改第 4 個分類名稱 → 結果正確 | 預期 飲食、門票、紀念品、住宿、其他；A=飲食、門票、交通、紀念品、其他；B=飲食、門票、交通、紀念品、其他 |
 | ❌ FAIL | S11 | S11 | 還原另一支手機的備份檔 → 不得改變本機的同步房號 | 房號從 hokkaido-sim-room-01 變成 another-room-xyz |
+
+## 補充（2026-12-04，v3）
+
+- 上表是在**工作分支版** `index.html`（上傳版加上先前修正，尚未部署）上執行的。
+- 為了確認和正式網站一致，同一組測試又在以下兩個版本上各跑了一次，**結果完全相同**（SMOKE PASS；S1-a～S11 FAIL；S7 BLOCKED）：
+  - 正式部署版（`main` commit `0bb066a`）：`1-0-baseline-production.md`
+  - 你上傳的原始版本：`1-0-baseline-uploaded.md`
+- R0（資料保存與關閉同步）的模擬驗證結果：`R0-production.md`、`R0-uploaded.md`。最早在工作分支版上跑的一次是 `R0-B-stop-sync-branch.md`。
+- 所有結果都是**本機模擬**，不是真 Firebase，也不是真手機。

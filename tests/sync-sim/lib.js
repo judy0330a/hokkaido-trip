@@ -85,6 +85,11 @@ const act = {
   async tickUI(ph, mt, text) {
     await act.gotoList(ph, mt, null);
     const i = await ph.p.evaluate(([k, t]) => M[k].findIndex(x => x.t === t), [mt, text]);
+    if (!(await ph.p.$('[data-ow]'))) { // older version without owner filter buttons
+      const b = await ph.p.$(`[data-lt="${mt}|${i}"]`);
+      if (b) { await b.click(); await ph.p.waitForTimeout(300); return true; }
+      return false;
+    }
     for (const ow of ['b', '0', '1']) {
       await ph.p.click(`[data-ow="${ow}"]`); await ph.p.waitForTimeout(100);
       const b = await ph.p.$(`#memoBox .row:not(.ownhide) [data-lt="${mt}|${i}"]`);
