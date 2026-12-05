@@ -81,6 +81,10 @@ function recs() {
   // categories, tags, places: stable ids instead of array positions (S10)
   [['cats', 'cat', 'c'], ['stags', 'stag', 's'], ['areas', 'area', 'a']].forEach(([f, t, p]) => {
     if (!Array.isArray(M[f])) return;
+    if (f === 'areas') { // places are plain names (unique): keyed by the name itself
+      M.areas.forEach((n, i) => { if (typeof n === 'string' && n) R['area/' + n] = cj({ n, o: i }); });
+      return;
+    }
     // keep each entry's order number while the order is unchanged, so deleting one entry
     // does not rewrite every entry after it (which would collide with an edit on the other phone)
     let prev = -Infinity;
@@ -115,7 +119,7 @@ function fromRecs(R) {
   const cs = g('cat').map(x => x[1]).sort(byO);
   if (cs.length) M.cats = cs;
   M.stags = g('stag').map(x => x[1]).sort(byO);
-  M.areas = g('area').map(x => x[1]).sort(byO);
+  M.areas = g('area').map(x => x[1]).sort(byO).map(a => typeof a === 'object' && a && 'n' in a && !a.id ? a.n : a);
   try { Object.keys(M.sn).forEach(i => { if (STAYS[+i]) Object.assign(STAYS[+i], M.sn[i]); }); } catch (_) {}
   try { applyCats(); } catch (_) {}
   try { applySTags(); } catch (_) {}
@@ -409,7 +413,7 @@ function legacyToM(L) {
   const cs = pick('cats').sort(num).map(([i, c]) => ({ ...c, id: c.id || 'c' + i })); if (cs.length) M.cats = cs;
   const tm = L.tagmeta || {};
   if (tm.stagsN != null) M.stags = pick('stags').sort(num).slice(0, +tm.stagsN).map(([i, c]) => ({ ...c, id: c.id || 's' + i }));
-  if (tm.areasN != null) M.areas = pick('areas').sort(num).slice(0, +tm.areasN).map(([i, c]) => ({ ...c, id: c.id || 'a' + i }));
+  if (tm.areasN != null) M.areas = pick('areas').sort(num).slice(0, +tm.areasN).map(([i, c]) => typeof c === 'string' ? c : ({ ...c, id: c.id || 'a' + i }));
   try { Object.keys(M.sn).forEach(i => { if (STAYS[+i]) Object.assign(STAYS[+i], M.sn[i]); }); } catch (_) {}
   try { applyCats(); } catch (_) {} try { applySTags(); } catch (_) {}
 }

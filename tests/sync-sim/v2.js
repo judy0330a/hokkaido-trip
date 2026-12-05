@@ -311,4 +311,17 @@ module.exports = [
     return ok ? PASS(`標示「${bar}」；設定與邀請連結都被拒絕（${msg1}）；底層請求被擋；實際送出 0 個`) : FAIL(`標示=${bar}，同步1=${on1}「${msg1}」，同步2=${on2}「${msg2}」，底層=${low}，送出=${seen.length}`);
   },
 },
+{
+  id: 'V-17', issue: 'S10', title: '景點「地點」清單（純文字名稱）：A 新增、B 改名 → 兩支手機一致',
+  async run(br, S) {
+    const A = await phone(br, S, 'A'); await enableSync(A);
+    const B = await phone(br, S, 'B'); await enableSync(B);
+    await A.p.evaluate(() => { M.areas = [...(M.areas || []), '美瑛']; sv(); });
+    const got = await until(() => B.p.evaluate(() => (M.areas || []).includes('美瑛')), 4000);
+    await B.p.evaluate(() => { const i = M.areas.indexOf('美瑛'); M.areas[i] = '美瑛・富良野'; sv(); });
+    const ok = await until(async () => { const a = await A.p.evaluate(() => JSON.stringify(M.areas)), b = await B.p.evaluate(() => JSON.stringify(M.areas)); return a === b && a.includes('美瑛・富良野') && !a.includes('"美瑛"') ? a : null; }, 4000);
+    const types = await A.p.evaluate(() => (M.areas || []).map(x => typeof x).join());
+    return got && ok && !/object/.test(types) ? PASS('兩支手機地點清單一致：' + ok) : FAIL(`B 收到新增=${!!got}，一致=${!!ok}，型別=${types}`);
+  },
+},
 ];
