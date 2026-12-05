@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { createServer } = require('./server');
 const { launch } = require('./lib');
-const TESTS = [...require('./tests'), ...require('./r0b'), ...require('./r1')];
+const TESTS = [...require('./tests'), ...require('./v2'), ...require('./r0b'), ...require('./r1')];
 
 (async () => {
   const label = process.argv[2] || 'run';
@@ -16,6 +16,10 @@ const TESTS = [...require('./tests'), ...require('./r0b'), ...require('./r1')];
   for (const t of TESTS) {
     if (only.length && !only.includes(t.id)) continue;
     S.reset();
+    if (t.legacyOnly && fs.existsSync(path.join(process.env.SITE_DIR || path.resolve(__dirname, '../..'), 'sync-v2.js'))) {
+      const row = { ...t, status: 'N/A', detail: t.legacyOnly, ms: 0 }; rows.push(row);
+      console.log(`N/A     ${t.id.padEnd(6)} ${t.title}\n        ${row.detail}`); continue;
+    }
     const before = new Set(br.contexts());
     let r;
     const t0 = Date.now();
@@ -33,7 +37,7 @@ const TESTS = [...require('./tests'), ...require('./r0b'), ...require('./r1')];
     `- 測試時間：${new Date().toISOString()}`, (process.env.SITE_LABEL ? `- 受測網站檔案：${process.env.SITE_LABEL}（測試工具版本 commit ${sha}）` : `- 程式版本：commit ${sha}（加上工作區未提交的修改，如有）`),
     '- 環境：本機模擬 Firebase（`tests/sync-sim/server.js`）＋ 兩到三個獨立瀏覽器（Chromium），**不是真實 Firebase、不是真手機**', '',
     '| 結果 | 編號 | 問題 | 測試 | 說明 |', '|---|---|---|---|---|',
-    ...rows.map(r => `| ${r.status === 'PASS' ? '✅ PASS' : r.status === 'FAIL' ? '❌ FAIL' : r.status === 'BLOCKED' ? '⏸ BLOCKED' : '⚠️ ' + r.status} | ${r.id} | ${r.issue} | ${r.title} | ${String(r.detail).replace(/\|/g, '／')} |`), ''];
+    ...rows.map(r => `| ${r.status === 'PASS' ? '✅ PASS' : r.status === 'FAIL' ? '❌ FAIL' : r.status === 'BLOCKED' ? '⏸ BLOCKED' : r.status === 'N/A' ? '➖ 不適用' : '⚠️ ' + r.status} | ${r.id} | ${r.issue} | ${r.title} | ${String(r.detail).replace(/\|/g, '／')} |`), ''];
   const out = path.resolve(__dirname, '../../docs/test-results');
   fs.mkdirSync(out, { recursive: true });
   const f = path.join(out, `${label}.md`);

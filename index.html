@@ -356,7 +356,7 @@ function stopSync(){if(SY.es)SY.es.close();SY.on=false;SYC().on=false;sv();setSt
 function syncCard(){const c=SYC();return `<div class="side-card"><h3>☁️ 即時同步（放到自己網站後使用）</h3><p id="syst">${esc(SY.msg||(c.on?'連線中…':'尚未開啟'))}</p><label style="display:block;font-size:12px;color:var(--muted);margin-top:8px">Firebase 資料庫網址</label><input id="sy_u" value="${esc(c.url)}" placeholder="https://xxx-default-rtdb.firebaseio.com" style="width:100%;margin:4px 0"><label style="display:block;font-size:12px;color:var(--muted)">旅程代碼（兩人要填一樣，當作暗號）</label><input id="sy_c" value="${esc(c.code)}" style="width:100%;margin:4px 0"><div class="seg" style="margin-top:8px"><button data-sy="on">開啟同步</button><button data-sy="off">關閉</button></div><details style="margin-top:10px;font-size:13px;color:var(--muted)"><summary>怎麼設定？（免費，約 5 分鐘）</summary><ol style="padding-left:18px;line-height:1.7"><li>到 console.firebase.google.com 建立專案（不用開 Analytics）。</li><li>左邊選 Build → Realtime Database → 建立資料庫。</li><li>進「規則」分頁，貼上這段後按發布：<br><code>{"rules":{".read":false,".write":false,"trips":{"$code":{".read":"$code.length &gt;= 10",".write":"$code.length &gt;= 10"}}}}</code></li><li>把資料庫網址貼到上面，兩人填一樣的旅程代碼，按「開啟同步」。</li><li>記帳、清單、名字和匯率會即時同步；景點與行程修改不會同步。</li></ol></details></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.sy)return;if(b.dataset.sy==='on'){const c=SYC();c.url=v('sy_u');c.code=v('sy_c')||c.code;sv();startSync()}else{stopSync()}});
 document.addEventListener('input',e=>{if(e.target.id==='sy_u'||e.target.id==='sy_c'){const c=SYC();if(e.target.id==='sy_u')c.url=e.target.value.trim();else c.code=e.target.value.trim()||c.code;try{localStorage.setItem(MK,JSON.stringify(M))}catch(x){}}});
-if(SYC().on&&SYC().url)startSync();
+if(SYC().on&&SYC().url)window.__bootSync=1; /* v2: started by sync-v2.js after every script has loaded */
 const CT=['exp','pk','sh','todo','ed','add','del','fv','dnx','sn','dn','sl','names','dur','fx'];
 const flat=R=>{const o={};CT.forEach(k=>{const m=R[k];if(m&&typeof m==='object')for(const i in m)if(m[i]!=null)o[k+'/'+i]=m[i]});['ord','memo','rate'].forEach(k=>{if(R[k]!=null)o[k]=R[k]});return o};
 const setP=(R,p,val)=>{const s=p.split('/');if(s.length===1){R[p]=val;return}if(!R[s[0]]||typeof R[s[0]]!=='object')R[s[0]]={};if(Array.isArray(R[s[0]]))R[s[0]]=Object.assign({},R[s[0]]);R[s[0]][s[1]]=val};
@@ -400,7 +400,7 @@ else if(d.xdel){if(!b.dataset.arm){b.dataset.arm='1';b.textContent='再按一次
 else if(d.inv){const c=SYC();c.url=v('sy_u');sv();const link=location.href.split('#')[0]+'#sync='+encodeURIComponent(btoa(JSON.stringify({u:c.url,c:c.code})));dlg.innerHTML=`<b>邀請連結</b><p style="font-size:13px;color:var(--muted)">把這個連結傳給對方（LINE 就可以），他打開就會自動連上同步。請不要公開貼出去。</p><textarea readonly style="width:100%;min-height:110px">${esc(link)}</textarea><div class="ex"><button class="filter" data-close="1">關閉</button></div>`;dlg.showModal();try{navigator.clipboard.writeText(link)}catch(x){}}});
 document.addEventListener('click',()=>setTimeout(()=>{try{syncOut()}catch(e){}},0));
 document.addEventListener('input',()=>{clearTimeout(window.__st);window.__st=setTimeout(()=>{try{syncOut()}catch(e){}},700)});
-{const m=location.hash.match(/sync=([^&]+)/);if(m){try{const j=JSON.parse(atob(decodeURIComponent(m[1])));M.sy={url:j.u,code:j.c,on:true};sv();history.replaceState(null,'',location.pathname+location.search);startSync()}catch(x){}}}
+{const m=location.hash.match(/sync=([^&]+)/);if(m){try{const j=JSON.parse(atob(decodeURIComponent(m[1])));window.__inviteHash={u:j.u,c:j.c};history.replaceState(null,'',location.pathname+location.search) /* v2: asks before joining */}catch(x){}}}
 const t2m=s=>{const m=/(\d{1,2}):(\d{2})/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
 const m2t=n=>{n=((Math.round(n)%1440)+1440)%1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
 function ensureDur(d){const it=daySpots(d),sl=slots(d);it.forEach((p,i)=>{if(M.dur[p.id]!=null)return;const s=sl[i]||'',r=/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/.exec(s);let du=60;if(r)du=+r[3]*60+ +r[4]-(+r[1]*60+ +r[2]);else{const a=t2m(s),b=t2m(sl[i+1]);if(a!=null&&b!=null&&b>a)du=Math.min(240,Math.max(15,b-a))}M.dur[p.id]=du>0?du:60;if(r)sl[i]=m2t(t2m(s))})}
@@ -480,7 +480,7 @@ else if(d.qadd){cap();const a=Number(FS.a);if(!a){const i=document.getElementByI
 
 /* header sync chip */
 {const tt=document.getElementById('themeToggle');if(tt&&!document.getElementById('syncChip')){const w=document.createElement('div');w.style.cssText='display:flex;gap:8px;align-items:center';tt.parentElement.insertBefore(w,tt);const c=document.createElement('button');c.id='syncChip';c.className='theme';w.append(c,tt);const up=()=>{const m=SY.msg||'',bad=/連不上|失敗|中斷|請先填入/.test(m);c.textContent=bad?'⚠️ 同步異常':SY.on?(/離線/.test(m)?'☁️ 離線':'☁️ 已同步'):'☁️ 未同步';c.style.background=bad?'var(--rose)':'';c.style.color=bad?'#fff':''};setInterval(()=>{if(!document.hidden)up()},1500);up();c.onclick=()=>{setTab('ledger');DO.set=true;rLedger();const el=document.querySelector('[data-dk="set"]');if(el)el.scrollIntoView({behavior:'smooth'})}}}
-{const c0=SYC();if(CFG.dbUrl&&!c0.url)c0.url=CFG.dbUrl;if(CFG.room)c0.code=CFG.room;if(CFG.dbUrl&&!SY.on){c0.on=true;try{localStorage.setItem(MK,JSON.stringify(M))}catch(x){}startSync()}}
+{const c0=SYC();if(CFG.dbUrl&&!c0.url)c0.url=CFG.dbUrl;if(CFG.room)c0.code=CFG.room;if(CFG.dbUrl&&!SY.on){c0.on=true;try{localStorage.setItem(MK,JSON.stringify(M))}catch(x){}window.__bootSync=1}}
 {const _r=window.renderDay;window.renderDay=()=>{_r();$('#placeCount').textContent=ALL().filter(p=>!String(p.id).startsWith('x')).length+' 個'}}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 renderStays();tot();refresh();
@@ -2907,4 +2907,14 @@ document.addEventListener('click',e=>{const c=e.target.closest('.dcancel');if(!c
 try{renderDay()}catch(_){}
 })();
 </script>
+<style id="sync-v2-style">
+.v2dlg{border:none;border-radius:18px;max-width:440px;width:92vw;padding:18px}
+.v2dlg::backdrop{background:rgba(40,30,20,.4)}
+.v2dlg .v2btns{display:flex;gap:10px;margin-top:14px}.v2dlg .v2btns button{flex:1 1 0;min-height:48px}
+.v2log{padding-left:18px;max-height:50vh;overflow:auto}
+#v2toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:#3b2f27;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:9999;transition:transform .25s;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw}
+#v2toast.on{transform:translate(-50%,0)}
+#v2toast button{min-height:44px;min-width:64px;border-radius:10px;border:0;background:#f3c969;color:#3b2f27;font:inherit;font-weight:800}
+</style>
+<script src="sync-v2.js"></script>
 </body></html>

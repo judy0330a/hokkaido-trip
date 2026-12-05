@@ -1,7 +1,7 @@
 // Each test asserts the CORRECT behaviour. On the unfixed app the bug tests are expected to FAIL.
 // Result: {status:'PASS'|'FAIL'|'BLOCKED', detail}
 'use strict';
-const { phone, enableSync, quit, offline, until, cloud, act } = require('./lib');
+const { phone, enableSync, quit, offline, until, cloud, act, answer } = require('./lib');
 const PASS = d => ({ status: 'PASS', detail: d }), FAIL = d => ({ status: 'FAIL', detail: d }), BLOCKED = d => ({ status: 'BLOCKED', detail: d });
 
 module.exports = [
@@ -183,6 +183,8 @@ module.exports = [
       const dt = new DataTransfer(); dt.items.add(new File([JSON.stringify(o)], 'b.json', { type: 'application/json' })); inp.files = dt.files;
       restore(inp); setTimeout(res, 400);
     }));
+    if (await A.p.$('#v2dlg[open]')) await answer(A, 'ok'); // the new version asks first (shows how many rows change)
+    await A.p.waitForTimeout(400);
     const room1 = await A.p.evaluate(() => M.sy && M.sy.code);
     return room1 === room0 ? PASS('房號不變') : FAIL(`房號從 ${room0} 變成 ${room1}`);
   },

@@ -23,14 +23,26 @@ async function phone(browser, S, tag, storageState) {
   return ph;
 }
 
-async function waitSynced(ph, ms = 6000) {
-  await ph.p.waitForFunction(() => typeof SY === 'object' && SY.on && SY.es && SY.es.readyState === 1, null, { timeout: ms });
+async function waitSynced(ph, ms = 8000) {
+  await ph.p.waitForFunction(() => typeof SY === 'object' && SY.on && ((SY.es && SY.es.readyState === 1) || (window.__v2 && __v2.es && __v2.es.readyState === 1)), null, { timeout: ms });
   await ph.p.waitForTimeout(400);
 }
 
-async function enableSync(ph) {
-  await ph.p.evaluate(([u, c]) => { M.sy = { url: u, code: c, on: true }; sv(); return startSync(); }, [ph.S.origin, ROOM]);
+async function enableSync(ph, answer = 'ok') {
+  await ph.p.evaluate(([u, c]) => { M.sy = { url: u, code: c, on: true }; sv(); window.__es = startSync(); }, [ph.S.origin, ROOM]);
+  // the new version asks before joining or creating cloud data: answer like a person would
+  const t0 = Date.now();
+  while (Date.now() - t0 < 8000) {
+    if (await ph.p.$('#v2dlg[open] [data-v2a]')) { await ph.p.click(`#v2dlg[open] [data-v2a="${answer}"]`); }
+    if (await ph.p.evaluate(() => typeof SY === 'object' && SY.on && ((SY.es && SY.es.readyState === 1) || (window.__v2 && __v2.es && __v2.es.readyState === 1)))) break;
+    await ph.p.waitForTimeout(100);
+  }
   await waitSynced(ph);
+}
+/** answer an open new-version dialog (join / restore / invite) */
+async function answer(ph, a = 'ok', ms = 4000) {
+  await ph.p.waitForSelector('#v2dlg[open] [data-v2a]', { timeout: ms });
+  await ph.p.click(`#v2dlg[open] [data-v2a="${a}"]`); await ph.p.waitForTimeout(200);
 }
 
 /** close the phone like quitting the app; returns its saved storage to reopen later */
@@ -50,7 +62,19 @@ async function until(fn, ms = 4000, step = 100) {
   return v;
 }
 
-const cloud = (S, sub) => S.get('/trips/' + ROOM + (sub ? '/' + sub : ''));
+const decK = x => String(x).replace(/%([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+/** cloud data as the app sees it. New format (v2/r/{type}/{id} = {d,v,...}) is unpacked; old format is read as-is. */
+function cloud(S, sub) {
+  const root = S.get('/trips/' + ROOM) || {};
+  if (!(root.v2 && root.v2.r)) return S.get('/trips/' + ROOM + (sub ? '/' + sub : ''));
+  const t = {};
+  for (const ty in root.v2.r) for (const id in root.v2.r[ty]) { const r = root.v2.r[ty][id]; if (!r || r.del) continue; (t[decK(ty)] = t[decK(ty)] || {})[decK(id)] = JSON.parse(r.d); }
+  if (!sub) return t;
+  let o = t; for (const k of sub.split('/')) { if (o == null || typeof o !== 'object') return undefined; o = o[k]; }
+  return o;
+}
+/** the raw v2 record (with version, tombstone fields) */
+const rec = (S, key) => { const i = key.indexOf('/'); return S.get('/trips/' + ROOM + '/v2/r/' + key.slice(0, i) + '/' + key.slice(i + 1).replace(/[%.$#\[\]\/]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'))); };
 
 // ---- app actions through the app's own code paths ----
 const act = {
@@ -99,4 +123,4 @@ const act = {
   },
 };
 
-module.exports = { launch, phone, enableSync, waitSynced, quit, offline, until, cloud, act, ROOM };
+module.exports = { launch, phone, enableSync, waitSynced, quit, offline, until, cloud, rec, answer, act, ROOM };

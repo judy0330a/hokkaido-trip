@@ -248,7 +248,8 @@ module.exports = [
     const keys = Object.keys(raw);
     let parsed = 0; for (const k of keys) { try { JSON.parse(raw[k]); parsed++; } catch (_) {} }
     const Mls = JSON.parse(raw['hokkaido-winter-journal-v2'] || '{}');
-    const rOK = Mls.exp?.find(x => x.id === s.e1)?.a === 777 && !!raw['hk-sync-pend'];
+    // the not-yet-uploaded queue must also be readable: old version hk-sync-pend, new version hk2-outbox
+    const rOK = Mls.exp?.find(x => x.id === s.e1)?.a === 777 && (!!raw['hk-sync-pend'] || JSON.parse(raw['hk2-outbox'] || '[]').length > 0);
     const w = writesBy(S, 'A', mark);
     const ok = bOK && xOK && rOK && !w.length;
     const txt = `備份檔 ${d1.suggestedFilename()}：內容正確=${bOK}；Excel（${xSrc}）${d2.suggestedFilename()}：記帳內容正確=${xOK}，含清單=${xTick}；同網域獨立頁讀到 ${keys.length} 個儲存項目（可解析 ${parsed}）：${keys.join('、')}，內容正確=${rOK}；雲端寫入 ${w.length}`;

@@ -2,6 +2,7 @@
 // two synced phones, A has local-only edits (S1), B added one expense, both downloaded a backup,
 // both closed sync and reloaded (R0-B). Then A opens the rescue page in the same phone (same storage).
 'use strict';
+const LEG = '救援工具處理的是舊版雲端格式（正式網站的資料）；本版改用新版同步格式，此項已在正式版與上傳版各實測 18/18 通過（見 R1-production.md、R1-uploaded.md）';
 const fs = require('fs');
 const { phone, enableSync, offline, until, cloud, act, ROOM } = require('./lib');
 const PASS = d => ({ status: 'PASS', detail: d }), FAIL = d => ({ status: 'FAIL', detail: d });
@@ -68,7 +69,7 @@ const cloudSansBackups = S => { const c = JSON.parse(JSON.stringify(cloud(S) || 
 
 module.exports = [
 {
-  id: 'R1-01', issue: 'R1', title: '打開救援頁：不載入主程式、不註冊 service worker、不發出任何請求、不改任何本機資料',
+  id: 'R1-01', legacyOnly: LEG, issue: 'R1', title: '打開救援頁：不載入主程式、不註冊 service worker、不發出任何請求、不改任何本機資料',
   async run(br, S) {
     const s = await situation(br, S);
     const before = await snapLS(s.A.p); const mark = S.log.length;
@@ -83,7 +84,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-02', issue: 'R1', title: '讀取雲端資料：只有 GET，寫入 0 次',
+  id: 'R1-02', legacyOnly: LEG, issue: 'R1', title: '讀取雲端資料：只有 GET，寫入 0 次',
   async run(br, S) {
     const s = await situation(br, S); const mark = S.log.length;
     const r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -92,7 +93,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-03', issue: 'R1', title: '差異清單：本機獨有的修改（改金額、打勾）全部列出；對方已即時同步過來的記帳不列入；不多不少',
+  id: 'R1-03', legacyOnly: LEG, issue: 'R1', title: '差異清單：本機獨有的修改（改金額、打勾）全部列出；對方已即時同步過來的記帳不列入；不多不少',
   async run(br, S) {
     const s = await situation(br, S);
     const r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -105,7 +106,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-04', issue: 'R1', title: '載入兩支手機的備份檔：成為來源，不寫入；畫面上沒有推測的「修改時間」',
+  id: 'R1-04', legacyOnly: LEG, issue: 'R1', title: '載入兩支手機的備份檔：成為來源，不寫入；畫面上沒有推測的「修改時間」',
   async run(br, S) {
     const s = await situation(br, S); const mark = S.log.length;
     const r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -119,7 +120,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-05', issue: 'R1', title: '載入主程式匯出的 Excel → 讀得到記帳（只作參考、不能選來寫入），不寫入',
+  id: 'R1-05', legacyOnly: LEG, issue: 'R1', title: '載入主程式匯出的 Excel → 讀得到記帳（只作參考、不能選來寫入），不寫入',
   async run(br, S) {
     const s = await situation(br, S);
     await s.A.p.click('#setBtn'); await s.A.p.waitForTimeout(300);
@@ -140,7 +141,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-06', issue: 'R1', title: '同名清單項目（兩個「白色戀人」）→ 標示「⚠️ 無法判斷」，不能整類套用',
+  id: 'R1-06', legacyOnly: LEG, issue: 'R1', title: '同名清單項目（兩個「白色戀人」）→ 標示「⚠️ 無法判斷」，不能整類套用',
   async run(br, S) {
     const s = await situation(br, S, { extra: async A => A.p.evaluate(() => { M.sh.push({ t: '白色戀人', d: false, c: '' }, { t: '白色戀人', d: true, c: '' }); sv(); }) });
     const r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -151,7 +152,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-07', issue: 'R1', title: '分類以位置編號對應（S10）→ 標示「⚠️ 無法判斷」',
+  id: 'R1-07', legacyOnly: LEG, issue: 'R1', title: '分類以位置編號對應（S10）→ 標示「⚠️ 無法判斷」',
   async run(br, S) {
     const s = await situation(br, S, { extra: async A => A.p.evaluate(() => { M.cats[1].n = '交通（改）'; sv(); }) });
     const r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -160,7 +161,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-08', issue: 'R1', title: '不做任何選擇：無法執行；本機與雲端都完全不變',
+  id: 'R1-08', legacyOnly: LEG, issue: 'R1', title: '不做任何選擇：無法執行；本機與雲端都完全不變',
   async run(br, S) {
     const s = await situation(br, S); const c0 = cloudSansBackups(S);
     const before = await snapLS(s.A.p); const mark = S.log.length;
@@ -173,7 +174,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-09', issue: 'R1', title: '記住跳過清單 → 只新增 hk-rescue-pending；重開後標示「上次跳過」',
+  id: 'R1-09', legacyOnly: LEG, issue: 'R1', title: '記住跳過清單 → 只新增 hk-rescue-pending；重開後標示「上次跳過」',
   async run(br, S) {
     const s = await situation(br, S); const before = await snapLS(s.A.p);
     let r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -188,7 +189,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-10', issue: 'R1', title: '執行：咖啡、打勾都選本機 → 雲端只改這 2 筆並讀回確認；主程式本機資料不變',
+  id: 'R1-10', legacyOnly: LEG, issue: 'R1', title: '執行：咖啡、打勾都選本機 → 雲端只改這 2 筆並讀回確認；主程式本機資料不變',
   async run(br, S) {
     const s = await situation(br, S);
     const r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -207,7 +208,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-11', issue: 'R1', title: '執行前三份備份都存在且完整（下載檔、本機 hk-backup-rescue-*、雲端 backups/rescue-*）',
+  id: 'R1-11', legacyOnly: LEG, issue: 'R1', title: '執行前三份備份都存在且完整（下載檔、本機 hk-backup-rescue-*、雲端 backups/rescue-*）',
   async run(br, S) {
     const s = await situation(br, S);
     const r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -224,7 +225,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-12', issue: 'R1', title: '執行前斷網 → 拒絕執行，雲端與本機都不變',
+  id: 'R1-12', legacyOnly: LEG, issue: 'R1', title: '執行前斷網 → 拒絕執行，雲端與本機都不變',
   async run(br, S) {
     const s = await situation(br, S);
     const r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -239,7 +240,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-13', issue: 'R1', title: '執行到一半有一筆寫入失敗（500）→ 失敗的標示清楚、列入待處理，不顯示全部成功',
+  id: 'R1-13', legacyOnly: LEG, issue: 'R1', title: '執行到一半有一筆寫入失敗（500）→ 失敗的標示清楚、列入待處理，不顯示全部成功',
   async run(br, S) {
     const s = await situation(br, S);
     const r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -253,7 +254,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-14', issue: 'R1', title: '雲端拒絕寫入（403）→ 提示「權限」，和斷網分開',
+  id: 'R1-14', legacyOnly: LEG, issue: 'R1', title: '雲端拒絕寫入（403）→ 提示「權限」，和斷網分開',
   async run(br, S) {
     const s = await situation(br, S);
     const r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -264,7 +265,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-15', issue: 'R1', title: '讀取雲端後，另一支手機改了同一筆 → 救援略過這筆，不覆蓋',
+  id: 'R1-15', legacyOnly: LEG, issue: 'R1', title: '讀取雲端後，另一支手機改了同一筆 → 救援略過這筆，不覆蓋',
   async run(br, S) {
     const s = await situation(br, S);
     const r = await openRescue(s.A.ctx, S); await readCloud(r);
@@ -275,7 +276,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-16', issue: 'R1', title: '手機上沒有主程式資料（例如 iPhone 主畫面模式讀不到），只有備份檔 → 仍能找出差異並救援',
+  id: 'R1-16', legacyOnly: LEG, issue: 'R1', title: '手機上沒有主程式資料（例如 iPhone 主畫面模式讀不到），只有備份檔 → 仍能找出差異並救援',
   async run(br, S) {
     const s = await situation(br, S);
     const ctx = await br.newContext({ ignoreHTTPSErrors: true, serviceWorkers: 'block', extraHTTPHeaders: { 'x-test-phone': 'C' } });
@@ -290,7 +291,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-17', issue: 'R1', title: '五種自動備份（含只有記帳的舊格式）都能讀取並列為來源',
+  id: 'R1-17', legacyOnly: LEG, issue: 'R1', title: '五種自動備份（含只有記帳的舊格式）都能讀取並列為來源',
   async run(br, S) {
     const s = await situation(br, S, { extra: async A => A.p.evaluate(() => {
       const t = new Date('2026-12-01T10:00:00Z').toISOString();
@@ -306,7 +307,7 @@ module.exports = [
   },
 },
 {
-  id: 'R1-18', issue: 'R1', title: '還原到救援前：改回原值；救援後又被修改的那一筆略過不覆蓋',
+  id: 'R1-18', legacyOnly: LEG, issue: 'R1', title: '還原到救援前：改回原值；救援後又被修改的那一筆略過不覆蓋',
   async run(br, S) {
     const s = await situation(br, S);
     const r = await openRescue(s.A.ctx, S); await readCloud(r);

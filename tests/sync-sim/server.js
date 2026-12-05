@@ -65,7 +65,7 @@ function createServer() {
   }
   S.get = get;
   S.set = (p, v) => { setRaw(p, clone(v)); notify(p, 'put', get(p)); };
-  S.reset = () => { S.root = {}; S.log = []; };
+  S.reset = () => { S.root = {}; S.log = []; S.loseReply = null; };
   S.dropStreams = (tag) => { for (const st of [...S.streams]) if (!tag || st.tag === tag) { st.res.destroy(); S.streams.delete(st); } };
 
   const handler = (req, res) => {
@@ -104,8 +104,10 @@ function createServer() {
         if (req.method === 'GET') return send(200, get(p));
         if (req.method === 'PUT') {
           const v = sv(JSON.parse(body || 'null'), now);
-          setRaw(p, v); S.log.push({ t: now, phone: tag, m: 'PUT', p });
-          notify(p, 'put', get(p)); return send(200, get(p));
+          setRaw(p, v); S.log.push({ t: now, phone: tag, m: 'PUT', p, ...(process.env.SIM_BODY ? { body: v } : {}) });
+          notify(p, 'put', get(p));
+          if (S.loseReply && S.loseReply(req, p, get(p))) { S.log.push({ t: now, phone: tag, m: 'LOST-REPLY', p }); return res.destroy(); } // the write landed but the phone never hears back
+          return send(200, get(p));
         }
         if (req.method === 'PATCH') {
           const v = sv(JSON.parse(body || '{}'), now);
