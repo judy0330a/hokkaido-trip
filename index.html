@@ -2908,6 +2908,165 @@ document.addEventListener('click',e=>{const c=e.target.closest('.dcancel');if(!c
 try{renderDay()}catch(_){}
 })();
 </script>
+<style id="v6-style">
+/* v6: hand-drawn SVG icons (same ink outline + warm fills as the trash icon), spot list/square views, photos */
+.ic6{width:22px;height:22px;flex:none;display:inline-block;vertical-align:-5px}
+.edbtn{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;min-height:44px;font-weight:700;white-space:nowrap}
+.icon-btn.edbtn{width:auto!important;min-width:44px!important;height:44px!important;padding:0 12px 0 9px!important;border-radius:999px!important;font-size:14px!important;color:var(--ink)!important}
+.filter.edbtn{padding:0 12px 0 9px}
+.icon-btn{position:relative}
+.icon-btn::after{content:'';position:absolute;inset:-6px}            /* every round button reaches a 44px touch area */
+.dlx5 .ic6,.ieno .ic6{width:18px;height:18px;vertical-align:-3px;margin-right:2px}
+.edt .ic6{width:24px;height:24px;margin-right:4px;vertical-align:-5px}
+/* view switch */
+.spview{position:sticky;top:calc(var(--envh,0px) + var(--navh,64px) + 6px);z-index:6;display:flex;gap:0;margin:4px 0 12px;border:2px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:3px 3px 0 var(--ink);background:var(--surface)}
+.spview button{flex:1;min-height:48px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.spview button+button{border-left:2px solid var(--ink)}
+.spview button[aria-pressed="true"]{background:#f4c44e}
+.spview .ic6{width:20px;height:20px}
+/* shared picture box */
+.spth{flex:none;overflow:hidden;border:2px solid var(--ink);border-radius:14px 16px 13px 17px/16px 13px 17px 14px;background:#efe6d6;position:relative}
+.spth>svg,.spth>img{display:block;width:100%;height:100%;object-fit:cover}
+/* list (horizontal detail): picture left, words right, compact */
+#spotGrid.splist{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))!important;gap:12px!important}
+#spotGrid.splist .spot-card{flex-direction:row!important;gap:12px;align-items:flex-start;padding:12px!important}
+#spotGrid.splist .spth{width:84px;height:84px}
+#spotGrid.splist .spbody{flex:1;min-width:0;display:flex;flex-direction:column}
+#spotGrid.splist .spot-top{align-items:center}
+#spotGrid.splist .spot-info{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#spotGrid.splist .spot-card .icon-btn.done{width:44px!important;height:44px!important}
+/* square (picture grid): 2 columns on phones, square picture, name below, edit still visible */
+#spotGrid.spsq{grid-template-columns:repeat(auto-fill,minmax(min(46%,180px),1fr))!important;gap:12px!important}
+#spotGrid.spsq .spot-card{flex-direction:column!important;padding:8px!important;gap:6px}
+#spotGrid.spsq .spth{width:100%;aspect-ratio:1/1;height:auto}
+#spotGrid.spsq .spbody{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+#spotGrid.spsq .spbody h3{order:1;margin:0!important;font-size:15px!important;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#spotGrid.spsq .spot-top{order:3;justify-content:flex-start}
+#spotGrid.spsq .spot-foot{order:2;margin-top:auto!important}
+#spotGrid.spsq .badge,#spotGrid.spsq .spot-info,#spotGrid.spsq .tr,#spotGrid.spsq .nv,#spotGrid.spsq [data-spplan],#spotGrid.spsq .spot-foot a{display:none!important}
+#spotGrid.spsq .spot-foot{justify-content:flex-start}
+#spotGrid.spsq .spot-card .icon-btn.done{width:44px!important;height:44px!important}
+#spotGrid.spsq .spot-top{flex-wrap:wrap}
+#spotGrid.spsq .edbtn{width:100%!important}
+#spotGrid.spsq .spbody{display:grid;grid-template-columns:1fr auto;align-items:center}
+#spotGrid.spsq .spbody h3{grid-column:1/-1}
+#spotGrid.spsq .spot-top{grid-column:1;grid-row:2}
+#spotGrid.spsq .spot-foot{grid-column:2;grid-row:2;margin:0!important}
+/* photo block inside the edit dialog */
+.phrow{margin:10px 0 4px}
+.phbox{display:flex;gap:12px;align-items:center}
+.phbox .spth{width:84px;height:84px}
+.phbtns{display:flex;flex-wrap:wrap;gap:8px}
+.phbtns .filter{min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
+.phbtns input{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<script id="v6-script">
+(function(){
+/* ---------- 1. icon set: ink outline #3b2f2a, stroke 2, round joins, warm fills (matches the existing trash icon) ---------- */
+const K='fill="none" stroke="#3b2f2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+const svg=(b,cls)=>`<svg class="ic6${cls?' '+cls:''}" viewBox="0 0 28 28" width="22" height="22" ${K} aria-hidden="true">${b}</svg>`;
+const IC={
+  edit:svg('<g transform="rotate(-45 14 14)"><path d="M3 14 8.6 10.4v7.2Z" fill="#fffdf7"/><path d="M3 14l2.3-1.5v3Z" fill="#3b2f2a" stroke-width="1.2"/><rect x="8.6" y="10.4" width="10.6" height="7.2" fill="#f4c44e"/><path d="M8.6 14h10.6" stroke-width="1.2"/><rect x="19.2" y="10.4" width="2.4" height="7.2" fill="#fffdf7"/><path d="M21.6 10.4h1.8a2.6 2.6 0 0 1 2.6 2.6v2a2.6 2.6 0 0 1-2.6 2.6h-1.8Z" fill="#d85d3d"/></g>'),
+  close:svg('<path d="M8 8l12 12M20 8 8 20" stroke-width="2.6"/>'),
+  check:svg('<path d="M6.5 14.5l5 5L21.5 8.5" stroke-width="2.6"/>'),
+  plus:svg('<path d="M14 6.5v15M6.5 14h15" stroke-width="2.6"/>'),
+  back:svg('<path d="M17 6.5 9.5 14l7.5 7.5" stroke-width="2.6"/>'),
+  trash:window.__SV||'',
+  list:svg('<rect x="4" y="5" width="7" height="7" rx="2" fill="#fffdf7"/><rect x="4" y="16" width="7" height="7" rx="2" fill="#fffdf7"/><path d="M14.5 7.5h9M14.5 10.5h6M14.5 18.5h9M14.5 21.5h6"/>'),
+  grid:svg('<rect x="4" y="4" width="8.5" height="8.5" rx="2" fill="#fffdf7"/><rect x="15.5" y="4" width="8.5" height="8.5" rx="2" fill="#fffdf7"/><rect x="4" y="15.5" width="8.5" height="8.5" rx="2" fill="#fffdf7"/><rect x="15.5" y="15.5" width="8.5" height="8.5" rx="2" fill="#fffdf7"/>'),
+};
+window.IC6=IC;
+/* ---------- 2. replace emoji pencils / ✕ with the icons, everywhere, whatever layer drew them ---------- */
+const PEN=/^(✎|✏️|✏)\s*/;
+function icons(root){
+  (root||document).querySelectorAll('button,a,label').forEach(b=>{
+    if(b.dataset.ic6)return;
+    const t=b.textContent.trim();
+    if(PEN.test(t)){const rest=t.replace(PEN,'')||'編輯';b.innerHTML=IC.edit+'<span>'+esc(rest)+'</span>';b.classList.add('edbtn');if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',rest);b.dataset.ic6=1;return}
+    if(/^✕\s*\S/.test(t)&&(b.classList.contains('dlx5')||b.classList.contains('ieno'))){b.innerHTML=IC.close+'<span>'+esc(t.replace(/^✕\s*/,''))+'</span>';b.dataset.ic6=1;return}
+    if(t==='✕'){b.innerHTML=IC.close;if(!b.getAttribute('aria-label'))b.setAttribute('aria-label','關閉');b.dataset.ic6=1;return}
+    if(t==='✓'&&b.classList.contains('ieok')){b.innerHTML=IC.check;b.dataset.ic6=1}
+  });
+  (root||document).querySelectorAll('.edt').forEach(h=>{if(h.dataset.ic6)return;const t=h.textContent;if(PEN.test(t.trim())){h.innerHTML=IC.edit+esc(t.trim().replace(PEN,''));h.dataset.ic6=1}});
+}
+let iq=0;new MutationObserver(()=>{if(iq)return;iq=requestAnimationFrame(()=>{iq=0;icons()})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+icons();
+/* ---------- 3. spot pictures: a chosen photo, else one fixed illustration per kind (never random) ---------- */
+const BG={景點:'#d6e6d4',美食:'#f6d6c6',購物:'#f8e3a8',溫泉:'#d3e4ef',交通:'#e6dccf'};
+const okPic=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+function art(p){
+  const ty=p.type||'景點',bg=BG[ty]||'#efe6d6',h=hsh(p.id||p.name);
+  let ico=(typeof ICO==='object'&&ICO&&ICO[ty])||'';
+  ico=ico.replace(/<svg class="ti" viewBox="0 0 24 24">/,'<svg x="28" y="22" width="44" height="44" viewBox="0 0 24 24">');
+  let dots='';for(let i=0;i<6;i++){const x=8+((h>>(i*3))%84),y=6+((h>>(i*4+2))%30);dots+=`<circle cx="${x}" cy="${y}" r="${1.6+(i%2)}" fill="#fff" opacity=".85"/>`}
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${dots}<path d="M-5 78 Q22 62 48 74 T105 70 V105 H-5Z" fill="#fffdf7" stroke="#3b2f2a" stroke-width="2"/>${ico}</svg>`;
+}
+function thumb(p){return okPic(p.pic)?`<img class="spimg" src="${p.pic}" alt="" loading="lazy" decoding="async">`:art(p)}
+window.spotThumb=thumb;
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('spimg')){const c=t.closest('[data-sid]'),p=c&&ALL().find(x=>x.id===c.dataset.sid);t.outerHTML=art(p||{})}},true);
+/* ---------- 4. spot view switch: 橫條詳細 | 方形圖片 (remembered on this phone only, never synced) ---------- */
+const VK='hk-spot-view';
+const view=()=>{try{return localStorage.getItem(VK)==='sq'?'sq':'list'}catch(_){return 'list'}};
+function bar(g){
+  let b=document.getElementById('spView');
+  if(!b){g.insertAdjacentHTML('beforebegin',`<div class="spview" id="spView" role="group" aria-label="景點顯示方式"><button type="button" data-spv="list">${IC.list}<span>橫條詳細</span></button><button type="button" data-spv="sq">${IC.grid}<span>方形圖片</span></button></div>`);b=document.getElementById('spView')}
+  b.querySelectorAll('[data-spv]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.spv===view())));
+}
+function decorate(){
+  const g=document.getElementById('spotGrid');if(!g)return;
+  try{const ns=document.querySelector('.nav-shell');if(ns)document.documentElement.style.setProperty('--navh',ns.offsetHeight+'px')}catch(_){}
+  const v=view();g.classList.toggle('spsq',v==='sq');g.classList.toggle('splist',v!=='sq');bar(g);
+  const A=ALL();
+  g.querySelectorAll('.spot-card').forEach(c=>{
+    if(c.querySelector(':scope>.spth'))return;
+    const e=c.querySelector('[data-ed]'),id=e&&e.dataset.ed,p=id&&A.find(x=>x.id===id);if(!p)return;
+    const body=document.createElement('div');body.className='spbody';while(c.firstChild)body.appendChild(c.firstChild);
+    const th=document.createElement('div');th.className='spth';th.innerHTML=thumb(p);
+    c.append(th,body);c.dataset.sid=id;
+  });
+  icons(g);
+}
+const _rs=window.renderSpots;window.renderSpots=function(){const r=_rs.apply(this,arguments);try{decorate()}catch(e){console.error(e)}return r};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spv]');if(!b)return;
+  const v=b.dataset.spv;if(v===view())return;
+  // keep the place: remember the first card on screen and put it back at the same height
+  let anchor=null,top=0;for(const c of document.querySelectorAll('#spotGrid .spot-card')){const r=c.getBoundingClientRect();if(r.bottom>70){anchor=c.dataset.sid;top=r.top;break}}
+  try{localStorage.setItem(VK,v)}catch(_){}
+  window.renderSpots();
+  const c=anchor&&document.querySelector(`#spotGrid [data-sid="${CSS.escape(anchor)}"]`);if(c)window.scrollTo({top:window.scrollY+c.getBoundingClientRect().top-top,behavior:'instant'});
+});
+/* ---------- 5. photo in the spot edit dialog: applied only when 儲存 is pressed; 取消 changes nothing ---------- */
+let PEND;                                            // undefined = no change, '' = remove, data URL = new photo
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const m=640,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);let q=.82,d=cv.toDataURL('image/jpeg',q);while(d.length>260000&&q>.4){q-=.12;d=cv.toDataURL('image/jpeg',q)}res(d)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('這個檔案不是可以讀取的圖片'))};im.src=u})}
+const _oe=window.openEd;
+window.openEd=function(id){const r=_oe.apply(this,arguments);PEND=undefined;
+  try{const p=id?ALL().find(x=>x.id===id):null;if(p&&p.type==='交通')return r;
+    const dl=document.getElementById('dlg'),nm=document.getElementById('f_name');if(!dl||!nm||dl.querySelector('.phrow'))return r;
+    const anchor=nm.closest('label')||nm;
+    const box=`<div class="phrow"><label>照片</label><div class="phbox"><div class="spth" id="phPrev">${thumb(p||{type:(document.getElementById('f_type')||{}).value})}</div><div class="phbtns"><label class="filter">選擇照片<input type="file" accept="image/*" id="phIn"></label>${p&&okPic(p.pic)?'<button type="button" class="filter" id="phDel">移除照片</button>':''}</div></div><p class="hint">沒有照片時顯示插圖。照片會跟著行程資料同步到另一支手機。</p></div>`;
+    anchor.insertAdjacentHTML('afterend',box);
+  }catch(e){console.error(e)}
+  return r};
+document.addEventListener('change',async e=>{if(e.target.id!=='phIn')return;const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{PEND=await shrink(f);document.getElementById('phPrev').innerHTML=`<img class="spimg" src="${PEND}" alt="">`}catch(x){flash(x.message)}e.target.value=''});
+document.addEventListener('click',e=>{if(!e.target.closest('#phDel'))return;PEND='';const p=document.getElementById('phPrev');if(p)p.innerHTML=art({type:(document.getElementById('f_type')||{}).value});e.target.closest('#phDel').remove()});
+document.addEventListener('close',e=>{if(e.target.id==='dlg')setTimeout(()=>{if(!document.getElementById('dlg').open)PEND=undefined},0)},true);
+const _se=saveEd;
+saveEd=function(){const id0=cur,before=new Set(ALL().map(x=>x.id)),pend=PEND;
+  const r=_se.apply(this,arguments);
+  if(pend===undefined||document.getElementById('dlg').open)return r;     // nothing chosen, or the save did not go through
+  let id=id0;if(!id){const n=ALL().find(x=>!before.has(x.id));id=n&&n.id}
+  if(id){if(String(id)[0]==='n'){const i=M.add.findIndex(x=>x.id===id);if(i>=0){const o={...M.add[i]};if(pend)o.pic=pend;else delete o.pic;M.add[i]=o}}
+    else{const o={...(M.ed[id]||{})};if(pend)o.pic=pend;else delete o.pic;M.ed[id]=o}
+    sv();try{refresh()}catch(_){}}
+  PEND=undefined;return r};
+})();
+</script>
+
 <style id="sync-v2-style">
 .v2dlg{border:none;border-radius:18px;max-width:440px;width:92vw;padding:18px}
 .v2dlg::backdrop{background:rgba(40,30,20,.4)}
@@ -2915,6 +3074,7 @@ try{renderDay()}catch(_){}
 .v2log{padding-left:18px;max-height:50vh;overflow:auto}
 #v2toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:#3b2f27;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:9999;transition:transform .25s;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw}
 #v2toast.on{transform:translate(-50%,0)}
+#v2toast span,#v2toast button{white-space:nowrap}#v2toast .v2cd{font-weight:600;margin-left:2px}
 #v2toast button{min-height:44px;min-width:64px;border-radius:10px;border:0;background:#f3c969;color:#3b2f27;font:inherit;font-weight:800}
 </style>
 <script src="sync-v2.js"></script>

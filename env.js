@@ -62,6 +62,10 @@
       b.style.cssText = 'position:sticky;top:0;z-index:9999;background:' + env.color + ';color:#fff;font:600 14px/1.4 system-ui,sans-serif;text-align:center;padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top))';
       b.textContent = '🧪 ' + env.label + '｜資料和正式網站完全分開';
       document.body.insertBefore(b, document.body.firstChild);
+      // the app's sticky tab bar sits just below this strip instead of under it
+      var st = document.createElement('style'); st.textContent = '.nav-shell{top:var(--envh,0px)!important}'; document.head.appendChild(st);
+      var fit = function () { document.documentElement.style.setProperty('--envh', b.offsetHeight + 'px'); };
+      fit(); window.addEventListener('resize', fit);
       try { document.title = '【' + env.label + '】' + document.title.replace(/^【[^】]*】/, ''); } catch (_) {}
     };
     if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);

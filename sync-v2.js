@@ -557,13 +557,18 @@ function redo() {
   toast('已重做', '復原', undo);
 }
 V.undoFn = undo; V.redoFn = redo;
-function toast(msg, act, fn) {
+function toast(msg, act, fn, secs = 3) {
+  // short notice with a visible countdown; disappears by itself after `secs` seconds
   let t = document.getElementById('v2toast');
   if (!t) { t = document.createElement('div'); t.id = 'v2toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-  t.innerHTML = `<span>${msg}</span>${act ? `<button type="button" data-v2t="1">${act}</button>` : ''}`;
-  t.classList.add('on'); clearTimeout(V.toastT);
-  t.onclick = e => { if (e.target.closest('[data-v2t]')) { t.classList.remove('on'); fn && fn(); } };
-  V.toastT = setTimeout(() => t.classList.remove('on'), 8000);
+  clearTimeout(V.toastT); clearInterval(V.toastI);
+  let left = secs;
+  const draw = () => { t.innerHTML = `<span>${msg}</span>${act ? `<button type="button" data-v2t="1">${act}<small class="v2cd">（${left}）</small></button>` : `<small class="v2cd">${left}</small>`}`; };
+  draw(); t.classList.add('on');
+  const hide = () => { clearInterval(V.toastI); clearTimeout(V.toastT); t.classList.remove('on'); };
+  t.onclick = e => { if (e.target.closest('[data-v2t]')) { hide(); fn && fn(); } };
+  V.toastI = setInterval(() => { left--; if (left > 0) draw(); }, 1000);
+  V.toastT = setTimeout(hide, secs * 1000);
 }
 function toastUndo(n) { setTimeout(() => toast(`已刪除 ${n} 筆`, '復原', undo), 0); }
 V.toast = toast;
