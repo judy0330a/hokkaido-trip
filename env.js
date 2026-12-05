@@ -9,7 +9,7 @@
   'use strict';
   // ↓↓ 建立 Firebase 專案後填入（專案 ID、Realtime Database 網址）。空白 = 尚未建立，該環境不能開同步。
   var CFG = {
-    development: { project: '', dbUrl: '', label: '開發版', color: '#2f6f9f' },
+    development: { project: 'hokkaido-trip-dev', dbUrl: 'https://hokkaido-trip-dev-default-rtdb.asia-southeast1.firebasedatabase.app', label: '開發版', color: '#2f6f9f' },
     staging:     { project: 'hokkaido-trip-staging', dbUrl: 'https://hokkaido-trip-staging-default-rtdb.asia-southeast1.firebasedatabase.app', label: '測試版', color: '#b5651d' },
   };
   // ↑↑
