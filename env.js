@@ -21,7 +21,7 @@
   if (h === 'judy0330a.github.io') env = { name: 'production', label: '', allow: null };          // null = 不限制（原本行為）
   else if (h === 'localhost' || h === '127.0.0.1') env = { name: 'local', label: '本機測試', color: '#555', allow: ['localhost', '127.0.0.1'] };
   else {
-    env = { name: 'unknown', label: '未知環境（不能同步）', color: '#a33', allow: [] };
+    env = { name: 'unknown', label: '預覽版（不能同步）', color: '#6b4fa0', allow: [] };
     ['development', 'staging'].forEach(function (n) {
       var c = CFG[n];
       if (siteOf(c.project).indexOf(h) >= 0) env = { name: n, label: c.label, color: c.color, allow: c.dbUrl ? [hostOf(c.dbUrl)] : [], dbUrl: c.dbUrl, project: c.project };
