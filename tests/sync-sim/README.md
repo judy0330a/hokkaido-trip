@@ -16,4 +16,4 @@
 
 例如測試正式部署版：`git archive origin/main | tar -x -C /tmp/prod`，然後讓 `SITE_DIR=/tmp/prod`（`R0B-5` 需要把 `tests/sync-sim/blank.html` 複製到相同的相對路徑）。
 
-測試檔：`tests.js`（S 系列，1-0 基準）、`r0b.js`（R0-A、R0-B 止血驗證）。
+測試檔：`tests.js`（S 系列，1-0 基準）、`r0b.js`（R0-A、R0-B 止血驗證）、`r1.js`（救援頁 `rescue/rescue.html`；測其他版本時要把 `rescue/` 複製到 `SITE_DIR`）。

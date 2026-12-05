@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>北海道資料救援</title>
+<!--
+  獨立救援頁。刻意不引用主程式、不註冊 service worker、不開即時連線。
+  打開時只讀取本機儲存空間；雲端只在按下「讀取雲端資料」時用 GET 讀取。
+  只有在「執行救援」兩次確認、而且三份事前備份都完成後，才會寫入雲端。
+  主程式的本機資料（hokkaido-winter-journal-v1 / v2 等）永遠不會被這個頁面修改。
+  這個頁面唯一會寫入本機的，是它自己的 hk-rescue-* 與 hk-backup-rescue-* 項目，而且只在你按下按鈕之後。
+-->
+<style>
+:root{--bg:#faf6ee;--card:#fff;--ink:#3b2f27;--muted:#8a7b6e;--line:#e6dccd;--warn:#b5651d;--bad:#b3261e;--ok:#2e7d32;--pri:#6b5444}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:6px 0}
+h2{font-size:17px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.note{color:var(--muted);font-size:13px}
+.warn{color:var(--warn)}.bad{color:var(--bad)}.ok{color:var(--ok)}
+button,.btn{font:inherit;border:1px solid var(--pri);background:#fff;color:var(--pri);border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
+button.pri{background:var(--pri);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+label.btn input{display:none}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+th{background:#f3ece0;position:sticky;top:0}
+.vals{display:grid;gap:4px}
+.val{border:1px solid var(--line);border-radius:8px;padding:4px 6px;word-break:break-all}
+.val b{font-size:12px;color:var(--muted);font-weight:600;display:block}
+.diff{background:#fff2cc}
+.absent{color:var(--muted);font-style:italic}
+.row-unsure{background:#fdeceb}
+.pill{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;border:1px solid var(--line)}
+select{font:inherit;padding:6px;border-radius:8px;max-width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+dialog{border:none;border-radius:14px;max-width:560px;width:92vw}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.res-ok{color:var(--ok)}.res-fail{color:var(--bad)}.res-skip{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>🛟 北海道資料救援</h1>
+<div class="card">
+  <p><b>這個頁面不會自動寫入任何資料，也不會開啟同步。</b>打開時只讀取這支手機上的資料。</p>
+  <p class="note">每一筆差異的預設都是「跳過」。救援只會寫入雲端，不會修改主程式在這支手機上的資料，也不提供刪除。執行前會再確認一次，並先完成三份備份。</p>
+  <p class="note" id="ver"></p>
+</div>
+
+<h2>1. 這支手機上的資料（只讀）</h2>
+<div class="card" id="inv"></div>
+
+<h2>2. 其他來源</h2>
+<div class="card">
+  <div class="bar">
+    <button id="btnCloud">☁️ 讀取雲端資料（只讀）</button>
+    <label class="btn">📄 選擇備份檔（可多選）<input type="file" id="fJson" accept=".json,application/json" multiple></label>
+    <label class="btn">📊 選擇 Excel（可多選，只作參考）<input type="file" id="fXlsx" accept=".xlsx" multiple></label>
+  </div>
+  <div id="srcs" style="margin-top:8px"></div>
+</div>
+
+<h2>3. 差異清單</h2>
+<div class="card">
+  <div class="bar">
+    <label><input type="checkbox" id="showAuto"> 也顯示「只有自動備份不同」的項目</label>
+    <button id="btnSavePend" title="只記錄你跳過的項目，下次打開時會標示">💾 記住目前的跳過清單</button>
+  </div>
+  <p class="note">左邊每一格是一個來源的值，黃色是和其他來源不同的欄位。沒有資料的來源顯示「沒有」。時間只顯示資料本身真的有的時間，<b>沒有紀錄的不會推測</b>。</p>
+  <div id="diff"><p class="note">尚未比對。</p></div>
+</div>
+
+<h2>4. 執行救援</h2>
+<div class="card">
+  <p id="plan" class="note">尚未選擇任何項目。</p>
+  <label>這支手機的名稱（例如「豬豬的手機」，只寫在備份與紀錄中）：<input id="dev" maxlength="20" style="font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)"></label>
+  <div class="bar" style="margin-top:8px"><button class="pri" id="btnRun" disabled>🛟 執行救援…</button></div>
+  <div id="result"></div>
+</div>
+
+<h2>5. 還原到救援前</h2>
+<div class="card">
+  <p class="note">把某一次救援寫入雲端的項目，改回執行前的值。如果那一筆在救援後又被修改過，會略過並告訴你，不會覆蓋。</p>
+  <div class="bar"><select id="undoSel"></select><label class="btn">📄 用救援備份檔<input type="file" id="fUndo" accept=".json" ></label><button id="btnUndo">↩️ 還原…</button></div>
+  <div id="undoRes"></div>
+</div>
+</main>
+
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+
+<script>
+'use strict';
+const VERSION = 'rescue-1.0';
+document.getElementById('ver').textContent = '救援工具版本 ' + VERSION;
+
+/* ---------- constants mirrored from the main app (read-only copies, no app code is loaded) ---------- */
+const MK = 'hokkaido-winter-journal-v2', SK = 'hokkaido-winter-journal-v1';
+const AUTO = [
+  ['hk-backup-pre-v4', 'v4 升級前自動備份'],
+  ['hk-backup-pre-stayfix', '住宿修正前自動備份（只有記帳）'],
+  ['hk-backup-presync', '同步保護自動備份'],
+  ['hk-backup-prerebase', '離線補傳前自動備份'],
+  ['hokkaido-pre-import', 'Excel 匯入前自動備份'],
+];
+const KNOWN = new Set([MK, SK, 'hk-sync-pend', 'hk-sync-base', ...AUTO.map(a => a[0])]);
+const hh = t => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ABSENT = undefined;
+/** normalise like Firebase stores it: drop null/undefined/empty containers, arrays become index-keyed objects */
+function norm(v) {
+  if (v === null || v === undefined) return undefined;
+  if (Array.isArray(v)) v = Object.assign({}, v);
+  if (typeof v === 'object') {
+    const o = {};
+    for (const k of Object.keys(v).sort()) { const x = norm(v[k]); if (x !== undefined) o[k] = x; }
+    return Object.keys(o).length ? o : undefined;
+  }
+  if (typeof v === 'number' && !isFinite(v)) return undefined;
+  return v;
+}
+const canon = v => { const n = norm(v); return n === undefined ? '∅' : JSON.stringify(n); };
+const same = (a, b) => canon(a) === canon(b);
+function readKey(k) {
+  const raw = localStorage.getItem(k);
+  if (raw == null) return { present: false };
+  try { return { present: true, raw, size: raw.length, val: JSON.parse(raw) }; }
+  catch (e) { return { present: true, raw, size: raw.length, err: '無法解析' }; }
+}
+const fmtTime = t => { try { const d = new Date(t); if (isNaN(d)) return null; return d.toLocaleString('zh-TW', { hour12: false }); } catch (_) { return null; } };
+const idTime = id => { const m = /^(\d{13})/.exec(String(id)); if (!m) return null; const t = +m[1]; return t > 1.5e12 && t < 4e12 ? fmtTime(t) : null; };
+
+/** the app's wantOf(), as a pure function of a saved M plus favourites/done (does not modify its input) */
+function wantOf(Min, fav, done, dupOut) {
+  const M = JSON.parse(JSON.stringify(Min || {}));
+  const W = {};
+  (M.exp || []).forEach(x => { if (x && x.id != null) W['exp/' + x.id] = x; });
+  ['pk', 'sh', 'todo'].forEach(k => {
+    const seen = {};
+    (M[k] || []).forEach((x, i) => {
+      if (!x || x.t == null) return;
+      if (x.o == null) x.o = i;
+      const p = k + '/h' + hh(String(x.t));
+      if (seen[p] && dupOut) dupOut.add(p);
+      seen[p] = 1; W[p] = x;
+    });
+  });
+  Object.entries(M.ed || {}).forEach(([i, x]) => W['ed/' + i] = x);
+  (M.add || []).forEach(x => { if (x && x.id != null) W['add/' + x.id] = x; });
+  (M.del || []).forEach(i => W['del/' + i] = true);
+  if (M.ord !== undefined) W.ord = JSON.stringify(M.ord);
+  Object.entries(M.sl || {}).forEach(([d, a]) => W['sl/' + d] = JSON.stringify(a));
+  Object.entries(M.dn || {}).forEach(([d, t]) => { if (t) W['dn/' + d] = t; });
+  Object.entries(M.sn || {}).forEach(([i, x]) => W['sn/' + i] = x);
+  Object.entries(M.dur || {}).forEach(([i, x]) => W['dur/' + i] = x);
+  Object.entries(M.fx || {}).forEach(([i, x]) => W['fx/' + i] = x);
+  if (M.memo !== undefined) W.memo = M.memo || '';
+  if (M.names) { W['names/0'] = M.names[0]; W['names/1'] = M.names[1]; }
+  if (M.rate !== undefined) W.rate = M.rate;
+  if (fav) Object.entries(fav).forEach(([i, t]) => { if (t) W['fv/' + i] = true; });
+  if (done) Object.entries(done).forEach(([i, t]) => { if (t) W['dnx/' + i] = true; });
+  (M.cats || []).forEach((c, i) => { W['cats/' + i] = c; });
+  if (Array.isArray(M.stags)) { M.stags.forEach((t, i) => { W['stags/' + i] = t; }); W['tagmeta/stagsN'] = M.stags.length; }
+  if (Array.isArray(M.areas)) { M.areas.forEach((a, i) => { W['areas/' + i] = a; }); W['tagmeta/areasN'] = M.areas.length; }
+  return W;
+}
+/** the app's flat() over a cloud tree */
+const CT = ['exp', 'pk', 'sh', 'todo', 'ed', 'add', 'del', 'fv', 'dnx', 'sn', 'dn', 'sl', 'names', 'dur', 'fx', 'cats', 'stags', 'areas', 'tagmeta'];
+function flat(R) {
+  const o = {}; R = R || {};
+  CT.forEach(k => { const m = R[k]; if (m && typeof m === 'object') for (const i in m) if (m[i] != null) o[k + '/' + i] = m[i]; });
+  ['ord', 'memo', 'rate'].forEach(k => { if (R[k] != null) o[k] = R[k]; });
+  return o;
+}
+
+/* ---------- sources ---------- */
+// each source: {id, label, kind:'local'|'pend'|'base'|'auto'|'cloud'|'file'|'xlsx', W:{path:value}, time, selectable, partial, dups:Set}
+const S = { list: [], cloud: null, cloudErr: null, sync: null, xlsxRows: [] };
+const inv = [];
+
+function buildLocal() {
+  const m = readKey(MK), st = readKey(SK);
+  const pend = readKey('hk-sync-pend'), base = readKey('hk-sync-base');
+  inv.push({ k: MK, name: '主程式資料（本機）', r: m });
+  inv.push({ k: SK, name: '收藏與行程打勾（本機）', r: st });
+  inv.push({ k: 'hk-sync-pend', name: '待上傳佇列', r: pend });
+  inv.push({ k: 'hk-sync-base', name: '同步基準（上次同步時）', r: base });
+  if (m.val) {
+    const dups = new Set();
+    const st2 = st.val || {};
+    S.list.push({ id: 'local', label: '本機（這支手機目前）', kind: 'local', W: wantOf(m.val, st2.favorites, st2.done, dups), selectable: true, dups, time: null });
+    if (m.val.sy) S.sync = { url: m.val.sy.url, code: m.val.sy.code, on: m.val.sy.on, from: '這支手機' };
+  }
+  if (pend.val && typeof pend.val === 'object') {
+    const W = {}; let n = 0;
+    for (const p in pend.val) { W[p] = pend.val[p] === null ? { __pendDel: true } : pend.val[p]; n++; }
+    if (n) S.list.push({ id: 'pend', label: '待上傳佇列（還沒送到雲端）', kind: 'pend', W, selectable: true, time: null });
+  }
+  if (base.val && typeof base.val === 'object' && Object.keys(base.val).length)
+    S.list.push({ id: 'base', label: '同步基準（上次成功同步時）', kind: 'base', W: base.val, selectable: true, time: null });
+  AUTO.forEach(([k, name]) => {
+    const r = readKey(k); inv.push({ k, name, r, auto: true });
+    if (!r.val) return;
+    let o = r.val; if (typeof o === 'string') { try { o = JSON.parse(o); } catch (_) { return; } }
+    let W, partial = false;
+    if (o.M) W = wantOf(o.M, o.favorites, o.done);
+    else if (o.exp) { W = wantOf({ exp: o.exp }); partial = true; }
+    else return;
+    S.list.push({ id: 'auto:' + k, label: name, kind: 'auto', W, selectable: true, partial, time: o.t ? fmtTime(o.t) : null });
+  });
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!KNOWN.has(k)) inv.push({ k, name: '其他項目', r: readKey(k), other: true });
+  }
+}
+
+function countOf(v) {
+  if (!v || typeof v !== 'object') return '';
+  const parts = [];
+  const M = v.M || v;
+  if (Array.isArray(M.exp)) parts.push('記帳 ' + M.exp.length);
+  if (Array.isArray(M.pk)) parts.push('行李 ' + M.pk.length);
+  if (Array.isArray(M.sh)) parts.push('購物 ' + M.sh.length);
+  if (!parts.length) parts.push(Object.keys(v).length + ' 個項目');
+  return parts.join('、');
+}
+function renderInv() {
+  let total = 0; inv.forEach(x => total += x.r.size || 0);
+  const rows = inv.map(x => {
+    const t = x.r.val && x.r.val.t ? fmtTime(x.r.val.t) : null;
+    return `<tr><td>${esc(x.name)}<br><span class="note">${esc(x.k)}</span></td><td>${x.r.present ? (x.r.err ? `<span class="bad">⚠️ ${esc(x.r.err)}</span>` : '<span class="ok">有</span>') : '<span class="absent">沒有</span>'}</td><td>${x.r.size ? (x.r.size / 1024).toFixed(1) + ' KB' : ''}</td><td>${x.r.val ? esc(countOf(x.r.val)) : ''}</td><td>${t ? esc(t) : '<span class="absent">無紀錄</span>'}</td></tr>`;
+  }).join('');
+  const sy = S.sync ? `同步設定：資料庫 ${esc(maskUrl(S.sync.url))}，房號 ${esc(maskCode(S.sync.code))}，目前${S.sync.on ? '<b class="warn">開啟（請先在主程式關閉同步）</b>' : '關閉'}` : '<span class="warn">這支手機上找不到主程式的同步設定。如果你是從主畫面圖示開啟主程式（iPhone），這個頁面可能讀不到那邊的資料，請改用備份檔。</span>';
+  $('#inv').innerHTML = `<p>${sy}</p><table><tr><th>項目</th><th>狀態</th><th>大小</th><th>內容</th><th>時間</th></tr>${rows}</table><p class="note">共使用約 ${(total / 1024).toFixed(0)} KB。</p>`;
+}
+const maskUrl = u => { try { const h = new URL(u).host; return h.length > 12 ? h.slice(0, 6) + '…' + h.slice(-12) : h; } catch (_) { return u ? '（格式不正確）' : '（沒有）'; } };
+const maskCode = c => c ? String(c).slice(0, 3) + '…（共 ' + String(c).length + ' 字）' : '（沒有）';
+const baseUrl = () => S.sync && S.sync.url ? S.sync.url.trim().replace(/\/+$/, '') + '/trips/' + encodeURIComponent(String(S.sync.code).replace(/[.$#\[\]\/]/g, '-')) : null;
+
+function renderSrcs() {
+  const rows = S.list.map(s => `<li>${esc(s.label)}${s.time ? '（' + esc(s.time) + '）' : ''}：${Object.keys(s.W).length} 個項目${s.partial ? '，<span class="warn">只含部分資料</span>' : ''}</li>`).join('');
+  const cloud = S.cloudErr ? `<p class="bad">雲端讀取失敗：${esc(S.cloudErr)}</p>` : '';
+  const x = S.xlsxRows.length ? `<p class="note">Excel：${S.xlsxRows.map(f => `${esc(f.name)}（記帳 ${f.exp.length}、清單 ${f.list.length}${f.noId ? `，<span class="warn">${f.noId} 筆記帳沒有編號，無法對應</span>` : ''}）`).join('；')}。Excel 只作為比對參考，不能選來寫入（欄位不完整）。</p>${S.xlsxRows.filter(f => f.noIdRows.length).map(f => `<details><summary class="warn">${esc(f.name)}：${f.noIdRows.length} 筆記帳沒有編號，無法對應（只列出供參考，不會自動配對）</summary><table><tr><th>日期</th><th>品項</th><th>分類</th><th>金額</th></tr>${f.noIdRows.map(x => `<tr><td>${esc(x.d || '')}</td><td>${esc(x.n || '')}</td><td>${esc(x.k || '')}</td><td>${esc((x.c || '') + (isNaN(x.a) ? '' : x.a))}</td></tr>`).join('')}</table></details>`).join('')}` : '';
+  $('#srcs').innerHTML = `<ul>${rows}</ul>${cloud}${x}`;
+}
+
+/* ---------- cloud (GET only) ---------- */
+async function getJSON(url, etag) {
+  let r;
+  try { r = await fetch(url, { headers: etag ? { 'X-Firebase-ETag': 'true' } : {}, cache: 'no-store' }); }
+  catch (e) { if (!etag) throw new Error('無法連線（請確認網路）'); return getJSON(url, false); } // ETag header refused: plain read, the value is still compared before writing
+  if (!r.ok) { const e = new Error(r.status === 401 || r.status === 403 ? '雲端拒絕讀取（權限）' : '雲端回應 ' + r.status); e.status = r.status; throw e; }
+  return { val: await r.json(), etag: r.headers.get('etag') };
+}
+$('#btnCloud').onclick = async () => {
+  const b = baseUrl();
+  if (!b) { S.cloudErr = '沒有同步設定（請先載入一份備份檔，會使用備份中的資料庫與房號）'; renderSrcs(); return; }
+  $('#btnCloud').disabled = true;
+  try {
+    const { val } = await getJSON(b + '.json');
+    S.cloud = val || {}; S.cloudErr = null;
+    S.list = S.list.filter(s => s.id !== 'cloud');
+    S.list.splice(1, 0, { id: 'cloud', label: '雲端（剛剛讀取）', kind: 'cloud', W: flat(S.cloud), selectable: true, time: fmtTime(Date.now()) + ' 讀取' });
+  } catch (e) { S.cloudErr = e.message || String(e); }
+  $('#btnCloud').disabled = false;
+  renderSrcs(); renderDiff();
+};
+
+/* ---------- backup files ---------- */
+$('#fJson').onchange = async e => {
+  for (const f of e.target.files) {
+    try {
+      const o = JSON.parse(await f.text());
+      let M = o.M, fav = o.fav || o.favorites, done = o.done;
+      if (!M && o.meta && o.local) { // a rescue backup: use its copy of the phone's main data
+        const m = o.local[MK]; M = m ? JSON.parse(m) : null; const st = o.local[SK] ? JSON.parse(o.local[SK]) : {}; fav = st.favorites; done = st.done;
+      }
+      if (!M) throw new Error('不是北海道的備份檔');
+      const dups = new Set();
+      const dm = /(\d{4}-\d{2}-\d{2})/.exec(f.name);
+      S.list.push({ id: 'file:' + f.name + ':' + S.list.length, label: '備份檔 ' + f.name, kind: 'file', W: wantOf(M, fav, done, dups), dups, selectable: true, time: dm ? '檔名日期 ' + dm[1] : null });
+      if (!S.sync && M.sy && M.sy.url) S.sync = { url: M.sy.url, code: M.sy.code, on: M.sy.on, from: '備份檔' };
+    } catch (err) { alert(f.name + '：' + (err.message || err)); }
+  }
+  e.target.value = '';
+  renderInv(); renderSrcs(); renderDiff();
+};
+
+/* ---------- Excel (reference only) ---------- */
+async function unzip(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), out = {};
+  let eocd = -1; for (let i = u8.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('不是 xlsx 檔');
+  let p = dv.getUint32(eocd + 16, true); const n = dv.getUint16(eocd + 10, true);
+  for (let k = 0; k < n; k++) {
+    const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), fl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + fl));
+    const lfl = dv.getUint16(lo + 26, true), lel = dv.getUint16(lo + 28, true), data = u8.subarray(lo + 30 + lfl + lel, lo + 30 + lfl + lel + csz);
+    let raw = data;
+    if (meth === 8) { if (typeof DecompressionStream === 'undefined') throw new Error('這個瀏覽器不支援讀取 Excel'); const ds = new DecompressionStream('deflate-raw'); const w = ds.writable.getWriter(); w.write(data); w.close(); raw = new Uint8Array(await new Response(ds.readable).arrayBuffer()); }
+    out[name] = new TextDecoder().decode(raw);
+    p += 46 + fl + el + cl;
+  }
+  return out;
+}
+function sheetRows(xml, shared) {
+  const doc = new DOMParser().parseFromString(xml, 'application/xml'), rows = [];
+  for (const r of doc.getElementsByTagName('row')) {
+    const row = [];
+    for (const c of r.getElementsByTagName('c')) {
+      const ref = c.getAttribute('r') || '', col = ref.replace(/\d+/g, '').split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+      const t = c.getAttribute('t'); let v = '';
+      if (t === 'inlineStr') v = [...c.getElementsByTagName('t')].map(x => x.textContent).join('');
+      else { const ve = c.getElementsByTagName('v')[0]; v = ve ? ve.textContent : ''; if (t === 's') v = shared[+v] || ''; }
+      row[col >= 0 ? col : row.length] = v;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+$('#fXlsx').onchange = async e => {
+  for (const f of e.target.files) {
+    try {
+      const z = await unzip(await f.arrayBuffer());
+      const shared = z['xl/sharedStrings.xml'] ? [...new DOMParser().parseFromString(z['xl/sharedStrings.xml'], 'application/xml').getElementsByTagName('si')].map(s => [...s.getElementsByTagName('t')].map(x => x.textContent).join('')) : [];
+      const wb = new DOMParser().parseFromString(z['xl/workbook.xml'] || '', 'application/xml');
+      const names = [...wb.getElementsByTagName('sheet')].map(s => s.getAttribute('name'));
+      const W = {}; const info = { name: f.name, exp: [], list: [], noId: 0, noIdRows: [] };
+      names.forEach((nm, i) => {
+        const xml = z['xl/worksheets/sheet' + (i + 1) + '.xml']; if (!xml) return;
+        const rows = sheetRows(xml, shared); const hi = rows.findIndex(r => r && r.includes('品項') && r.includes('金額'));
+        if (hi >= 0) {
+          const h = rows[hi], ix = k => h.indexOf(k);
+          rows.slice(hi + 1).forEach(r => {
+            if (!r || !r.length) return;
+            const id = ix('ID') >= 0 ? r[ix('ID')] : null;
+            const rec = { d: r[ix('日期')], n: r[ix('品項')], k: r[ix('分類')], c: r[ix('幣別')], a: Number(r[ix('金額')]) };
+            if (!id) { if (rec.n || rec.d) { info.noId++; info.noIdRows.push(rec); } return; }
+            W['exp/' + id] = rec; info.exp.push(id);
+          });
+          return;
+        }
+        const li = rows.findIndex(r => r && r[0] === '項目');
+        if (li >= 0) {
+          const k = /行李/.test(nm) ? 'pk' : /購物/.test(nm) ? 'sh' : /待辦/.test(nm) ? 'todo' : null; if (!k) return;
+          const h = rows[li];
+          rows.slice(li + 1).forEach(r => {
+            if (!r || !r[0]) return;
+            const rec = { t: r[0] }; const di = h.findIndex(x => /完成/.test(x || '')), ci = h.indexOf('分類');
+            if (di >= 0) rec.d = r[di] === '是'; if (ci >= 0 && r[ci]) rec.c = r[ci];
+            W[k + '/h' + hh(String(r[0]))] = rec; info.list.push(r[0]);
+          });
+        }
+      });
+      S.xlsxRows.push(info);
+      S.list.push({ id: 'xlsx:' + f.name + ':' + S.list.length, label: 'Excel ' + f.name, kind: 'xlsx', W, selectable: false, partial: true, time: null });
+    } catch (err) { alert(f.name + '：' + (err.message || err)); }
+  }
+  e.target.value = '';
+  renderSrcs(); renderDiff();
+};
+
+/* ---------- diff ---------- */
+const CAT = [
+  ['exp/', '記帳'], ['pk/', '行李清單'], ['sh/', '購物清單'], ['todo/', '待辦'], ['cats/', '記帳分類'], ['stags/', '景點標籤'], ['areas/', '地點'], ['tagmeta/', '標籤數量'],
+  ['add/', '自訂行程'], ['ed/', '行程修改'], ['del/', '刪除的內建行程'], ['ord', '行程順序'], ['sl/', '行程時間'], ['dur/', '停留時間'], ['fx/', '固定時間'],
+  ['dnx/', '行程打勾'], ['fv/', '收藏'], ['sn/', '住宿'], ['dn/', '每日筆記'], ['memo', '備忘錄'], ['names/', '名字'], ['rate', '匯率'],
+];
+const catOf = p => { for (const [k, n] of CAT) if (p === k || p.startsWith(k)) return n; return '其他'; };
+let ROWS = [], CHOICE = {}, PENDING = (() => { const r = readKey('hk-rescue-pending'); return r.val && r.val.paths ? new Set(r.val.paths) : new Set(); })();
+
+function rowLabel(p, vals) {
+  const v = vals.find(x => x && typeof x === 'object' && !x.__pendDel) || vals.find(x => x !== undefined);
+  if (p.startsWith('exp/')) { const id = p.slice(4); const t = idTime(id); return `${v && v.n ? v.n : '（無品項）'}${v && v.a != null ? '　' + (v.c || '') + v.a : ''}<br><span class="note">編號 ${esc(id)}${t ? '｜建立時間（由編號推算）' + esc(t) : ''}</span>`; }
+  if (/^(pk|sh|todo)\//.test(p)) return v && v.t ? esc(v.t) : esc(p);
+  if (p.startsWith('add/')) return (v && v.name ? esc(v.name) : '') + `<br><span class="note">${esc(p)}</span>`;
+  if (p.startsWith('sn/')) return '住宿 #' + (+p.slice(3) + 1) + (v && v.name ? ' ' + esc(v.name) : '');
+  if (p.startsWith('cats/')) return '第 ' + (+p.slice(5) + 1) + ' 個分類';
+  return esc(p);
+}
+function show(v) {
+  if (v === undefined) return '<span class="absent">沒有</span>';
+  if (v && v.__pendDel) return '<span class="warn">（待刪除）</span>';
+  if (typeof v !== 'object') return esc(String(v)).slice(0, 400);
+  return null;
+}
+function renderVal(v, diffKeys) {
+  const s = show(v); if (s !== null) return s;
+  const n = norm(v) || {};
+  return Object.keys(n).filter(k => k !== 'o' || diffKeys.has('o')).map(k => `<span class="${diffKeys.has(k) ? 'diff' : ''}">${esc(k)}: ${esc(typeof n[k] === 'object' ? JSON.stringify(n[k]) : String(n[k])).slice(0, 200)}</span>`).join('　');
+}
+
+function renderDiff() {
+  const srcs = S.list;
+  if (!srcs.length) { $('#diff').innerHTML = '<p class="note">沒有任何來源。請讀取雲端資料或選擇備份檔。</p>'; return; }
+  const paths = new Set(); srcs.forEach(s => Object.keys(s.W).forEach(p => paths.add(p)));
+  const primary = srcs.filter(s => s.kind !== 'auto' && s.kind !== 'xlsx' && s.kind !== 'base');
+  const showAuto = $('#showAuto').checked;
+  ROWS = [];
+  for (const p of [...paths].sort()) {
+    const vals = srcs.map(s => s.W[p]);
+    // a partial source (Excel, stayfix backup) only counts on the fields it has
+    const cmp = (s, v) => s.kind === 'xlsx' && v && typeof v === 'object' ? JSON.stringify(Object.keys(v).sort().map(k => [k, String(v[k])])) : canon(v);
+    const primVals = new Set(primary.map(s => canon(s.W[p])));
+    const otherDiff = srcs.some(s => (s.kind === 'auto' || s.kind === 'base' || s.kind === 'xlsx') && s.W[p] !== undefined && !primary.some(q => {
+      const a = s.W[p], b = q.W[p]; if (s.kind !== 'xlsx') return same(a, b);
+      if (!b || typeof b !== 'object') return false; return Object.keys(a).every(k => String(norm(b)[k] ?? '') === String(a[k] ?? ''));
+    }));
+    if (primVals.size <= 1 && !(showAuto && otherDiff)) continue;
+    if (primVals.size <= 1 && !showAuto) continue;
+    const unsure = [];
+    if (/^(cats|stags|areas)\//.test(p) || p.startsWith('tagmeta/')) unsure.push('以位置編號對應，刪除或新增會造成位移，無法確定是同一個項目');
+    if (srcs.some(s => s.dups && s.dups.has(p))) unsure.push('有同名的項目，無法確定對應哪一個');
+    if (p === 'ord') unsure.push('所有天數的順序存在同一筆，選一個來源會整組取代');
+    const keys = new Set(); const objs = vals.filter(v => v && typeof v === 'object' && !v.__pendDel).map(v => norm(v) || {});
+    objs.forEach(o => Object.keys(o).forEach(k => keys.add(k)));
+    const diffKeys = new Set([...keys].filter(k => new Set(objs.map(o => JSON.stringify(o[k]))).size > 1 || objs.length < vals.filter(v => v !== undefined).length));
+    ROWS.push({ p, vals, unsure, diffKeys, cat: catOf(p) });
+  }
+  if (!ROWS.length) { $('#diff').innerHTML = '<p class="ok">沒有發現差異。</p>'; updatePlan(); return; }
+  const byCat = {}; ROWS.forEach((r, i) => (byCat[r.cat] = byCat[r.cat] || []).push(i));
+  let html = `<p>共 <b>${ROWS.length}</b> 筆差異${ROWS.filter(r => r.unsure.length).length ? `，其中 <b class="bad">${ROWS.filter(r => r.unsure.length).length}</b> 筆標示「⚠️ 無法判斷」` : ''}。</p>`;
+  for (const [cat, idx] of Object.entries(byCat)) {
+    const opts = srcs.filter(s => s.selectable).map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('');
+    html += `<h3>${esc(cat)}（${idx.length}）</h3><div class="bar" style="margin-bottom:6px"><span class="note">這一類（不含 ⚠️）全部選：</span><select data-bulk="${esc(cat)}"><option value="">—</option><option value="skip">跳過</option>${opts}</select></div>`;
+    html += `<table><tr><th style="width:22%">項目</th><th>各來源的值</th><th style="width:22%">要寫入雲端的版本</th></tr>`;
+    for (const i of idx) {
+      const r = ROWS[i];
+      const cells = srcs.map((s, j) => `<div class="val"><b>${esc(s.label)}${s.time ? '｜' + esc(s.time) : ''}</b>${renderVal(r.vals[j], r.diffKeys)}</div>`).join('');
+      const choices = srcs.map((s, j) => s.selectable && r.vals[j] !== undefined && !(r.vals[j] && r.vals[j].__pendDel) ? `<option value="${esc(s.id)}">${esc(s.label)}</option>` : '').join('');
+      const cur = CHOICE[r.p] || 'skip';
+      html += `<tr class="${r.unsure.length ? 'row-unsure' : ''}"><td>${rowLabel(r.p, r.vals)}${PENDING.has(r.p) ? '<br><span class="pill">上次跳過</span>' : ''}${r.unsure.map(u => `<br><span class="bad">⚠️ 無法判斷：${esc(u)}</span>`).join('')}</td><td><div class="vals">${cells}</div></td><td><select data-p="${esc(r.p)}"><option value="skip">跳過（不寫入）</option>${choices}</select>${r.unsure.length ? '<p class="note">這一筆必須逐筆自行決定。</p>' : ''}</td></tr>`;
+    }
+    html += '</table>';
+  }
+  $('#diff').innerHTML = html;
+  $('#diff').querySelectorAll('select[data-p]').forEach(sel => { sel.value = CHOICE[sel.dataset.p] || 'skip'; if (sel.value !== (CHOICE[sel.dataset.p] || 'skip')) sel.value = 'skip'; });
+  updatePlan();
+}
+$('#showAuto').onchange = renderDiff;
+$('#diff').addEventListener('change', e => {
+  const s = e.target;
+  if (s.dataset.p) { if (s.value === 'skip') delete CHOICE[s.dataset.p]; else CHOICE[s.dataset.p] = s.value; updatePlan(); return; }
+  if (s.dataset.bulk !== undefined && s.value) {
+    ROWS.forEach(r => {
+      if (r.cat !== s.dataset.bulk || r.unsure.length) return;
+      if (s.value === 'skip') delete CHOICE[r.p];
+      else { const j = S.list.findIndex(x => x.id === s.value); if (j >= 0 && r.vals[j] !== undefined && !(r.vals[j] && r.vals[j].__pendDel)) CHOICE[r.p] = s.value; }
+    });
+    renderDiff();
+  }
+});
+$('#btnSavePend').onclick = () => {
+  const skipped = ROWS.filter(r => !CHOICE[r.p]).map(r => r.p);
+  try { localStorage.setItem('hk-rescue-pending', JSON.stringify({ t: new Date().toISOString(), paths: skipped })); PENDING = new Set(skipped); alert(`已記住 ${skipped.length} 筆跳過的項目。這只是一份清單，沒有改變任何資料。`); renderDiff(); }
+  catch (e) { alert('無法儲存：' + e.message); }
+};
+
+/* ---------- plan & execute ---------- */
+function planned() {
+  const cloud = S.list.find(s => s.id === 'cloud');
+  const out = [];
+  for (const [p, sid] of Object.entries(CHOICE)) {
+    const s = S.list.find(x => x.id === sid); if (!s) continue;
+    const v = s.W[p]; if (v === undefined || (v && v.__pendDel)) continue;
+    out.push({ p, sid, label: s.label, val: v, same: cloud ? same(cloud.W[p], v) : false, cloudBefore: cloud ? cloud.W[p] : undefined });
+  }
+  return out;
+}
+function updatePlan() {
+  const pl = planned(), w = pl.filter(x => !x.same);
+  const cloudRead = !!S.list.find(s => s.id === 'cloud');
+  $('#plan').innerHTML = !pl.length ? '尚未選擇任何項目（全部跳過）。' : `已選擇 ${pl.length} 筆：將寫入雲端 <b>${w.length}</b> 筆${pl.length - w.length ? `，${pl.length - w.length} 筆和雲端相同不需要寫入` : ''}；跳過 ${ROWS.length - pl.length} 筆。不會修改這支手機上主程式的資料，也不會刪除任何資料。${cloudRead ? '' : '<br><span class="bad">請先讀取雲端資料。</span>'}`;
+  $('#btnRun').disabled = !w.length || !cloudRead;
+}
+const dlg = $('#dlg');
+const ask = html => new Promise(res => { $('#dlgBody').innerHTML = html; dlg.showModal(); dlg.onclick = e => { const b = e.target.closest('[data-a]'); if (b) { dlg.close(); res(b.dataset.a); } }; dlg.oncancel = () => res('no'); });
+function download(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 3000); }
+function allLocal() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; }
+
+$('#btnRun').onclick = async () => {
+  const w = planned().filter(x => !x.same);
+  const dev = ($('#dev').value || '').trim();
+  if (!dev) { alert('請先填寫這支手機的名稱。'); return; }
+  const list = w.slice(0, 30).map(x => `<li>${esc(catOf(x.p))}：${esc(x.p)} ← ${esc(x.label)}</li>`).join('') + (w.length > 30 ? `<li>…另外 ${w.length - 30} 筆</li>` : '');
+  if (await ask(`<h3>確認救援內容</h3><p>將寫入雲端 <b>${w.length}</b> 筆：</p><ul>${list}</ul><p>不會修改這支手機上主程式的資料，也不會刪除任何資料。</p><p class="note">下一步會先做三份備份。</p><div class="bar"><button data-a="no">取消</button><button class="pri" data-a="yes">下一步：備份</button></div>`) !== 'yes') return;
+
+  const ts = new Date().toISOString().replace(/[:.]/g, '-');
+  const b = baseUrl();
+  let cloudNow;
+  try { cloudNow = (await getJSON(b + '.json')).val || {}; } catch (e) { $('#result').innerHTML = `<p class="bad">備份前無法讀取雲端（${esc(e.message)}），沒有寫入任何資料。</p>`; return; }
+  const bk = { meta: { tool: VERSION, t: new Date().toISOString(), device: dev, plan: w.map(x => ({ p: x.p, from: x.label, before: x.cloudBefore === undefined ? null : x.cloudBefore, after: x.val })) }, local: allLocal(), cloud: cloudNow, sync: S.sync ? { url: S.sync.url, code: S.sync.code } : null };
+  const text = JSON.stringify(bk);
+  // (1) download
+  download(`北海道救援前備份_${dev}_${ts}.json`, text);
+  // (2) local snapshot
+  try { localStorage.setItem('hk-backup-rescue-' + ts, text); }
+  catch (e) { $('#result').innerHTML = `<p class="bad">手機儲存空間不足，無法存入救援前備份（${esc(e.message)}）。沒有寫入任何資料。</p>`; return; }
+  // (3) cloud snapshot under backups/ (a new subtree the main app never reads or deletes)
+  try {
+    const r = await fetch(b + '/backups/rescue-' + ts + '.json', { method: 'PUT', body: JSON.stringify({ t: bk.meta.t, device: dev, tool: VERSION, cloud: JSON.stringify(cloudNow), plan: JSON.stringify(bk.meta.plan) }) });
+    if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '雲端拒絕寫入（權限）' : '雲端回應 ' + r.status);
+    const chk = await getJSON(b + '/backups/rescue-' + ts + '.json');
+    if (!chk.val || chk.val.cloud !== JSON.stringify(cloudNow)) throw new Error('讀回比對不一致');
+  } catch (e) { $('#result').innerHTML = `<p class="bad">雲端備份失敗（${esc(e.message)}），沒有寫入任何救援資料。本機已存的備份 hk-backup-rescue-${esc(ts)} 保留。</p>`; return; }
+
+  if (await ask(`<h3>最後確認</h3><p>三份備份已完成：</p><ol><li>已下載 <b>北海道救援前備份_${esc(dev)}_….json</b>（請到「下載項目」確認檔案存在）</li><li>這支手機：hk-backup-rescue-${esc(ts)}</li><li>雲端：backups/rescue-${esc(ts)}</li></ol><p>確定要寫入雲端 <b>${w.length}</b> 筆嗎？</p><div class="bar"><button data-a="no">取消（不寫入）</button><button class="pri" data-a="yes">執行救援</button></div>`) !== 'yes') { $('#result').innerHTML = '<p class="note">已取消，沒有寫入任何救援資料（備份保留）。</p>'; return; }
+
+  const res = [];
+  for (const x of w) {
+    const url = b + '/' + x.p.split('/').map(encodeURIComponent).join('/') + '.json';
+    try {
+      const cur = await getJSON(url, true);
+      if (!same(cur.val, x.cloudBefore)) { res.push({ ...x, st: 'changed', msg: '雲端在你讀取後已被修改，為了不覆蓋，已略過。請重新讀取雲端資料再決定。' }); continue; }
+      const h = {}; if (cur.etag) h['if-match'] = cur.etag;
+      const r = await fetch(url, { method: 'PUT', headers: h, body: JSON.stringify(x.val) });
+      if (r.status === 412) { res.push({ ...x, st: 'changed', msg: '寫入當下雲端剛好被修改，已略過。' }); continue; }
+      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '雲端拒絕寫入（權限）' : '雲端回應 ' + r.status);
+      const back = await getJSON(url);
+      if (!same(back.val, x.val)) throw new Error('寫入後讀回的內容不一致');
+      res.push({ ...x, st: 'ok' });
+    } catch (e) { res.push({ ...x, st: 'fail', msg: e.message || String(e) }); }
+  }
+  const okN = res.filter(r => r.st === 'ok').length, bad = res.filter(r => r.st !== 'ok');
+  const log = { t: new Date().toISOString(), device: dev, backup: 'hk-backup-rescue-' + ts, cloudBackup: 'backups/rescue-' + ts, results: res.map(r => ({ p: r.p, from: r.label, st: r.st, msg: r.msg || '', before: r.cloudBefore === undefined ? null : r.cloudBefore, after: r.val })) };
+  try { localStorage.setItem('hk-rescue-log-' + ts, JSON.stringify(log)); } catch (_) {}
+  try {
+    const skipped = ROWS.filter(r => !CHOICE[r.p]).map(r => r.p).concat(bad.map(r => r.p));
+    localStorage.setItem('hk-rescue-pending', JSON.stringify({ t: log.t, paths: skipped })); PENDING = new Set(skipped);
+  } catch (_) {}
+  $('#result').innerHTML = `<h3>${bad.length ? '<span class="bad">部分未完成</span>' : '<span class="ok">完成</span>'}</h3><p>成功 ${okN} 筆，未完成 ${bad.length} 筆。${bad.length ? '未完成的項目已加入待處理清單，下次打開時會標示。' : ''}</p><table><tr><th>項目</th><th>結果</th></tr>${res.map(r => `<tr><td>${esc(r.p)}</td><td class="${r.st === 'ok' ? 'res-ok' : 'res-fail'}">${r.st === 'ok' ? '✅ 成功（已讀回確認）' : '❌ ' + esc(r.msg)}</td></tr>`).join('')}</table>`;
+  fillUndo();
+  // refresh the cloud column so the list reflects what is there now
+  $('#btnCloud').click();
+};
+
+/* ---------- undo a rescue run ---------- */
+let UNDO_FILE = null;
+function fillUndo() {
+  const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('hk-rescue-log-')) ks.push(k); }
+  ks.sort().reverse();
+  $('#undoSel').innerHTML = (ks.length ? ks.map(k => { const r = readKey(k).val || {}; return `<option value="${esc(k)}">${esc(fmtTime(r.t) || k)}｜${esc(r.device || '')}｜成功 ${(r.results || []).filter(x => x.st === 'ok').length} 筆</option>`; }).join('') : '<option value="">（這支手機沒有救援紀錄）</option>');
+}
+$('#fUndo').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const o = JSON.parse(await f.text()); if (!o.meta || !o.meta.plan) throw new Error('不是救援前備份檔'); UNDO_FILE = { t: o.meta.t, device: o.meta.device, results: o.meta.plan.map(x => ({ p: x.p, st: 'ok', before: x.before, after: x.after })) }; $('#undoRes').innerHTML = `<p class="note">已載入 ${esc(f.name)}（${UNDO_FILE.results.length} 筆）。按「還原…」繼續。</p>`; } catch (err) { alert(err.message); } e.target.value = ''; };
+$('#btnUndo').onclick = async () => {
+  const log = UNDO_FILE || (readKey($('#undoSel').value).val);
+  if (!log || !log.results) { alert('請先選擇一次救援紀錄或救援前備份檔。'); return; }
+  const b = baseUrl(); if (!b) { alert('沒有同步設定。'); return; }
+  const items = log.results.filter(r => r.st === 'ok');
+  if (await ask(`<h3>還原到救援前</h3><p>將把 ${items.length} 筆改回救援前的值（救援前不存在的，會刪除這次救援新增的那一筆）。</p><p class="note">如果某一筆在救援後又被修改，會略過，不會覆蓋。</p><div class="bar"><button data-a="no">取消</button><button class="pri" data-a="yes">還原</button></div>`) !== 'yes') return;
+  const out = [];
+  for (const x of items) {
+    const url = b + '/' + x.p.split('/').map(encodeURIComponent).join('/') + '.json';
+    try {
+      const cur = await getJSON(url, true);
+      if (!same(cur.val, x.after)) { out.push(`<tr><td>${esc(x.p)}</td><td class="res-skip">略過：救援後已被修改</td></tr>`); continue; }
+      const h = {}; if (cur.etag) h['if-match'] = cur.etag;
+      const r = x.before === null || x.before === undefined ? await fetch(url, { method: 'DELETE', headers: h }) : await fetch(url, { method: 'PUT', headers: h, body: JSON.stringify(x.before) });
+      if (!r.ok) throw new Error('雲端回應 ' + r.status);
+      const back = await getJSON(url); if (!same(back.val, x.before)) throw new Error('讀回不一致');
+      out.push(`<tr><td>${esc(x.p)}</td><td class="res-ok">✅ 已還原</td></tr>`);
+    } catch (e) { out.push(`<tr><td>${esc(x.p)}</td><td class="res-fail">❌ ${esc(e.message)}</td></tr>`); }
+  }
+  $('#undoRes').innerHTML = `<table>${out.join('')}</table>`;
+};
+
+/* ---------- start: read only ---------- */
+buildLocal(); renderInv(); renderSrcs(); renderDiff(); fillUndo();
+</script>
+</body>
+</html>
