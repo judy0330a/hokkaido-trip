@@ -1,0 +1,25 @@
+# 正式網站「唯讀」檢查：用 iPhone Safari（WebKit）與 Android Chrome 開啟正式網址並截圖。
+# 不部署、不改任何設定、不按任何按鈕、不開同步、不連資料庫（全新瀏覽器，沒有同步設定）。
+name: 正式網站唯讀檢查 (verify production, read-only)
+on:
+  push:
+    branches: ['claude/**', 'develop', 'staging']
+    paths: ['.github/workflows/verify-production.yml', 'scripts/verify-site.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium webkit
+      - name: 開啟正式網站（唯讀）
+        run: node scripts/verify-site.js https://judy0330a.github.io/hokkaido-trip/ production shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: production-screenshots, path: shots }

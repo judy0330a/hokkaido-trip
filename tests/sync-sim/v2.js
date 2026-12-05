@@ -289,4 +289,26 @@ module.exports = [
     return !d && w === 0 ? PASS('取消後資料不變、沒有寫入') : FAIL(`差異=${d}，寫入=${w}`);
   },
 },
+{
+  id: 'E-01', issue: '環境隔離', title: '非正式網站：填入或用邀請連結帶入其他資料庫（如正式資料庫）→ 拒絕，且完全沒有送出請求',
+  async run(br, S) {
+    const A = await phone(br, S, 'A');
+    const seen = []; A.p.on('request', r => { if (/firebaseio\.com|firebasedatabase\.app/.test(r.url())) seen.push(r.url()); });
+    const bar = await A.p.$eval('#hk-env-bar', e => e.textContent).catch(() => '');
+    // 1) typed into the sync settings
+    await A.p.evaluate(() => { M.sy = { url: 'https://some-real-project-default-rtdb.firebaseio.com', code: 'hokkaido-room-x1', on: true }; sv(); return startSync(); });
+    const msg1 = await A.p.evaluate(() => SY.msg), on1 = await A.p.evaluate(() => SY.on);
+    // 2) an invite link carrying another database
+    const inv = Buffer.from(JSON.stringify({ u: 'https://some-real-project-default-rtdb.firebaseio.com', c: 'hokkaido-room-x1' })).toString('base64');
+    await A.p.goto(S.origin + '/index.html#sync=' + encodeURIComponent(inv)).catch(() => {});
+    await A.p.waitForTimeout(500);
+    if (await A.p.$('#v2dlg[open]')) await answer(A, 'ok');
+    await A.p.waitForTimeout(600);
+    const msg2 = await A.p.evaluate(() => SY.msg), on2 = await A.p.evaluate(() => SY.on);
+    // 3) the low-level guard, if some old code path tried anyway
+    const low = await A.p.evaluate(() => fetch('https://some-real-project-default-rtdb.firebaseio.com/trips/x.json').then(() => 'sent', e => 'blocked'));
+    const ok = /本機測試/.test(bar) && !on1 && !on2 && /不能連到其他資料庫/.test(msg1) && low === 'blocked' && seen.length === 0;
+    return ok ? PASS(`標示「${bar}」；設定與邀請連結都被拒絕（${msg1}）；底層請求被擋；實際送出 0 個`) : FAIL(`標示=${bar}，同步1=${on1}「${msg1}」，同步2=${on2}「${msg2}」，底層=${low}，送出=${seen.length}`);
+  },
+},
 ];

@@ -489,6 +489,10 @@ window.startSync = async function () {
   try {
     const u = (c.url || '').trim();
     if (!/^https:\/\/.+/.test(u)) { setSt('請先填入正確的資料庫網址（https 開頭）'); return; }
+    // each site may only use its own database (test/dev sites can never reach the production one)
+    const E = window.HK_ENV;
+    const why = E ? E.check(u) : (location.hostname === 'judy0330a.github.io' ? '' : '環境設定檔沒有載入，為了安全暫時不能同步');
+    if (why) { SY.on = false; c.on = false; persist(); setSt('⚠️ ' + why); return; }
     const base = roomBase(c);
     setSt('連線中…');
     const v2 = (await getJ(base + '/v2.json')).val || {};
@@ -600,6 +604,8 @@ V.openLog = function () {
 };
 
 /* ---------------- boot ---------------- */
+// test/dev site: fill in its own database address so nobody has to type (or paste a wrong) one
+try { const E = window.HK_ENV, c = SYC(); if (E && E.dbUrl && !c.url) { c.url = E.dbUrl; persist(); } } catch (_) {}
 V.last = recs();
 V.detect = detect; V.recs = recs; V.view = view; V.fromRecs = fromRecs; V.pump = pump; V.cj = cj;
 const inv = window.__inviteHash;
