@@ -3519,7 +3519,7 @@ try{ck7()}catch(_){}
 const $id=id=>document.getElementById(id);
 /* ---- 1. where a spot's picture comes from (always by spot ID, never by name) ---- */
 let DEF={};
-const okUrl=u=>typeof u==='string'&&(/^img\/spots\/[\w-]+\.webp$/.test(u)||/^https:\/\/upload\.wikimedia\.org\/[\w%./()~,'!*+-]+$/.test(u));
+const okUrl=u=>typeof u==='string'&&(/^img\/spots\/[\w-]+\.webp$/.test(u)||/^https:\/\/(upload|thumb)\.wikimedia\.org\/[\w%./()~,'!*+-]+(\?[\w%.=&-]*)?$/.test(u));
 const okPic=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
 const isTransit=p=>p.type==='交通';
 /** the picture to show for a spot: {t,l,kind,src,author,lic,licUrl,title,from,ai} or null for the illustration */
@@ -3577,7 +3577,7 @@ async function go(){const g=$id('ph9g'),q=($id('ph9q')||{}).value||'';if(!g||!q.
     const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();const words=clean(q).toLowerCase().split(/\s+/).filter(w=>w.length>1);
     return ((j.query&&j.query.pages)||[]).map(pg=>{const ii=pg.imageinfo&&pg.imageinfo[0];if(!ii)return null;const m=ii.extmetadata||{},lic=strip(m.LicenseShortName&&m.LicenseShortName.value);
       if(!/jpeg|png|webp/.test(ii.mime)||ii.width<800||!LIC.test(lic))return null;const text=(pg.title+' '+strip(m.ImageDescription&&m.ImageDescription.value)+' '+strip(m.Categories&&m.Categories.value)).toLowerCase();
-      return {title:pg.title.replace(/^File:/,''),t:ii.thumburl,l:ii.width>1080?ii.thumburl.replace(/\/360px-/,'/1080px-'):ii.url,src:ii.descriptionurl,author:strip(m.Artist&&m.Artist.value).slice(0,120)||'作者不詳',lic,licUrl:strip(m.LicenseUrl&&m.LicenseUrl.value),from:'Wikimedia Commons',kind:'photo',ai:false,hit:words.some(w=>text.includes(w))}}).filter(Boolean).filter(r=>okUrl(r.t))};
+      return {title:pg.title.replace(/^File:/,''),t:ii.thumburl,l:ii.width>960&&/\/\d+px-/.test(ii.thumburl)?ii.thumburl.replace(/\/\d+px-/,'/960px-'):ii.url,src:ii.descriptionurl,author:strip(m.Artist&&m.Artist.value).slice(0,120)||'作者不詳',lic,licUrl:strip(m.LicenseUrl&&m.LicenseUrl.value),from:'Wikimedia Commons',kind:'photo',ai:false,hit:words.some(w=>text.includes(w))}}).filter(Boolean).filter(r=>okUrl(r.t))};
     /* the words in the box first; if that finds few photos, the other names of this place, until there are enough */
     const list=[q.trim(),...QS.filter(x=>x!==q.trim())].slice(0,4);let all=[];
     for(const w of list){const got=await one(w);for(const r of got)if(!all.some(x=>x.t===r.t))all.push(r);if(all.length>=8)break}
