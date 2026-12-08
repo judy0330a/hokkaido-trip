@@ -2506,7 +2506,36 @@ let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;n
 const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const H=(...a)=>a.map(v=>({v,s:1})),T=v=>({v:v==null?'':String(v),s:7}),NUM=v=>({v:Number(v)||0,s:2});
 const NM=()=>M.names||['豬豬','山羊'];
-const SH={trip:'行程景點',exp:'記帳明細',pk:'行李清單',sh:'購物清單',todo:'待辦',stay:'住宿',memo:'備忘錄',sum:'記帳總覽（匯入時略過）'};
+const SH={help:'填寫說明',trip:'行程景點',exp:'記帳明細',pk:'行李清單',sh:'購物清單',todo:'待辦',stay:'住宿',memo:'備忘錄',sum:'記帳總覽（匯入時略過）'};
+const TRC=['操作類型','日期','時間','名稱','地區','分類','交通方式','停留時間','備註','相關網址','系統識別碼'];
+const TRH=()=>[{v:'操作類型＊',s:1},{v:'日期',s:4},{v:'時間',s:4},{v:'名稱＊',s:1},{v:'地區',s:4},{v:'分類＊',s:1},{v:'交通方式',s:4},{v:'停留時間（分鐘）',s:4},{v:'備註',s:4},{v:'相關網址',s:4},{v:'系統識別碼（請勿修改）',s:4}];
+const AREAS8=()=>{const s=new Set();try{Object.keys(NODES).forEach(a=>s.add(a))}catch(_){}(M.areas||[]).forEach(a=>a&&s.add(a));return[...s]};
+const LIST=a=>'"'+a.map(x=>String(x).replace(/[",]/g,'')).join(',').slice(0,250)+'"';
+function tripXml(rows){const s=sheetXml(rows,[18,13,8,26,10,9,28,15,30,34,26]),n=Math.max(rows.length,200);
+  const dv=`<dataValidations count="4"><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="操作類型" error="請選「新增」或「修改」" sqref="A2:A${n}"><formula1>"新增,修改"</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="分類" error="請從清單選擇分類" sqref="F2:F${n}"><formula1>${xe(LIST(T4))}</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorStyle="warning" errorTitle="地區" error="不在清單中的地區會自動新增" sqref="E2:E${n}"><formula1>${xe(LIST(AREAS8()))}</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="日期" error="請選旅行期間的日期（格式 2026-12-20），或留空" sqref="B2:B${n}"><formula1>${xe(LIST(DAYS.concat(['清除'])))}</formula1></dataValidation></dataValidations>`;
+  return s.replace('<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>','<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>').replace('</sheetData>','</sheetData>'+dv)}
+function HELP(exp){const t=v=>[T(v)],h=v=>[{v,s:4}],ti=v=>[{v,s:6}];return[
+  ti('行程景點 Excel 填寫說明'),[],
+  h('一、怎麼用'),t('① 新增：在「行程景點」工作表的空白列，操作類型選「新增」，填名稱、分類，其他欄位視需要填寫。系統識別碼留空。'),t('② 修改：先在網站按「匯出目前資料」，在檔案裡直接改內容（操作類型保持「修改」），再上傳。'),t('③ 上傳後會先顯示預覽：預計新增、預計修改、可能重複、資料錯誤。按「確認匯入」才會寫入，按「取消」什麼都不會改變。'),[],
+  h('二、欄位說明（＊＝必填）'),
+  t('操作類型＊：新增 或 修改（下拉選單）。「範例」開頭的列匯入時會略過。'),
+  t('日期：旅行期間的日期，格式 2026-12-20。新增時留空＝只收藏、不排入行程。'),
+  t('時間：24 小時制，格式 09:30。要有日期才會用到。'),
+  t('名稱＊：景點、餐廳或行程名稱。'),
+  t('地區：例如 小樽、札幌（下拉選單；填新的地區會自動新增）。'),
+  t(`分類＊：${T4.join('／')}（下拉選單）。`),
+  t('交通方式：怎麼去，例如「JR 快速 Airport 40 分」。'),
+  t('停留時間（分鐘）：數字，例如 90。'),
+  t('備註、相關網址：選填。相關網址會用在導航（Google 地圖連結或地址）。'),
+  t('系統識別碼（請勿修改）：系統識別碼，請勿修改。新增資料時請留空。網站用它找到要修改的那一筆，不會因為名稱或日期相同就當成同一筆。'),[],
+  h('三、空白與清除'),t('修改時，空白欄位＝不修改（保留網站上原本的內容）。'),t('要清空某個欄位，請在該格填「清除」。日期填「清除」＝從行程移除、保留在景點。名稱、分類不能清除。'),[],
+  h('四、範例'),
+  [{v:'操作類型',s:4},{v:'日期',s:4},{v:'時間',s:4},{v:'名稱',s:4},{v:'分類',s:4},{v:'系統識別碼',s:4},{v:'說明',s:4}],
+  [T('新增'),T('2026-12-21'),T('19:00'),T('成吉思汗 達摩'),T('美食'),T(''),T('新增一筆：識別碼留空')],
+  [T('修改'),T(''),T('20:00'),T('白色戀人公園'),T(''),T('（匯出時已帶入）'),T('只改時間：其他空白欄位保持原樣')],
+  [T('修改'),T('清除'),T(''),T('白色戀人公園'),T(''),T('（匯出時已帶入）'),T('從行程移除，保留在景點')],[],
+  h('五、安全機制'),t('匯入前網站會自動備份；有任何錯誤時整份檔案都不會匯入，請修正後重新上傳。'),t('不會刪除 Excel 裡沒有列出的資料；匯入完成後也可以按「復原這次匯入」。'),
+  ...(exp?[[],h('六、其他工作表'),t('記帳明細、行李清單、購物清單、住宿、備忘錄：與之前相同，用 ID／序號對應更新。「記帳總覽」只是統計，匯入時會略過。')]:[])]}
 function pack(names,sheets){
   return zipStore([['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>'],
   ['_rels/.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
@@ -2515,7 +2544,7 @@ function pack(names,sheets){
   ['xl/styles.xml',XSTY],...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,s])])}
 function buildAll(){
   const N=NM(),A=ALL(),sorted=[...M.exp].sort((a,c)=>String(a.d).localeCompare(c.d)||Number(a.id)-Number(c.id));
-  const trip=[H('ID','日期（空白＝只收藏）','時間','名稱','分類','區域','備註','Google 地點'),...A.map(p=>[T(p.id),T(p.date||''),T(tk(p.tm)),T(p.name),T(t4(p.type)),T(p.area||''),T(p.note||''),T(p.map||'')])];
+  const trip=[TRH(),...A.map(p=>[T('修改'),T(p.date||''),T(p.date?tk(p.tm):''),T(p.name),T(p.area||''),T(t4(p.type)),T(p.tr||''),M.dur&&M.dur[p.id]?NUM(M.dur[p.id]):T(''),T(p.note||''),T(p.map||''),{v:String(p.id),s:4}])];
   const exp=[H('ID','日期','品項','分類','幣別','金額','付款人','負擔方式'),...sorted.map(x=>[T(x.id),T(x.d),T(x.n),T(x.k),T(x.c),{v:Number(x.a)||0,s:2},T(x.p==null?'未指定':N[x.p]),T(x.p==null?'未指定':bearLbl(x))])];
   const lst=k=>[H('項目','分類','完成（是／否）'),...(M[k]||[]).map(x=>{let c=x.c;if(!c)try{c=pkCat(x.t)}catch(_){c=''}return[T(x.t),T(c||''),T(x.d?'是':'否')]})];
   const todo=[H('項目','完成（是／否）'),...(M.todo||[]).map(x=>[T(x.t),T(x.d?'是':'否')])];
@@ -2523,9 +2552,14 @@ function buildAll(){
   const memo=[H('備忘錄'),[T(M.memo||'')]];
   const c=calc(),r=n=>Math.round(n),total=c.E.reduce((a,x)=>a+c.tw(x),0),b0=r(c.net[0]);
   const sum=[[{v:'以下只是統計，匯入時會略過',s:6}],[],H('項目','金額'),['總支出（換算台幣）',NUM(r(total))],['匯率（¥1＝NT$）',{v:c.R,s:8}],[],H('雙人結算','已付款','應負擔'),...N.map((n,i)=>[T(n),NUM(r(c.paid[i])),NUM(r(c.bear[i]))]),[T(b0===0?'目前互不相欠':(b0>0?`${N[1]} 要給 ${N[0]} NT$${b0.toLocaleString()}`:`${N[0]} 要給 ${N[1]} NT$${(-b0).toLocaleString()}`))]];
-  const names=[SH.trip,SH.exp,SH.pk,SH.sh,SH.todo,SH.stay,SH.memo,SH.sum];
-  return pack(names,[sheetXml(trip,[16,22,8,28,8,10,30,40]),sheetXml(exp,[16,12,22,10,8,12,10,12]),sheetXml(lst('pk'),[26,10,14]),sheetXml(lst('sh'),[26,10,14]),sheetXml(todo,[30,14]),sheetXml(stay,[8,34,10,16,8,14,14,30,40]),sheetXml(memo,[80]),sheetXml(sum,[26,16,16])])}
-window.exportXlsx=function(){dl(buildAll(),`北海道旅行資料_${todayISO()}.xlsx`);flash('已匯出全部資料（Excel）')};
+  const names=[SH.trip,SH.help,SH.exp,SH.pk,SH.sh,SH.todo,SH.stay,SH.memo,SH.sum];
+  return pack(names,[tripXml(trip),sheetXml(HELP(true),[96]),sheetXml(exp,[16,12,22,10,8,12,10,12]),sheetXml(lst('pk'),[26,10,14]),sheetXml(lst('sh'),[26,10,14]),sheetXml(todo,[30,14]),sheetXml(stay,[8,34,10,16,8,14,14,30,40]),sheetXml(memo,[80]),sheetXml(sum,[26,16,16])])}
+window.exportXlsx=function(){dl(buildAll(),`北海道旅行資料_${todayISO()}.xlsx`);flash('已匯出目前資料（Excel）：改好後用「上傳 Excel」匯回')};
+/* blank template: the same columns as the export, one example row (skipped on import), the instructions sheet */
+window.exportTemplate=function(){const d0=DAYS[1]||DAYS[0];
+  const rows=[TRH(),[T('範例（匯入時略過）'),T(d0),T('10:00'),T('白色戀人公園'),T('札幌'),T('景點'),T('地鐵東西線 宮之澤站 步行 7 分'),NUM(90),T('可以做巧克力'),T('https://maps.google.com/?q=白色戀人公園'),{v:'',s:4}]];
+  for(let i=0;i<30;i++)rows.push([T('新增')].concat(Array(9).fill(T('')),[{v:'',s:4}]));
+  dl(pack([SH.trip,SH.help],[tripXml(rows),sheetXml(HELP(false),[96])]),`北海道行程範本.xlsx`);flash('已下載空白範本')};
 
 /* ---------- read xlsx (zip + deflate) ---------- */
 async function inflate(u8){const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
@@ -2560,12 +2594,63 @@ function table(rows,want){ // header row -> list of {rowNo, f:{header:value}}
   const out=[];for(let i=hi+1;i<rows.length;i++){const r=rows[i];if(!r||r.every(c=>sv_(c)===''))continue;const f={};want.forEach(w=>f[w]=idx[w]>=0?r[idx[w]]:undefined);out.push({no:i+1,f,has:idx})}return out}
 
 /* ---------- plan ---------- */
+function isNewTrip(rows){const r=(rows||[]).find(r=>r&&r.some(c=>sv_(c)!==''));return !!r&&r.some(c=>sv_(c).startsWith('操作類型'))}
+const CLR='清除';
+function tripNew(rows,st,bad,P,upd){
+  const tb=table(rows,TRC);if(!tb)return;const A=ALL(),ids=new Map(),newNames=new Map();let k=0;st.dup=0;st.skip=0;
+  const F=(f,c)=>{const v=sv_(f[c]);return v===''?undefined:v};          // undefined = blank = do not change
+  const errRow=(no,op,name,date,t)=>{bad({no,t});P.rows.push({no,op,name,date,kind:'err',msg:t})};
+  tb.forEach(({no,f})=>{
+    const op=sv_(f['操作類型']),id=idv(f['系統識別碼']);
+    if(/^範例/.test(op)){st.skip++;return}
+    const user=TRC.slice(1,10).some(c=>F(f,c)!==undefined);
+    if(!user&&!id&&(op===''||op==='新增'))return;                     // an empty template row
+    const nm=F(f,'名稱')||'',ds=F(f,'日期');
+    if(op!=='新增'&&op!=='修改')return errRow(no,op||'（空白）',nm,ds,'操作類型請填「新增」或「修改」');
+    if(id){if(ids.has(id))return errRow(no,op,nm,ds,`系統識別碼「${id}」在第 ${ids.get(id)} 列也出現過（同一個檔案不能重複）`);ids.set(id,no)}
+    // values
+    let date,tm,dur,type,o={};
+    if(ds!==undefined){if(ds===CLR)date='';else{date=nDate(f['日期']);if(date===null||!DAYS.includes(date))return errRow(no,op,nm,ds,`日期「${ds}」格式錯誤或不在旅行期間（請填 ${DAYS[0]} ～ ${DAYS[DAYS.length-1]}，格式 2026-12-20）`)}}
+    const ts=F(f,'時間');if(ts!==undefined){if(ts===CLR)tm='';else{tm=nTime(f['時間']);if(!tm)return errRow(no,op,nm,ds,`時間「${ts}」格式錯誤（請填 24 小時制，例如 09:30）`)}}
+    const us=F(f,'停留時間');if(us!==undefined){if(us===CLR)dur=null;else{dur=Number(us);if(!(dur>=5&&dur<=1440&&Number.isInteger(dur)))return errRow(no,op,nm,ds,`停留時間「${us}」要是 5～1440 的整數（分鐘）`)}}
+    const ty=F(f,'分類');if(ty!==undefined){if(ty===CLR)return errRow(no,op,nm,ds,'分類不能清除');if(!T4.includes(ty))return errRow(no,op,nm,ds,`分類「${ty}」不存在（請從下拉選單選：${T4.join('、')}）`);type=ty}
+    if(F(f,'名稱')===CLR)return errRow(no,op,nm,ds,'名稱不能清除');
+    [['名稱','name'],['地區','area'],['交通方式','tr'],['備註','note'],['相關網址','map']].forEach(([c,q])=>{const v=F(f,c);if(v!==undefined)o[q]=v===CLR?'':v});
+    if(date!==undefined)o.date=date;if(type!==undefined)o.type=type;
+    if(op==='新增'){
+      if(id)return errRow(no,op,nm,ds,A.some(x=>x.id===id)?`系統識別碼「${id}」已經存在：要修改這一筆請把操作類型改成「修改」；要新增請把識別碼留空`:'新增時系統識別碼請留空（系統會自動產生）');
+      if(!o.name)return errRow(no,op,nm,ds,'缺少必填欄位：名稱');
+      if(!o.type)return errRow(no,op,nm,ds,'缺少必填欄位：分類');
+      if(tm&&!o.date)return errRow(no,op,nm,ds,'有時間但沒有日期：請填日期，或把時間留空');
+      const rec={area:'',tr:'',cost:null,name:o.name,date:o.date||'',tm:o.date?(tm||''):'',type:o.type,note:o.note||'',map:o.map||'',...(o.area!==undefined?{area:o.area}:{}),...(o.tr!==undefined?{tr:o.tr}:{})};
+      const nid='n'+Date.now()+(k++),fn=()=>{M.add.push({...rec,id:nid});if(window.__ensureArea)window.__ensureArea(rec.area);if(rec.date)placeByTime(rec.date,nid,rec.tm);if(dur){M.dur=M.dur||{};M.dur[nid]=dur}};
+      const same=A.find(x=>nrm(x.name)===nrm(rec.name)),twin=newNames.get(nrm(rec.name));newNames.set(nrm(rec.name),no);
+      const after=[['日期',rec.date||'（只收藏）'],['時間',rec.tm||'—'],['地區',rec.area||'—'],['分類',rec.type],...(rec.tr?[['交通方式',rec.tr]]:[]),...(dur?[['停留時間',dur+' 分']]:[]),...(rec.note?[['備註',rec.note]]:[])];
+      if(same||twin){st.dup++;P.rows.push({no,op,name:rec.name,date:rec.date,kind:'dup',after,msg:same?`網站上已經有「${same.name}」${same.date?'（'+fmtDate(same.date)+'）':'（只收藏）'}，可能重複`:`和第 ${twin} 列名稱相同，可能重複`,fn});return}
+      st.add++;P.rows.push({no,op,name:rec.name,date:rec.date,kind:'add',after});P.ops.push(fn);return}
+    // 修改
+    if(!id)return errRow(no,op,nm,ds,'修改需要系統識別碼：請用「匯出目前資料」產生的檔案修改；要新增請把操作類型改成「新增」');
+    const cur=A.find(x=>x.id===id);if(!cur)return errRow(no,op,nm,ds,`找不到系統識別碼「${id}」對應的資料（可能已被刪除）`);
+    if(tm!==undefined&&tm&&!(o.date!==undefined?o.date:cur.date))return errRow(no,op,nm||cur.name,ds,'這一筆沒有日期，不能只設定時間：請同時填日期');
+    if(o.date==='')tm='';
+    if(tm!==undefined)o.tm=tm;
+    const L={name:'名稱',date:'日期',tm:'時間',area:'地區',type:'分類',tr:'交通方式',note:'備註',map:'相關網址'},shown=(q,v)=>q==='date'?(v?fmtDate(v):'（只收藏）'):q==='tm'?(tk(v)||'—'):q==='type'?t4(v):(v||'—');
+    const diff=[];Object.keys(o).forEach(q=>{const a=q==='type'?t4(cur.type):q==='tm'?tk(cur.tm):sv_(cur[q]),b=q==='tm'?tk(o[q]):sv_(o[q]);if(a!==b)diff.push([L[q],shown(q,cur[q]),shown(q,o[q])]);else delete o[q]});
+    const d0=M.dur&&M.dur[id];if(dur!==undefined&&(dur||null)!==(d0||null))diff.push(['停留時間',d0?d0+' 分':'—',dur?dur+' 分':'—']);else dur=undefined;
+    if(!diff.length){st.same++;P.rows.push({no,op,name:cur.name,date:cur.date,kind:'same'});return}
+    st.upd++;P.rows.push({no,op,name:cur.name,date:o.date!==undefined?o.date:cur.date,kind:'upd',diff});
+    P.ops.push(()=>{const old=ALL().find(x=>x.id===id)||{};if(Object.keys(o).length)upd(id,o);if(o.area&&window.__ensureArea)window.__ensureArea(o.area);
+      const nd=o.date!==undefined?o.date:old.date,nt=o.tm!==undefined?o.tm:old.tm;if(nd&&(old.date!==nd||tk(old.tm)!==tk(nt)))placeByTime(nd,id,nt);
+      if(dur!==undefined){M.dur=M.dur||{};if(dur)M.dur[id]=dur;else delete M.dur[id]}})});
+}
 function plan(book){
-  const P={sheets:[],ops:[],err:[],note:[]};const N=NM();
-  const S=(name,fn)=>{const rows=book[name];if(!rows){P.note.push('找不到工作表「'+name+'」，已略過');return}const st={name,add:0,upd:0,same:0,err:0};P.sheets.push(st);fn(rows,st,msg=>{st.err++;P.err.push(`「${name}」第 ${msg.no} 列：${msg.t}`)})};
+  const P={sheets:[],ops:[],err:[],note:[],rows:[]};const N=NM();
+  const S=(name,fn)=>{const rows=book[name];if(!rows)return;const st={name,add:0,upd:0,same:0,err:0};P.sheets.push(st);fn(rows,st,msg=>{st.err++;P.err.push(`「${name}」第 ${msg.no} 列：${msg.t}`)})};
   const upd=(id,o)=>{if(id[0]==='n'){const i=M.add.findIndex(x=>x.id===id);if(i>=0)M.add[i]={...M.add[i],...o}}else M.ed[id]={...(M.ed[id]||{}),...o}};
-  /* trip */
-  S(SH.trip,(rows,st,bad)=>{
+  /* trip: the template layout (操作類型 + 系統識別碼) */
+  if(book[SH.trip]&&isNewTrip(book[SH.trip]))S(SH.trip,(rows,st,bad)=>tripNew(rows,st,bad,P,upd));
+  /* trip: files exported by the earlier version (ID in the first column) */
+  else S(SH.trip,(rows,st,bad)=>{
     const tb=table(rows,['ID','日期','時間','名稱','分類','區域','備註','Google']);if(!tb)return;const A=ALL(),seen=new Set();let k=0;
     tb.forEach(({no,f})=>{const id=idv(f['ID']),name=sv_(f['名稱']),date=nDate(f['日期']),tm=nTime(f['時間']),type=sv_(f['分類'])||'景點';
       if(!name)return bad({no,t:'名稱是空的'});if(date===null||(date&&!DAYS.includes(date)))return bad({no,t:`日期「${sv_(f['日期'])}」不在 12/19–12/27 範圍內或格式不對`});if(tm===null)return bad({no,t:`時間「${sv_(f['時間'])}」格式不對（請用 09:30）`});if(!T4.includes(type))return bad({no,t:`分類「${type}」不存在（現有：${T4.join('、')}）`});
@@ -2610,27 +2695,53 @@ let LAST=null;
 const snapshot=()=>JSON.stringify({M,stays:STAYS.map(s=>({...s}))});
 function applyAll(){try{sv();if(typeof save==='function')save()}catch(_){}try{renderStays();tot()}catch(_){}try{refresh()}catch(_){}try{if(state.tab==='ledger')rLedger()}catch(_){}try{rMemo()}catch(_){}}
 function showPlan(P){
-  const tot=P.sheets.reduce((a,s)=>({add:a.add+s.add,upd:a.upd+s.upd,err:a.err+s.err}),{add:0,upd:0,err:0});
-  dlg.dataset.k='imp';dlg.innerHTML=`<div class="edh"><span class="edt">📥 匯入預覽</span></div><div class="impl">${P.sheets.map(s=>`<div class="impr"><b>${esc(s.name)}</b><span>新增 ${s.add}　更新 ${s.upd}　沒變 ${s.same}${s.err?`　<em>有問題 ${s.err}</em>`:''}</span></div>`).join('')}</div>${P.note.length?`<p class="impn">${P.note.map(esc).join('<br>')}</p>`:''}${P.err.length?`<div class="impe"><b>⚠️ 這 ${P.err.length} 列有問題，會被略過：</b><ul>${P.err.slice(0,12).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>${P.err.length>12?`<small>還有 ${P.err.length-12} 列沒列出</small>`:''}</div>`:''}<p class="impn">確認後才會寫入。不會刪除任何現有資料；匯入前會先留一份可復原的備份。</p><div class="ex3"><button class="pri" data-impok="1"${tot.add+tot.upd?'':' disabled'}>${tot.add+tot.upd?`確認匯入（新增 ${tot.add}、更新 ${tot.upd}）`:'沒有可匯入的變更'}</button><button class="filter" data-close="1">取消</button></div>`;
-  LAST=P;if(!dlg.open)dlg.showModal()}
+  const tot=P.sheets.reduce((a,s)=>({add:a.add+s.add,upd:a.upd+s.upd,err:a.err+s.err,same:a.same+s.same,dup:a.dup+(s.dup||0)}),{add:0,upd:0,err:0,same:0,dup:0});
+  const KD={add:['新增','ok'],upd:['修改','up'],dup:['可能重複','dp'],err:['錯誤','er'],same:['沒有變更','sm']};
+  const dd=d=>d?esc(fmtDate(d)):'—';
+  const card=r=>rowsHtmlOf([r]);const sameHtml=P.rows.filter(r=>r.kind==='same').map(card).join('');
+  const rowsHtml=rowsHtmlOf(P.rows.filter(r=>r.kind!=='same'));
+  function rowsHtmlOf(L){return L.slice().sort((a,b)=>({err:0,dup:1,upd:2,add:3,same:4}[a.kind]-{err:0,dup:1,upd:2,add:3,same:4}[b.kind])||a.no-b.no).map((r,i)=>{const [lb,cl]=KD[r.kind];
+    const body=r.kind==='upd'?`<ul class="imp8d">${r.diff.map(([f,a,b])=>`<li><b>${esc(f)}</b><span class="was">${esc(a)}</span><span class="arr">→</span><span class="now">${esc(b)}</span></li>`).join('')}</ul>`
+      :r.after&&r.kind!=='err'?`<ul class="imp8d">${r.after.map(([f,b])=>`<li class="nw"><b>${esc(f)}</b><span class="now">${esc(b)}</span></li>`).join('')}</ul>`:'';
+    return `<div class="imp8r ${cl}"><div class="imp8h"><span class="imp8no">第 ${r.no} 列</span><span class="imp8op">${esc(r.op)}</span><span class="imp8dt">${dd(r.date)}</span><span class="imp8k">${lb}</span></div><div class="imp8n">${esc(r.name||'（沒有名稱）')}</div>${r.msg?`<p class="imp8m">${esc(r.msg)}</p>`:''}${body}${r.kind==='dup'?`<label class="imp8c"><input type="checkbox" data-impdup="${P.rows.indexOf(r)}"> 我確認不是重複，仍要新增</label>`:''}</div>`}).join('')}
+  const blocked=P.err.length>0,n=tot.add+tot.upd;
+  dlg.dataset.k='imp';dlg.innerHTML=`<div class="edh"><span class="edt">📥 匯入預覽</span></div>
+<p class="impn">這是檢查結果，<b>資料還沒有任何變更</b>。</p>
+<div class="imp8s"><div class="ok"><b>${tot.add}</b><span>預計新增</span></div><div class="up"><b>${tot.upd}</b><span>預計修改</span></div><div class="dp"><b>${tot.dup}</b><span>可能重複</span></div><div class="er"><b>${tot.err}</b><span>資料錯誤</span></div></div>
+${P.sheets.length>1?`<details class="imp8o"><summary>各工作表</summary><div class="impl">${P.sheets.map(s=>`<div class="impr"><b>${esc(s.name)}</b><span>新增 ${s.add}　更新 ${s.upd}　沒變 ${s.same}${s.err?`　<em>錯誤 ${s.err}</em>`:''}</span></div>`).join('')}</div></details>`:''}
+${P.note.length?`<p class="impn">${P.note.map(esc).join('<br>')}</p>`:''}
+${blocked?`<div class="impe"><b>⚠️ 有 ${P.err.length} 個錯誤，這份檔案不會匯入。</b><ul>${P.err.slice(0,30).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>${P.err.length>30?`<small>還有 ${P.err.length-30} 個沒列出</small>`:''}<small>請在 Excel 修正後重新上傳；網站資料完全沒有改變。</small></div>`:''}
+${rowsHtml?`<div class="imp8l">${rowsHtml}</div>`:''}${sameHtml?`<details class="imp8o"><summary>沒有變更的 ${P.rows.filter(r=>r.kind==='same').length} 筆（不會改動）</summary><div class="imp8l">${sameHtml}</div></details>`:''}
+<p class="impn">確認後才會寫入。不會刪除 Excel 沒列出的資料；空白欄位＝不修改。匯入前會自動備份，之後也可以「復原這次匯入」。</p>
+<div class="ex3 imp8f"><button class="pri" data-impok="1"${blocked||!n?' disabled':''}>${blocked?'有錯誤，無法匯入':n?`確認匯入（新增 <span data-impn>${tot.add}</span>、修改 ${tot.upd}）`:'沒有需要匯入的變更'}</button><button class="filter" data-impcancel="1" data-close="1">取消匯入</button></div>`;
+  LAST=P;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-impdup]');if(!c||!LAST)return;const r=LAST.rows[+c.dataset.impdup];if(r)r.pick=c.checked;
+  const add=LAST.rows.filter(x=>x.kind==='add'||(x.kind==='dup'&&x.pick)).length,upd=LAST.rows.filter(x=>x.kind==='upd').length+LAST.sheets.filter(s=>s.name!==SH.trip).reduce((a,s)=>a+s.add+s.upd,0),b=dlg.querySelector('[data-impok]');
+  if(b&&!LAST.err.length){b.disabled=!(add+upd);b.innerHTML=add+upd?`確認匯入（新增 ${add}、修改 ${upd}）`:'沒有需要匯入的變更'}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-impcancel]')){e.preventDefault();e.stopImmediatePropagation();LAST=null;dlg.close();flash('已取消匯入，資料沒有任何變更')}},true);
 async function pick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
   try{if(typeof DecompressionStream==='undefined')throw new Error('這個瀏覽器不支援讀取 Excel，請改用較新的 Chrome／Safari');const book=await readBook(await f.arrayBuffer());const known=Object.values(SH).filter(n=>book[n]);if(!known.length)throw new Error('找不到本網站匯出的工作表（行程景點、記帳明細…），請用「匯出全部」產生的檔案修改');showPlan(plan(book))}
   catch(e){dlg.dataset.k='imp';dlg.innerHTML=`<div class="edh"><span class="edt">📥 無法匯入</span></div><p class="impn">${esc(e.message||'檔案讀取失敗')}</p><div class="ex3"><button class="pri" data-close="1">好</button></div>`;if(!dlg.open)dlg.showModal()}}
 document.addEventListener('change',e=>{if(e.target.id==='xin'){e.stopImmediatePropagation();pick(e.target)}},true);
 document.addEventListener('click',e=>{
   const ok=e.target.closest('[data-impok]');
-  if(ok&&LAST){e.preventDefault();e.stopImmediatePropagation();const P=LAST;LAST=null;const snap=snapshot();window.__preImport=snap;try{localStorage.setItem('hokkaido-pre-import',snap)}catch(_){}
-    let bad=0;P.ops.forEach(f=>{try{f()}catch(_){bad++}});applyAll();
-    dlg.innerHTML=`<div class="edh"><span class="edt">✅ 匯入完成</span></div><p class="impn">已寫入 ${P.ops.length-bad} 項變更${bad?`，${bad} 項失敗`:''}。畫面已更新。</p><div class="ex3"><button class="pri" data-close="1">完成</button><button class="filter" data-impundo="1">復原這次匯入</button></div>`;return}
+  if(ok&&LAST){e.preventDefault();e.stopImmediatePropagation();if(ok.disabled||LAST.err.length)return;const P=LAST;LAST=null;const snap=snapshot();window.__preImport=snap;try{localStorage.setItem('hokkaido-pre-import',snap)}catch(_){}
+    const ops=P.ops.concat(P.rows.filter(r=>r.kind==='dup'&&r.pick).map(r=>r.fn));
+    /* all or nothing: if any change fails, put everything back the way it was */
+    try{ops.forEach(f=>f())}catch(err){try{const o=JSON.parse(snap);Object.keys(M).forEach(k=>delete M[k]);Object.assign(M,o.M);(o.stays||[]).forEach((s,i)=>STAYS[i]&&Object.assign(STAYS[i],s))}catch(_){}applyAll();
+      dlg.innerHTML=`<div class="edh"><span class="edt">⚠️ 匯入失敗</span></div><p class="impn">寫入時發生問題（${esc(String(err&&err.message||err))}），已全部還原，資料沒有任何變更。</p><div class="ex3"><button class="pri" data-close="1">好</button></div>`;return}
+    applyAll();
+    dlg.innerHTML=`<div class="edh"><span class="edt">✅ 匯入完成</span></div><p class="impn">已寫入 ${ops.length} 項變更，行程、景點與相關頁面都已更新。匯入前的資料已自動備份。</p><div class="ex3"><button class="pri" data-close="1">完成</button><button class="filter" data-impundo="1">復原這次匯入</button></div>`;return}
   const un=e.target.closest('[data-impundo]');
   if(un){e.preventDefault();e.stopImmediatePropagation();try{const o=JSON.parse(window.__preImport||localStorage.getItem('hokkaido-pre-import')||'null');if(!o)throw 0;Object.keys(M).forEach(k=>delete M[k]);Object.assign(M,o.M);(o.stays||[]).forEach((s,i)=>STAYS[i]&&Object.assign(STAYS[i],s));applyAll();dlg.close();flash('已復原匯入')}catch(_){flash('無法復原')}return}
   const b=e.target.closest('[data-xlsx]');if(b){e.preventDefault();e.stopImmediatePropagation();window.exportXlsx();return}
+  const tp=e.target.closest('[data-xltpl]');if(tp){e.preventDefault();e.stopImmediatePropagation();window.exportTemplate();return}
 },true);
 /* put the buttons where the backup buttons live; relabel the old ledger button */
 function mount(){
-  document.querySelectorAll('[data-xlsx]').forEach(b=>{const t='📗 匯出全部 Excel';if(b.textContent.trim()!==t)b.textContent=t});
+  document.querySelectorAll('[data-xlsx]').forEach(b=>{if(b.closest('.xl8'))return;const t='📗 匯出全部 Excel';if(b.textContent.trim()!==t)b.textContent=t});
   document.querySelectorAll('[data-bk]').forEach(b=>{const seg=b.closest('.seg');if(!seg||seg.nextElementSibling&&seg.nextElementSibling.classList.contains('xrow'))return;
-    seg.insertAdjacentHTML('afterend','<div class="seg xrow" style="margin-top:8px"><button type="button" data-xlsx="1">📗 匯出全部 Excel</button><label class="segl">📥 匯入 Excel<input type="file" id="xin" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label></div><small class="xhint">改完 Excel 再匯入就會更新；用 ID 對應，不會刪除任何資料。</small>')});
+    seg.insertAdjacentHTML('afterend','<div class="xrow xl8"><b class="xl8t">📗 Excel 批次管理</b><ol class="xl8s"><li><button type="button" class="filter" data-xltpl="1">① 下載空白範本</button><small>適合新增行程或景點。</small></li><li><button type="button" class="filter" data-xlsx="1">② 匯出目前資料</button><small>適合批次修改既有資料。</small></li><li><label class="filter xl8up">③ 上傳 Excel<input type="file" id="xin" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label><small>上傳後會先檢查，不會立即覆蓋資料。</small></li><li class="xl8n"><span>④ 預覽匯入結果</span><small>看新增、修改、可能重複、錯誤各有幾筆。</small></li><li class="xl8n"><span>⑤ 確認更新</span><small>按「確認匯入」才寫入；按「取消匯入」什麼都不變。</small></li></ol></div>')});
 }
 let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;mount()})}).observe(document.body,{childList:true,subtree:true});mount();
 })();
@@ -3153,6 +3264,34 @@ html[data-theme="dark"] #dlg[data-k="ed"] .ex3{background:#26334a}
 html[data-theme="dark"] .sp7row,html[data-theme="dark"] .lg7p,html[data-theme="dark"] #ledger .sumc.lg7{background:#26334a!important}
 html[data-theme="dark"] #memoBox .row.ckr.ckd{background:#2f6657!important}
 html[data-theme="dark"] #memoBox .row.ckr.ckd .g{color:#f7efdc!important}
+
+/* v8: Excel area + import preview */
+.xl8{display:block!important;margin-top:10px;border:2px solid var(--ink);border-radius:16px 20px 15px 21px/20px 15px 21px 16px;background:#fffdf7;box-shadow:3px 3px 0 var(--ink);padding:10px 12px}
+.xl8t{display:block;font-size:16px;margin-bottom:6px}
+.xl8s{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.xl8s li{display:flex;flex-direction:column;gap:2px}
+.xl8s .filter{min-height:44px;font-size:15px!important;color:var(--ink)!important;opacity:1!important;width:100%;display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer}
+.xl8s small{font-size:13px;color:#5d6157;padding-left:4px}
+.xl8n{border-left:3px dashed #cfc6b4;padding-left:8px}.xl8n span{font-weight:800;font-size:14px}
+.imp8s{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.imp8s div{border:2px solid var(--ink);border-radius:12px;padding:6px 2px;text-align:center;box-shadow:2px 2px 0 var(--ink);background:#fffdf7}
+.imp8s b{display:block;font-size:22px;line-height:1.1}.imp8s span{font-size:12px;font-weight:700}
+.imp8s .ok{background:#dfe8d7}.imp8s .up{background:#dce6f4}.imp8s .dp{background:#f4c44e}.imp8s .er{background:#f6d0c4}
+.imp8l{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.imp8r{border:2px solid var(--ink);border-radius:14px;padding:8px 10px;background:#fffdf7}
+.imp8r.ok{border-left:8px solid #4f9a6c}.imp8r.up{border-left:8px solid #2f6f9f}.imp8r.dp{border-left:8px solid #e0a82e;background:#fff7dc}.imp8r.er{border-left:8px solid #d85d3d;background:#fdece6}.imp8r.sm{opacity:.75}
+.imp8h{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px}
+.imp8no{font-weight:800}.imp8op{border:1.5px solid var(--ink);border-radius:8px;padding:0 6px}.imp8k{margin-left:auto;font-weight:800}
+.imp8n{font-size:16px;font-weight:800;margin-top:2px;overflow-wrap:anywhere}
+.imp8m{margin:4px 0 0;font-size:13px}
+.imp8d{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:13px}
+.imp8d li{display:grid;grid-template-columns:4.5em 1fr auto 1fr;gap:4px;align-items:baseline}
+.imp8d .was{color:#7a6f60;text-decoration:line-through;overflow-wrap:anywhere}.imp8d .arr{color:#7a6f60}.imp8d .now{font-weight:800;overflow-wrap:anywhere}
+.imp8c{display:flex!important;flex-direction:row!important;gap:8px;align-items:center;margin-top:6px;min-height:44px;font-weight:700;font-size:14px;cursor:pointer}.imp8c input{width:24px!important;height:24px!important;min-height:0!important;flex:none;margin:0!important;padding:0!important;accent-color:#d85d3d}
+.imp8d li.nw{grid-template-columns:4.5em 1fr}
+#dlg[data-k="imp"] .imp8f{position:sticky;bottom:-10px;background:var(--surface);padding:10px 0 12px;z-index:3;border-top:2px dashed #cfc6b4}
+#dlg[data-k="imp"] .imp8f .pri[disabled]{opacity:.55}
+.imp8o summary{cursor:pointer;font-weight:700;min-height:36px}
 </style>
 <script id="v7-script">
 (function(){
