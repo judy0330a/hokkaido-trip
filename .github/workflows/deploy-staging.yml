@@ -53,6 +53,11 @@ jobs:
         run: |
           node scripts/verify-site.js "https://${{ steps.cfg.outputs.project }}.web.app/" staging shots
           node scripts/verify-site.js "https://${{ steps.cfg.outputs.project }}.firebaseapp.com/" staging shots-alt
+      - name: 確認網站顯示的是這次的最新版本
+        if: steps.ready.outputs.ok == 'yes'
+        run: |
+          node scripts/site-version.js "https://${{ steps.cfg.outputs.project }}.web.app/"
+          node scripts/site-version.js "https://${{ steps.cfg.outputs.project }}.firebaseapp.com/"
       - uses: actions/upload-artifact@v4
         if: always() && steps.ready.outputs.ok == 'yes'
         with: { name: staging-screenshots, path: "shots*" }

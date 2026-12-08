@@ -71,11 +71,11 @@ function createServer() {
   const handler = (req, res) => {
     const u = new URL(req.url, 'https://x');
     const tag = req.headers['x-test-phone'] || '?';
-    if (!u.pathname.endsWith('.json')) { // serve the site
+    if (!u.pathname.endsWith('.json') || u.pathname.startsWith('/img/')) { // serve the site (img/*.json are site files, not database paths)
       let f = u.pathname === '/' ? '/index.html' : u.pathname;
       f = path.join(SITE, path.normalize(f).replace(/^(\.\.[/\\])+/, ''));
       if (!f.startsWith(SITE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-      const type = f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.png') ? 'image/png' : 'application/octet-stream';
+      const type = f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.png') ? 'image/png' : f.endsWith('.webp') ? 'image/webp' : f.endsWith('.json') ? 'application/json' : 'application/octet-stream';
       res.writeHead(200, { 'content-type': type }); return fs.createReadStream(f).pipe(res);
     }
     const p = decodeURIComponent(u.pathname.replace(/\.json$/, ''));

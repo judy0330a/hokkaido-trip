@@ -48,6 +48,11 @@ jobs:
         run: |
           node scripts/verify-site.js "https://${{ steps.cfg.outputs.project }}.web.app/" development shots
           node scripts/verify-site.js "https://${{ steps.cfg.outputs.project }}.firebaseapp.com/" development shots-alt
+      - name: 確認網站顯示的是這次的最新版本
+        if: steps.ready.outputs.ok == 'yes'
+        run: |
+          node scripts/site-version.js "https://${{ steps.cfg.outputs.project }}.web.app/"
+          node scripts/site-version.js "https://${{ steps.cfg.outputs.project }}.firebaseapp.com/"
       - name: 真實 Firebase 雙機同步測試（只用開發專案的臨時房間，結束後刪除）
         if: steps.ready.outputs.ok == 'yes'
         run: node scripts/real-sync-check.js "https://${{ steps.cfg.outputs.project }}.web.app/"
