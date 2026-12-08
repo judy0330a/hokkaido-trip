@@ -1,0 +1,35 @@
+# 景點照片：在 GitHub 的伺服器上搜尋 Wikimedia Commons（這個開發環境連不到 Commons）。
+# 第一階段（沒有 img/picks.json）：搜尋候選，存小預覽圖給人工確認。
+# 第二階段（有 img/picks.json）：把人工選定的照片做成 WebP 小圖／大圖與來源授權檔。
+# 結果提交回同一個工作分支；不會部署任何網站。
+name: 景點照片 (spot images)
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/find-images.js', 'scripts/make-images.js', 'img/picks.json', '.github/workflows/spot-images.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: spot-images, cancel-in-progress: false }
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 第一階段：搜尋候選照片
+        if: hashFiles('img/picks.json') == ''
+        run: node scripts/find-images.js img/_review
+      - name: 第二階段：製作 WebP 與來源授權檔
+        if: hashFiles('img/picks.json') != ''
+        run: npm i --no-save --no-package-lock sharp@0.34.4 && node scripts/make-images.js
+      - name: 提交結果回工作分支
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A img
+          git diff --cached --quiet && { echo "沒有變更"; exit 0; }
+          git commit -m "Spot images: $( [ -f img/picks.json ] && echo 'WebP files and credits' || echo 'candidates for review' )"
+          git push origin HEAD:${GITHUB_REF_NAME}

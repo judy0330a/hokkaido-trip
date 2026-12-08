@@ -3302,8 +3302,9 @@ const STAR=on=>`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3.5l3.2
    1. spots: 卡片｜清單 (remembered on this phone only; nothing in the trip data changes)
    ========================================================= */
 const VK='hk-spot-view';
-try{const o=localStorage.getItem(VK);if(o!=='rows'&&o!=='card')localStorage.setItem(VK,'card')}catch(_){}
-const mode=()=>{try{return localStorage.getItem(VK)==='rows'?'rows':'card'}catch(_){return 'card'}};
+try{const o=localStorage.getItem(VK);if(o!=='rows'&&o!=='card'&&o!=='sq')localStorage.setItem(VK,'card')}catch(_){}
+const mode=()=>{try{const v=localStorage.getItem(VK);return v==='rows'||v==='sq'?v:'card'}catch(_){return 'card'}};
+const ICARD='<svg class="ic6" viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="#3b2f2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="21" height="18" rx="3" fill="#fffdf7"/><rect x="6.5" y="8" width="7" height="7" rx="1.5" fill="#f4c44e"/><path d="M16 9.5h5.5M16 13h4M6.5 18.5h15"/></svg>';
 const LS={sort:'date',when:'all'};
 try{const s=JSON.parse(localStorage.getItem('hk-spot-list')||'{}');if(s.sort==='name'||s.sort==='date')LS.sort=s.sort}catch(_){}
 const base=()=>{const q=(state.query||'').trim().toLowerCase();
@@ -3334,7 +3335,7 @@ function rows(){
 <button type="button" class="sp7fav" data-fav="${esc(p.id)}" aria-pressed="${fv}" aria-label="${fv?'取消收藏':'加入收藏'}：${esc(p.name)}">${STAR(fv)}</button></div>`}).join('')||'<div class="sp7empty">找不到符合的地點。</div>';
 }
 function bar(){const b=$id('spView');if(!b)return;
-  if(!b.dataset.v7){b.dataset.v7='1';b.innerHTML=`<button type="button" data-spv="card">${IC.grid||''}<span>卡片</span></button><button type="button" data-spv="rows">${IC.list||''}<span>清單</span></button>`}
+  if(b.dataset.v7!=='3'){b.dataset.v7='3';b.innerHTML=`<button type="button" data-spv="card">${ICARD}<span>卡片</span></button><button type="button" data-spv="sq">${IC.grid||''}<span>方形圖片</span></button><button type="button" data-spv="rows">${IC.list||''}<span>清單</span></button>`}
   b.querySelectorAll('[data-spv]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.spv===mode())))}
 const _rs=window.renderSpots;window.renderSpots=function(){const r=_rs.apply(this,arguments);try{bar();rows()}catch(e){console.error(e)}return r};
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='sp7when'||t.id==='sp7sort'){if(t.id==='sp7when')LS.when=t.value;else LS.sort=t.value;try{localStorage.setItem('hk-spot-list',JSON.stringify({sort:LS.sort}))}catch(_){}rows()}});
