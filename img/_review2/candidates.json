@@ -1,0 +1,258 @@
+{
+ "1": {
+  "found": 0,
+  "ok": 0,
+  "cands": [],
+  "near": []
+ },
+ "3": {
+  "found": 25,
+  "ok": 0,
+  "cands": [],
+  "near": []
+ },
+ "17": {
+  "found": 2,
+  "ok": 2,
+  "cands": [
+   {
+    "title": "File:Rokkatei \"Hangan-sama\" 2.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Rokkatei_%22Hangan-sama%22_2.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Rokkatei_%22Hangan-sama%22_2.jpg/500px-Rokkatei_%22Hangan-sama%22_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Rokkatei_%22Hangan-sama%22_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "w": 5712,
+    "h": 4284,
+    "lic": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Yamabato",
+    "credit": "Own work",
+    "desc": "北海道神宮境内の休憩所で販売されている六花亭の焼き菓子「判官（はんがん）さま」。「北海道開拓の父」と称される島義勇が「判官さま」と呼ばれていることに因んでいる。撮影した2024年（令和6年）は島の没後150年を迎えることから、包装紙も特別版となっている。",
+    "cats": [
+     "Hokkaido-jingu",
+     "Rokkatei"
+    ],
+    "winter": 0,
+    "ok": true,
+    "why": [],
+    "file": "17-0.jpg"
+   },
+   {
+    "title": "File:Rokkatei \"Hangan-sama\" 1.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Rokkatei_%22Hangan-sama%22_1.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Rokkatei_%22Hangan-sama%22_1.jpg/500px-Rokkatei_%22Hangan-sama%22_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Rokkatei_%22Hangan-sama%22_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "w": 5712,
+    "h": 4284,
+    "lic": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Yamabato",
+    "credit": "Own work",
+    "desc": "北海道神宮境内の休憩所で販売されている六花亭の焼き菓子「判官（はんがん）さま」。「北海道開拓の父」と称される島義勇が「判官さま」と呼ばれていることに因んでいる。撮影した2024年（令和6年）は島の没後150年を迎えることから、包装紙も特別版となっている。",
+    "cats": [
+     "Hokkaido-jingu",
+     "Rokkatei"
+    ],
+    "winter": 0,
+    "ok": true,
+    "why": [],
+    "file": "17-1.jpg"
+   }
+  ],
+  "near": []
+ },
+ "21": {
+  "found": 0,
+  "ok": 0,
+  "cands": [],
+  "near": []
+ },
+ "26": {
+  "found": 0,
+  "ok": 0,
+  "cands": [],
+  "near": []
+ },
+ "27": {
+  "found": 0,
+  "ok": 0,
+  "cands": [],
+  "near": []
+ },
+ "29": {
+  "found": 0,
+  "ok": 0,
+  "cands": [],
+  "near": []
+ },
+ "30": {
+  "found": 9,
+  "ok": 7,
+  "cands": [
+   {
+    "title": "File:えびそば一幻えびおにぎり.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%88%E3%81%B3%E3%81%8A%E3%81%AB%E3%81%8E%E3%82%8A.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%88%E3%81%B3%E3%81%8A%E3%81%AB%E3%81%8E%E3%82%8A.jpg/500px-%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%88%E3%81%B3%E3%81%8A%E3%81%AB%E3%81%8E%E3%82%8A.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%88%E3%81%B3%E3%81%8A%E3%81%AB%E3%81%8E%E3%82%8A.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "w": 4032,
+    "h": 3024,
+    "lic": "CC BY 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by/4.0",
+    "author": "ノボホショコロトソ",
+    "credit": "Own work",
+    "desc": "えびそば一幻にて、えびおにぎり",
+    "cats": [
+     "Ebisoba Ichigen",
+     "Onigiri"
+    ],
+    "winter": 0,
+    "ok": true,
+    "why": [],
+    "file": "30-0.jpg"
+   },
+   {
+    "title": "File:えびそば一幻えびみそ.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%88%E3%81%B3%E3%81%BF%E3%81%9D.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%88%E3%81%B3%E3%81%BF%E3%81%9D.jpg/500px-%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%88%E3%81%B3%E3%81%BF%E3%81%9D.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%88%E3%81%B3%E3%81%BF%E3%81%9D.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "w": 4032,
+    "h": 3024,
+    "lic": "CC BY 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by/4.0",
+    "author": "ノボホショコロトソ",
+    "credit": "Own work",
+    "desc": "えびそば一幻にて、えびみそラーメン",
+    "cats": [
+     "Ebisoba Ichigen",
+     "Miso ramen",
+     "Ramen of Hokkaido",
+     "Shrimp or prawn dishes of Japan"
+    ],
+    "winter": 0,
+    "ok": true,
+    "why": [],
+    "file": "30-1.jpg"
+   },
+   {
+    "title": "File:えびそば一幻のラーメン.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%AE%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%AE%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3.jpg/500px-%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%AE%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB%E3%81%AE%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "w": 4032,
+    "h": 3024,
+    "lic": "CC BY 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by/4.0",
+    "author": "ノボホショコロトソ",
+    "credit": "Own work",
+    "desc": "えびそば一幻のラーメン",
+    "cats": [
+     "Ebisoba Ichigen",
+     "Ramen of Hokkaido",
+     "Shrimp or prawn dishes of Japan"
+    ],
+    "winter": 0,
+    "ok": true,
+    "why": [],
+    "file": "30-2.jpg"
+   },
+   {
+    "title": "File:えびそば一幻 (44717103110).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB_(44717103110).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB_%2844717103110%29.jpg/500px-%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB_%2844717103110%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB_%2844717103110%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "w": 3018,
+    "h": 3018,
+    "lic": "CC BY 2.0",
+    "licUrl": "https://creativecommons.org/licenses/by/2.0",
+    "author": "Kanesue",
+    "credit": "えびそば一幻",
+    "desc": "えびそば一幻",
+    "cats": [
+     "Ebisoba Ichigen",
+     "Ramen of Hokkaido"
+    ],
+    "winter": 0,
+    "ok": true,
+    "why": [],
+    "file": "30-3.jpg"
+   },
+   {
+    "title": "File:Ebi miso ramen (14334182353).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Ebi_miso_ramen_(14334182353).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Ebi_miso_ramen_%2814334182353%29.jpg/500px-Ebi_miso_ramen_%2814334182353%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Ebi_miso_ramen_%2814334182353%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "w": 2048,
+    "h": 1365,
+    "lic": "CC BY-SA 2.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "author": "ayu oshimi from japan",
+    "credit": "ebi miso ramen",
+    "desc": "一幻",
+    "cats": [
+     "Ebisoba Ichigen",
+     "Ramen of Hokkaido"
+    ],
+    "winter": 0,
+    "ok": true,
+    "why": [],
+    "file": "30-4.jpg"
+   },
+   {
+    "title": "File:えびそば一幻 みんなでいろいろ注文して味見してみたけど、えびしょうゆ の あじわい が一番このみだった。 ストレートは完全にエビの味しかしない。 (11989819916).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB_%E3%81%BF%E3%82%93%E3%81%AA%E3%81%A7%E3%81%84%E3%82%8D%E3%81%84%E3%82%8D%E6%B3%A8%E6%96%87%E3%81%97%E3%81%A6%E5%91%B3%E8%A6%8B%E3%81%97%E3%81%A6%E3%81%BF%E3%81%9F%E3%81%91%E3%81%A9%E3%80%81%E3%81%88%E3%81%B3%E3%81%97%E3%82%87%E3%81%86%E3%82%86_%E3%81%AE_%E3%81%82%E3%81%98%E3%82%8F%E3%81%84_%E3%81%8C%E4%B8%80%E7%95%AA%E3%81%93%E3%81%AE%E3%81%BF%E3%81%A0%E3%81%A3%E3%81%9F%E3%80%82_%E3%82%B9%E3%83%88%E3%83%AC%E3%83%BC%E3%83%88%E3%81%AF%E5%AE%8C%E5%85%A8%E3%81%AB%E3%82%A8%E3%83%93%E3%81%AE%E5%91%B3%E3%81%97%E3%81%8B%E3%81%97%E3%81%AA%E3%81%84%E3%80%82_(11989819916).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB_%E3%81%BF%E3%82%93%E3%81%AA%E3%81%A7%E3%81%84%E3%82%8D%E3%81%84%E3%82%8D%E6%B3%A8%E6%96%87%E3%81%97%E3%81%A6%E5%91%B3%E8%A6%8B%E3%81%97%E3%81%A6%E3%81%BF%E3%81%9F%E3%81%91%E3%81%A9%E3%80%81%E3%81%88%E3%81%B3%E3%81%97%E3%82%87%E3%81%86%E3%82%86_%E3%81%AE_%E3%81%82%E3%81%98%E3%82%8F%E3%81%84_%E3%81%8C%E4%B8%80%E7%95%AA%E3%81%93%E3%81%AE%E3%81%BF%E3%81%A0%E3%81%A3%E3%81%9F%E3%80%82_%E3%82%B9%E3%83%88%E3%83%AC%E3%83%BC%E3%83%88%E3%81%AF%E5%AE%8C%E5%85%A8%E3%81%AB%E3%82%A8%E3%83%93%E3%81%AE%E5%91%B3%E3%81%97%E3%81%8B%E3%81%97%E3%81%AA%E3%81%84%E3%80%82_%2811989819916%29.jpg/500px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB_%E3%81%BF%E3%82%93%E3%81%AA%E3%81%A7%E3%81%84%E3%82%8D%E3%81%84%E3%82%8D%E6%B3%A8%E6%96%87%E3%81%97%E3%81%A6%E5%91%B3%E8%A6%8B%E3%81%97%E3%81%A6%E3%81%BF%E3%81%9F%E3%81%91%E3%81%A9%E3%80%81%E3%81%88%E3%81%B3%E3%81%97%E3%82%87%E3%81%86%E3%82%86_%E3%81%AE_%E3%81%82%E3%81%98%E3%82%8F%E3%81%84_%E3%81%8C%E4%B8%80%E7%95%AA%E3%81%93%E3%81%AE%E3%81%BF%E3%81%A0%E3%81%A3%E3%81%9F%E3%80%82_%E3%82%B9%E3%83%88%E3%83%AC%E3%83%BC%E3%83%88%E3%81%AF%E5%AE%8C%E5%85%A8%E3%81%AB%E3%82%A8%E3%83%93%E3%81%AE%E5%91%B3%E3%81%97%E3%81%8B%E3%81%97%E3%81%AA%E3%81%84%E3%80%82_%2811989819916%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "w": 1280,
+    "h": 720,
+    "lic": "CC BY-SA 2.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "author": "ながいの",
+    "credit": "えびそば一幻 みんなでいろいろ注文して味見してみたけど、えびしょうゆ の あじわい が一番このみだった。 ストレートは完全にエビの味しかしない。",
+    "desc": "えびそば一幻 みんなでいろいろ注文して味見してみたけど、えびしょうゆ の あじわい が一番このみだった。 ストレートは完全にエビの味しかしない。",
+    "cats": [
+     "Ebisoba Ichigen",
+     "Ramen of Hokkaido"
+    ],
+    "winter": 0,
+    "ok": true,
+    "why": [],
+    "file": "30-5.jpg"
+   },
+   {
+    "title": "File:えびそば 一幻 えびしお そのまま (7312494714).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0_%E4%B8%80%E5%B9%BB_%E3%81%88%E3%81%B3%E3%81%97%E3%81%8A_%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE_(7312494714).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0_%E4%B8%80%E5%B9%BB_%E3%81%88%E3%81%B3%E3%81%97%E3%81%8A_%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE_%287312494714%29.jpg/500px-%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0_%E4%B8%80%E5%B9%BB_%E3%81%88%E3%81%B3%E3%81%97%E3%81%8A_%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE_%287312494714%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0_%E4%B8%80%E5%B9%BB_%E3%81%88%E3%81%B3%E3%81%97%E3%81%8A_%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE_%287312494714%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "w": 1024,
+    "h": 768,
+    "lic": "CC BY 2.0",
+    "licUrl": "https://creativecommons.org/licenses/by/2.0",
+    "author": "y_ogagaga",
+    "credit": "えびそば 一幻 えびしお そのまま",
+    "desc": "Taken with &lt;a href=\"http://picplz.com\" rel=\"noreferrer nofollow\"&gt;picplz&lt;/a&gt;.",
+    "cats": [
+     "Ebisoba Ichigen",
+     "Ramen of Hokkaido"
+    ],
+    "winter": 0,
+    "ok": true,
+    "why": [],
+    "file": "30-6.jpg"
+   }
+  ],
+  "near": [
+   {
+    "title": "File:えびそば一幻 そのままえびしょうゆ 細麺 (7325975656).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB_%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE%E3%81%88%E3%81%B3%E3%81%97%E3%82%87%E3%81%86%E3%82%86_%E7%B4%B0%E9%BA%BA_(7325975656).jpg",
+    "why": [
+     "解析度不足 612"
+    ]
+   }
+  ]
+ },
+ "h1": {
+  "found": 0,
+  "ok": 0,
+  "cands": [],
+  "near": []
+ }
+}
