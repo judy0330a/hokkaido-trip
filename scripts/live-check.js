@@ -60,6 +60,8 @@ const FILES = ['index.html', 'sync-v2.js', 'env.js', 'sw.js', 'img/spots.json', 
       for (let i = 0; i < 6; i++) { await p.evaluate(i => { const b = document.querySelectorAll('[data-ph9pick]')[i]; if (b) b.scrollIntoView({ block: 'center' }); }, i); await p.waitForTimeout(500); }
       const res = await p.waitForFunction(() => { const b = [...document.querySelectorAll('[data-ph9pick] img')]; const c = b.filter(i => /^https:\/\/upload\.wikimedia\.org\//.test(i.src)); return c.length >= 2 && c.slice(0, 2).every(i => i.complete && i.naturalWidth > 0) ? { all: b.length, commons: c.length } : false; }, null, { timeout: 20000 }).then(h => h.jsonValue()).catch(async () => { console.log('  畫面：' + (await p.evaluate(() => (document.getElementById('ph9g') || {}).textContent.slice(0, 300)))); return null; });
       await p.evaluate(() => document.querySelector('#ph9g') && document.querySelector('#ph9g').scrollIntoView()); await shot('3-commons-search');
+      const words = await p.evaluate(() => (document.getElementById('ph9q') || {}).value);
+      t(`${tag}：搜尋字詞用 Commons 上的名稱（不是中文店名）`, /Sapporo Clock Tower/.test(words), words);
       t(`${tag}：圖片搜尋連到真實 Wikimedia Commons 並顯示縮圖`, !!res, res ? `共 ${res.all} 張，其中 Commons 即時結果 ${res.commons} 張` : '30 秒內沒有結果');
       await p.click('[data-ph9pick="0"]'); await p.waitForTimeout(800);
       const pv = await p.evaluate(() => { const i = document.querySelector('#ph9big img'); return i && i.complete && i.naturalWidth > 0 && !document.querySelector('[data-ph9="del"]').hidden; });
@@ -68,7 +70,7 @@ const FILES = ['index.html', 'sync-v2.js', 'env.js', 'sw.js', 'img/spots.json', 
       t(`${tag}：刪除照片立即恢復插圖`, await p.evaluate(() => !!document.querySelector('#ph9big svg') && document.querySelector('[data-ph9="del"]').hidden));
       // Commons outage → message
       await ctx.route(/commons\.wikimedia\.org/, r => r.abort());
-      await p.click('[data-ph9="find"]'); await p.waitForFunction(() => !/搜尋中/.test((document.getElementById('ph9g') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
+      await p.click('[data-ph9="find"]'); await p.waitForTimeout(300); await p.fill('#ph9q', '小樽 測試 ' + Date.now()); await p.click('[data-ph9go]'); await p.waitForFunction(() => !/搜尋中/.test((document.getElementById('ph9g') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
       const msg = await p.evaluate(() => (document.getElementById('ph9g') || {}).textContent || '');
       t(`${tag}：連不到 Commons 時有清楚提示`, /連不到 Wikimedia Commons/.test(msg), msg.slice(-40));
       await ctx.unroute(/commons\.wikimedia\.org/);
