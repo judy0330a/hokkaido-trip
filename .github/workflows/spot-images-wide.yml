@@ -6,6 +6,8 @@ on:
     branches: ['claude/**']
     paths: ['.github/workflows/spot-images-wide.yml']
   workflow_dispatch:
+    inputs:
+      only: { description: 'ids', required: false, default: '1,26,29,h1' }
 permissions:
   contents: write
 concurrency: { group: spot-images, cancel-in-progress: false }
@@ -18,12 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: 擴大搜尋候選照片
-        run: WIDE=1 node scripts/find-images.js img/_review2
+        run: WIDE=1 ONLY=${{ inputs.only || '1,3,17,21,26,27,29,30,h1' }} node scripts/find-images.js img/_review3
       - name: 提交結果回工作分支
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A img/_review2
+          git add -A img/_review3
           git diff --cached --quiet && { echo "沒有變更"; exit 0; }
           git commit -m "Spot images: wide search candidates for review"
           git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME}

@@ -43,18 +43,18 @@ const Q = {
   30: { q: ['Ichigen ramen New Chitose', '一幻 新千歳', 'Kikuyo shokudo'], must: /一幻|ichigen|きくよ|kikuyo/i },
   // second, wider search (2026-12-08) for the spots that had no usable photo, and the hotels of the stays tab
   ...(process.env.WIDE ? {
-    1: { q: ['GRIDS PREMIUM HOTEL OTARU', 'グリッズプレミアムホテル小樽', 'Grids hotel Otaru', 'グリッズ 小樽'], must: /grids|グリッズ/i },
+    1: { q: ['Grids hotel', 'Grids Otaru', 'グリッズ', 'Grids premium'], must: /grids|グリッズ/i },
     3: { q: ['渡海家', 'Tokaiya Otaru', '小樽 渡海家 海鮮'], must: /渡海家|tokaiya/i },
     17: { q: ['六花亭 神宮茶屋', '神宮茶屋 北海道神宮', '判官さま 六花亭', 'Rokkatei Hokkaido Shrine', 'Jingu chaya Sapporo'], must: /神宮茶屋|jingu.?chaya|判官さま|hangan.?sama/i },
     21: { q: ['禅 すき焼き 札幌', 'すき焼き 禅 札幌', 'Zen sukiyaki Sapporo'], must: /(禅|zen).*(すき焼|sukiyaki)|(すき焼|sukiyaki).*(禅|zen)/i },
-    26: { q: ['乃の風リゾート', '乃の風 洞爺湖', 'Nonokaze Resort Toya', 'Nonokaze hotel Lake Toya'], must: /乃の風|nonokaze/i },
+    26: { q: ['Nonokaze', '乃の風', 'Toya Nonokaze', 'Nonokaze resort'], must: /乃の風|nonokaze/i },
     27: { q: ['うなぎ 二葉 札幌', '二葉 うなぎ', 'Futaba unagi Sapporo'], must: /二葉|futaba/i },
-    29: { q: ['ソラリア西鉄ホテル札幌', 'Solaria Nishitetsu Hotel Sapporo', 'Solaria hotel Sapporo', 'ソラリア 札幌'], must: /solaria|ソラリア/i },
+    29: { q: ['Solaria Nishitetsu Hotel', 'Nishitetsu Hotel Sapporo', 'ソラリア西鉄ホテル', 'Solaria Sapporo'], must: /solaria|ソラリア|nishitetsu|西鉄/i },
     30: { q: ['えびそば一幻', 'Ebisoba Ichigen', '一幻 ラーメン', 'Ichigen ramen Sapporo', 'きくよ食堂', 'Kikuyo shokudo'], must: /一幻|ichigen|きくよ|kikuyo/i },
-    h1: { q: ['ヴィアイン札幌大通', 'Via Inn Sapporo Odori', 'Via Inn Sapporo', 'ヴィアイン 札幌'], must: /via.?inn|ヴィアイン/i },
+    h1: { q: ['Via Inn', 'Via Inn Sapporo', 'ヴィアイン', 'Via Inn Prime'], must: /via.?inn|ヴィアイン/i },
   } : {}),
 };
-const ONLY = process.env.WIDE ? ['1', '3', '17', '21', '26', '27', '29', '30', 'h1'] : null;
+const ONLY = process.env.WIDE ? (process.env.ONLY || '1,3,17,21,26,27,29,30,h1').split(',') : null;
 const OKLIC = /^(cc0|public domain|pd|cc by(-sa)? ?\d(\.\d)?( [a-z]+)?|cc by(-sa)?)$/i;
 const BAD = /map|logo|diagram|drawing|illustration|svg|plan|poster|ticket|stamp|seal|coat of arms|bus stop sign|timetable|watermark|ai[- ]generated/i;
 const strip = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
