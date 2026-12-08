@@ -3113,7 +3113,8 @@ function art(p){
   let dots='';for(let i=0;i<6;i++){const x=8+((h>>(i*3))%84),y=6+((h>>(i*4+2))%30);dots+=`<circle cx="${x}" cy="${y}" r="${1.6+(i%2)}" fill="#fff" opacity=".85"/>`}
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${dots}<path d="M-5 78 Q22 62 48 74 T105 70 V105 H-5Z" fill="#fffdf7" stroke="#3b2f2a" stroke-width="2"/>${ico}</svg>`;
 }
-function thumb(p){return okPic(p.pic)?`<img class="spimg" src="${p.pic}" alt="" loading="lazy" decoding="async">`:art(p)}
+function thumb(p){const r=window.__imgOf&&window.__imgOf(p);if(r)return `<img class="spimg" src="${esc(r.t)}" alt="" loading="lazy" decoding="async">`;return okPic(p.pic)?`<img class="spimg" src="${p.pic}" alt="" loading="lazy" decoding="async">`:art(p)}
+window.spotArt=art;
 window.spotThumb=thumb;
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('spimg')){const c=t.closest('[data-sid]'),p=c&&ALL().find(x=>x.id===c.dataset.sid);t.outerHTML=art(p||{})}},true);
 /* ---------- 4. spot view switch: 橫條詳細 | 方形圖片 (remembered on this phone only, never synced) ---------- */
@@ -3474,6 +3475,118 @@ function ck7(){const box=$id('memoBox');if(!box)return;
 const _rm=window.rMemo;window.rMemo=function(){const r=_rm.apply(this,arguments);try{ck7()}catch(e){console.error(e)}return r};
 try{if(state.tab==='spots')renderSpots()}catch(_){}
 try{ck7()}catch(_){}
+})();
+</script>
+
+<style id="v9-style">
+/* v9: spot photos bound to the spot ID – real photos with source + licence, the illustration as the default */
+.ph9{margin:10px 0 6px}
+.ph9big{position:relative;width:100%;aspect-ratio:16/10;border:2px solid var(--ink);border-radius:16px 20px 15px 21px/20px 15px 21px 16px;overflow:hidden;background:#efe6d6;box-shadow:3px 3px 0 var(--ink)}
+.ph9big>img,.ph9big>svg{display:block;width:100%;height:100%;object-fit:cover}
+.ph9cr{margin:6px 0 0;font-size:12px;line-height:1.5;color:#5d6157;overflow-wrap:anywhere}
+.ph9cr a{color:#304f86;font-weight:700}
+.ph9tag{display:inline-block;font-size:11px;font-weight:800;border:1.5px solid var(--ink);border-radius:8px;padding:0 6px;margin-right:4px;background:#dce6f4;color:#304f86}
+.ph9tag.def{background:#efe6d6;color:var(--ink)}.ph9tag.up{background:#f4c44e;color:var(--ink)}
+.ph9b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ph9b .filter{min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;font-weight:800;cursor:pointer;font-size:14px;position:relative}
+.ph9b input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.ph9b label.filter{display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;font-size:14px!important;font-weight:800!important;color:var(--ink)!important;text-align:center}
+#dlg .phrow{display:none!important}
+.ph9s{margin-top:10px;border:2px solid var(--ink);border-radius:16px;background:#fffdf7;padding:10px;box-shadow:3px 3px 0 var(--ink)}
+.ph9s .ph9q{display:flex;gap:6px}
+.ph9s .ph9q input{flex:1;min-width:0;min-height:44px}
+.ph9s .ph9q button{min-height:44px;white-space:nowrap}
+.ph9g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ph9c{display:flex;flex-direction:column;text-align:left;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;padding:0;cursor:pointer;font:inherit;color:inherit}
+.ph9c img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#efe6d6}
+.ph9c span{font-size:11px;line-height:1.35;padding:4px 6px;overflow-wrap:anywhere}
+.ph9c[aria-pressed="true"]{outline:4px solid #f4c44e;outline-offset:-4px}
+.ph9m{font-size:13px;margin:8px 0 0;color:#5d6157}
+.sp9cr{margin:18px 0}
+.sp9cr ul{margin:6px 0 0;padding-left:18px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+</style>
+<script id="v9-script">
+(function(){
+const $id=id=>document.getElementById(id);
+/* ---- 1. where a spot's picture comes from (always by spot ID, never by name) ---- */
+let DEF={};
+const okUrl=u=>typeof u==='string'&&(/^img\/spots\/[\w-]+\.webp$/.test(u)||/^https:\/\/upload\.wikimedia\.org\/[\w%./()~,'!*+-]+$/.test(u));
+const okPic=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+const isTransit=p=>p.type==='交通';
+/** the picture to show for a spot: {t,l,kind,src,author,lic,licUrl,title,from,ai} or null for the illustration */
+window.__imgOf=function(p){if(!p)return null;const im=p.img;
+  if(im&&im.kind==='icon')return null;
+  if(okPic(p.pic))return {t:p.pic,l:p.pic,kind:'upload'};
+  if(im&&okUrl(im.t))return {...im,l:okUrl(im.l)?im.l:im.t};
+  const d=DEF[p.id];if(d&&!isTransit(p)&&okUrl(d.t))return {...d,kind:'default-photo'};
+  return null};
+fetch('img/spots.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{DEF=j&&typeof j==='object'?j:{};try{if(state.tab==='spots')renderSpots()}catch(_){}try{credits()}catch(_){}}).catch(()=>{});
+const credit=(r)=>{if(!r||r.kind==='upload')return r?'<span class="ph9tag up">自己上傳的照片</span>':'<span class="ph9tag def">預設插圖</span>';
+  return `<span class="ph9tag">${r.kind==='default-photo'?'自動配對照片':'自選照片'}</span>📷 ${esc(r.author||'作者不詳')}｜${r.licUrl?`<a href="${esc(r.licUrl)}" target="_blank" rel="noopener">${esc(r.lic||'')}</a>`:esc(r.lic||'')}｜<a href="${esc(r.src||'#')}" target="_blank" rel="noopener">${esc(r.from||'Wikimedia Commons')}</a>${r.ai?'｜AI 插圖':''}`};
+/* ---- 2. edit dialog: big picture + source, and the four actions; nothing changes until 儲存 ---- */
+let IMGP;                 // undefined = no change · 'default' · 'upload' · {kind:'icon'} · {…photo}
+const dl=$id('dlg');
+const curSpot=()=>{try{return cur?ALL().find(x=>x.id===cur):null}catch(_){return null}};
+function preview(){const box=$id('ph9big'),cr=$id('ph9cr');if(!box)return;const p=curSpot()||{type:($id('f_type')||{}).value||'景點'};
+  let r;const pend=dl.querySelector('#phPrev img');
+  if(IMGP==='upload'&&pend)r={t:pend.src,l:pend.src,kind:'upload'};
+  else if(IMGP==='default'){const q={...p};delete q.img;delete q.pic;r=window.__imgOf(q)}
+  else if(IMGP&&IMGP.kind==='icon')r=null;
+  else if(IMGP&&IMGP.t)r={...IMGP};
+  else r=window.__imgOf(p);
+  box.innerHTML=r?`<img src="${esc(r.l||r.t)}" alt="${esc(p.name||'')}" decoding="async">`:(window.spotArt?window.spotArt(p):'');
+  const im=box.querySelector('img');if(im)im.onerror=()=>{box.innerHTML=window.spotArt?window.spotArt(p):'';cr.innerHTML='<span class="ph9tag def">圖片載入失敗，暫時顯示預設插圖</span>'};
+  cr.innerHTML=credit(r)}
+const _oe=window.openEd;
+window.openEd=function(id){const r=_oe.apply(this,arguments);IMGP=undefined;
+  try{if(dl.dataset.k==='ed'&&$id('f_name')&&!$id('ph9big')){const p=id?ALL().find(x=>x.id===id):null;
+      const anchor=dl.querySelector('.phrow')||$id('f_name');
+      anchor.insertAdjacentHTML('afterend',`<div class="ph9"><label>📷 圖片</label><div class="ph9big" id="ph9big"></div><p class="ph9cr" id="ph9cr"></p>
+<div class="ph9b"><button type="button" class="filter" data-ph9="find">🔎 找照片</button><label class="filter" for="phIn9">⬆️ 上傳照片</label><button type="button" class="filter" data-ph9="icon">🖼️ 改用插圖</button><button type="button" class="filter" data-ph9="def">↩️ 恢復預設</button></div><input type="file" accept="image/*" id="phIn9" style="position:absolute;width:1px;height:1px;opacity:0"><div id="ph9s"></div></div>`);
+      preview()}}catch(e){console.error(e)}
+  return r};
+/* upload goes through the existing photo code (same size limits), then shows here */
+document.addEventListener('change',e=>{if(e.target.id!=='phIn9')return;const f=e.target.files&&e.target.files[0];const real=$id('phIn');if(!f||!real)return;
+  const dt=new DataTransfer();dt.items.add(f);real.files=dt.files;real.dispatchEvent(new Event('change',{bubbles:true}));e.target.value='';IMGP='upload';
+  let n=0;const w=setInterval(()=>{n++;if(dl.querySelector('#phPrev img')||n>40){clearInterval(w);preview()}},100)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ph9]');if(!b)return;e.preventDefault();const k=b.dataset.ph9;
+  if(k==='icon'){IMGP={kind:'icon'};preview()}
+  else if(k==='def'){IMGP='default';preview()}
+  else if(k==='find')searchUI()});
+/* ---- 3. search Wikimedia Commons from the phone: free licences only, the person picks ---- */
+const LIC=/^(cc0|public domain|pd|cc by(-sa)?( \d(\.\d)?)?( [a-z]+)?)$/i;
+const strip=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const clean=s=>String(s||'').replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu,'').replace(/[（(].*?[）)]/g,'').replace(/[・／/|｜]/g,' ').trim();
+function searchUI(){const box=$id('ph9s');if(!box)return;const p=curSpot()||{};const nm=clean(($id('f_name')||{}).value||p.name),ar=($id('f_area')||{}).value||p.area||'';
+  box.innerHTML=`<div class="ph9s"><div class="ph9q"><input id="ph9q" value="${esc((nm+' '+ar).trim())}" aria-label="搜尋字詞"><button type="button" class="pri" data-ph9go="1">搜尋</button></div><p class="ph9m">只列出允許使用的照片（CC0、公有領域、CC BY、CC BY-SA）。請確認照片真的是這個地點再選。</p><div class="ph9g" id="ph9g"></div></div>`;go()}
+let RES=[];
+async function go(){const g=$id('ph9g'),q=($id('ph9q')||{}).value||'';if(!g||!q.trim())return;g.innerHTML='<p class="ph9m">搜尋中…</p>';
+  try{const u='https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrsearch:q+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'30',prop:'imageinfo',iiprop:'url|size|mime|extmetadata',iiurlwidth:'360'});
+    const j=await fetch(u).then(r=>r.json());const words=clean(q).toLowerCase().split(/\s+/).filter(w=>w.length>1);
+    RES=((j.query&&j.query.pages)||[]).map(pg=>{const ii=pg.imageinfo&&pg.imageinfo[0];if(!ii)return null;const m=ii.extmetadata||{},lic=strip(m.LicenseShortName&&m.LicenseShortName.value);
+      if(!/jpeg|png|webp/.test(ii.mime)||ii.width<800||!LIC.test(lic))return null;const text=(pg.title+' '+strip(m.ImageDescription&&m.ImageDescription.value)+' '+strip(m.Categories&&m.Categories.value)).toLowerCase();
+      return {title:pg.title.replace(/^File:/,''),t:ii.thumburl,l:ii.width>1080?ii.thumburl.replace(/\/360px-/,'/1080px-'):ii.url,src:ii.descriptionurl,author:strip(m.Artist&&m.Artist.value).slice(0,120)||'作者不詳',lic,licUrl:strip(m.LicenseUrl&&m.LicenseUrl.value),from:'Wikimedia Commons',kind:'photo',ai:false,hit:words.some(w=>text.includes(w))}}).filter(Boolean).filter(r=>okUrl(r.t)).sort((a,b)=>b.hit-a.hit).slice(0,12);
+    g.innerHTML=RES.length?RES.map((r,i)=>`<button type="button" class="ph9c" data-ph9pick="${i}" aria-pressed="false"><img src="${esc(r.t)}" alt="" loading="lazy"><span>${r.hit?'':'⚠️ 名稱不符，請確認｜'}${esc(r.title.slice(0,40))}<br>${esc(r.author.slice(0,30))}｜${esc(r.lic)}</span></button>`).join(''):'<p class="ph9m">沒有找到允許使用的照片。可以換個關鍵字（例如日文或英文名稱），或上傳自己的照片。</p>'}
+  catch(e){g.innerHTML='<p class="ph9m">現在連不到 Wikimedia Commons（可能沒有網路），請稍後再試；景點會先顯示預設插圖。</p>'}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-ph9go]')){e.preventDefault();go();return}
+  const c=e.target.closest&&e.target.closest('[data-ph9pick]');if(!c)return;e.preventDefault();const r=RES[+c.dataset.ph9pick];if(!r)return;
+  document.querySelectorAll('[data-ph9pick]').forEach(x=>x.setAttribute('aria-pressed',String(x===c)));const {hit,...keep}=r;IMGP=keep;preview()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ph9q'){e.preventDefault();go()}});
+/* ---- 4. on 儲存: write the choice into that spot's own record (synced with it); 取消 changes nothing ---- */
+const _se=window.saveEd;
+window.saveEd=function(){const pend=IMGP,id0=cur,before=new Set(ALL().map(x=>x.id));const r=_se.apply(this,arguments);
+  try{if(pend===undefined||dl.open)return r;let id=id0;if(!id){const n=ALL().find(x=>!before.has(x.id));id=n&&n.id}if(!id)return r;
+    const ch=o=>{o={...o};if(pend==='default'){delete o.img;delete o.pic}else if(pend==='upload'){delete o.img}else if(pend.kind==='icon'){o.img={kind:'icon'};delete o.pic}else{o.img={...pend};delete o.pic}return o};
+    if(String(id)[0]==='n'){const i=M.add.findIndex(x=>x.id===id);if(i>=0)M.add[i]=ch(M.add[i])}else M.ed[id]=ch(M.ed[id]||{});
+    sv();try{refresh()}catch(_){}}catch(e){console.error(e)}finally{IMGP=undefined}
+  return r};
+dl.addEventListener('close',()=>{IMGP=undefined;RES=[]});
+/* ---- 5. image sources listed on the spots page (licences ask for credit) ---- */
+function credits(){const g=$id('view-spots');if(!g)return;let c=$id('sp9cr');const used=ALL().filter(p=>!String(p.id).startsWith('x')).map(p=>[p,window.__imgOf(p)]).filter(([,r])=>r&&r.kind!=='upload');
+  if(!used.length){if(c)c.remove();return}
+  if(!c){g.insertAdjacentHTML('beforeend','<details class="side-card sp9cr" id="sp9cr"></details>');c=$id('sp9cr')}
+  const open=c.open;c.innerHTML=`<summary>📷 圖片來源與授權（${used.length}）</summary><ul>${used.map(([p,r])=>`<li>${esc(p.name)}：${esc(r.author||'')}，<a href="${esc(r.src||'#')}" target="_blank" rel="noopener">${esc(r.title||r.from||'來源')}</a>，${r.licUrl?`<a href="${esc(r.licUrl)}" target="_blank" rel="noopener">${esc(r.lic)}</a>`:esc(r.lic||'')}</li>`).join('')}</ul>`;c.open=open}
+const _rs=window.renderSpots;window.renderSpots=function(){const r=_rs.apply(this,arguments);try{credits()}catch(e){}return r};
 })();
 </script>
 
