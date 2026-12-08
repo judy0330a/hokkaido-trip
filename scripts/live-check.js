@@ -37,22 +37,28 @@ const FILES = ['index.html', 'sync-v2.js', 'env.js', 'sw.js', 'img/spots.json', 
       const ver = await p.evaluate(async () => { const k = await caches.keys(); return k.join(','); });
       t(`${tag}：快取版本是新版 hk-v38`, ver === 'hk-v38', ver);
       await p.click('nav button:has-text("景點")'); await p.waitForTimeout(600);
-      const views = await p.$$eval('[data-v7]', a => a.map(b => b.textContent.trim()));
+      const views = await p.$$eval('[data-spv]', a => a.map(b => b.textContent.trim()));
       t(`${tag}：景點三種檢視（卡片／方形圖片／清單）`, views.join('/') === '卡片/方形圖片/清單', views.join('/'));
-      await p.click('[data-v7]:has-text("清單")'); await p.waitForTimeout(300);
+      await p.click('[data-spv="rows"]'); await p.waitForTimeout(300);
       const rows7 = await p.$$eval('.sp7row', a => a.length); await shot('1-spots-list');
       t(`${tag}：清單模式顯示每個景點一列`, rows7 > 20, `${rows7} 列`);
-      await p.click('[data-v7]:has-text("方形圖片")'); await p.waitForTimeout(300); await shot('2-spots-square');
+      await p.click('[data-spv="sq"]'); await p.waitForTimeout(300); await shot('2-spots-square');
       const ill = await p.$$eval('#spotGrid .spot-card', a => a.filter(c => c.querySelector('.spth svg')).length);
       t(`${tag}：景點預設顯示原本插圖`, ill > 20, `${ill} 張插圖`);
-      await p.click('[data-v7]:has-text("卡片")'); await p.waitForTimeout(300);
+      await p.click('[data-spv="card"]'); await p.waitForTimeout(300);
       await p.click('#spotGrid .spot-card >> nth=0', { position: { x: 30, y: 30 } }); await p.waitForTimeout(500);
       const ed = await p.evaluate(() => ({ open: dlg.open, ph9: !!document.querySelector('#dlg .ph9'), btn: [...document.querySelectorAll('.ph9b > *')].filter(e => e.offsetParent).map(e => e.textContent.trim()) }));
       t(`${tag}：點景點直接開啟編輯，照片區只有「搜尋圖片」「上傳照片」`, ed.open && ed.ph9 && ed.btn.join(',') === '🔎 搜尋圖片,⬆️ 上傳照片', ed.btn.join(','));
       // real Commons search (spot 19: Sapporo Clock Tower)
       await p.evaluate(() => { dlg.close(); openEd('19'); document.getElementById('ph9big').scrollIntoView(); }); await p.waitForTimeout(400);
       await p.click('[data-ph9="find"]');
-      const res = await p.waitForFunction(() => { const b = [...document.querySelectorAll('[data-ph9pick] img')]; const c = b.filter(i => /^https:\/\/upload\.wikimedia\.org\//.test(i.src)); return c.length >= 2 && c.slice(0, 2).every(i => i.complete && i.naturalWidth > 0) ? { all: b.length, commons: c.length } : false; }, null, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => null);
+      await p.waitForFunction(() => !/搜尋中/.test((document.getElementById('ph9g') || {}).textContent || ''), null, { timeout: 30000 }).catch(() => {});
+      const q = await p.evaluate(() => (document.getElementById('ph9q') || {}).value);
+      // what the real Commons API answers for this query, stage by stage (same request the page makes)
+      const diag = await p.evaluate(async q => { try { const u = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', origin: '*', generator: 'search', gsrsearch: q + ' filetype:bitmap', gsrnamespace: '6', gsrlimit: '30', prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '360' }); const r = await fetch(u); const j = await r.json(); const pg = (j.query && j.query.pages) || []; const lic = pg.map(x => ((((x.imageinfo || [])[0] || {}).extmetadata || {}).LicenseShortName || {}).value || ''); return `HTTP ${r.status}，回傳 ${pg.length} 張，授權：${[...new Set(lic)].slice(0, 6).join('/')}，第一張網址 ${((pg[0] || {}).imageinfo || [{}])[0].thumburl || '-'}`; } catch (e) { return '錯誤 ' + e.message; } }, q);
+      console.log(`  Commons 查詢「${q}」：${diag}`);
+      for (let i = 0; i < 6; i++) { await p.evaluate(i => { const b = document.querySelectorAll('[data-ph9pick]')[i]; if (b) b.scrollIntoView({ block: 'center' }); }, i); await p.waitForTimeout(500); }
+      const res = await p.waitForFunction(() => { const b = [...document.querySelectorAll('[data-ph9pick] img')]; const c = b.filter(i => /^https:\/\/upload\.wikimedia\.org\//.test(i.src)); return c.length >= 2 && c.slice(0, 2).every(i => i.complete && i.naturalWidth > 0) ? { all: b.length, commons: c.length } : false; }, null, { timeout: 20000 }).then(h => h.jsonValue()).catch(async () => { console.log('  畫面：' + (await p.evaluate(() => (document.getElementById('ph9g') || {}).textContent.slice(0, 300)))); return null; });
       await p.evaluate(() => document.querySelector('#ph9g') && document.querySelector('#ph9g').scrollIntoView()); await shot('3-commons-search');
       t(`${tag}：圖片搜尋連到真實 Wikimedia Commons 並顯示縮圖`, !!res, res ? `共 ${res.all} 張，其中 Commons 即時結果 ${res.commons} 張` : '30 秒內沒有結果');
       await p.click('[data-ph9pick="0"]'); await p.waitForTimeout(800);
@@ -62,7 +68,7 @@ const FILES = ['index.html', 'sync-v2.js', 'env.js', 'sw.js', 'img/spots.json', 
       t(`${tag}：刪除照片立即恢復插圖`, await p.evaluate(() => !!document.querySelector('#ph9big svg') && document.querySelector('[data-ph9="del"]').hidden));
       // Commons outage → message
       await ctx.route(/commons\.wikimedia\.org/, r => r.abort());
-      await p.click('[data-ph9="find"]'); await p.waitForTimeout(2500);
+      await p.click('[data-ph9="find"]'); await p.waitForFunction(() => !/搜尋中/.test((document.getElementById('ph9g') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
       const msg = await p.evaluate(() => (document.getElementById('ph9g') || {}).textContent || '');
       t(`${tag}：連不到 Commons 時有清楚提示`, /連不到 Wikimedia Commons/.test(msg), msg.slice(-40));
       await ctx.unroute(/commons\.wikimedia\.org/);

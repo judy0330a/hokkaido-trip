@@ -20,5 +20,17 @@ const get = async (u, kind) => { for (let i = 0; i < 8; i++) { const r = await f
     console.log(id, '完成', fs.statSync(`img/spots/${id}-s.webp`).size, fs.statSync(`img/spots/${id}-l.webp`).size);
     await new Promise(z => setTimeout(z, 3000));
   }
+  // second, wider search (img/_review2): same processing, its own candidates file
+  const C2 = fs.existsSync('img/_review2/candidates.json') ? JSON.parse(fs.readFileSync('img/_review2/candidates.json', 'utf8')) : {};
+  for (const [id, k] of Object.entries(P.picks2 || {})) {
+    const c = C2[id] && C2[id].cands[k]; if (!c) { console.log(id, '沒有這個候選（第二次搜尋）'); continue; }
+    const j = await get('https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ action: 'query', titles: c.title, prop: 'imageinfo', iiprop: 'url', iiurlwidth: '1280', format: 'json', formatversion: '2' }), 'json');
+    const buf = await get(j.query.pages[0].imageinfo[0].thumburl);
+    await sharp(buf).rotate().resize({ width: 320, height: 320, fit: 'cover', position: 'attention' }).webp({ quality: 66, effort: 6 }).toFile(`img/spots/${id}-s.webp`);
+    await sharp(buf).rotate().resize({ width: 900, withoutEnlargement: true }).webp({ quality: 58, effort: 6 }).toFile(`img/spots/${id}-l.webp`);
+    out[id] = { t: `img/spots/${id}-s.webp`, l: `img/spots/${id}-l.webp`, src: c.page, title: c.title.replace(/^File:/, ''), author: c.author || c.credit || '（見來源頁）', lic: c.lic, licUrl: c.licUrl, kind: 'photo', ai: false, from: 'Wikimedia Commons', checked: P.checked2 || '' };
+    console.log(id, '完成（第二次搜尋）');
+    await new Promise(z => setTimeout(z, 3000));
+  }
   fs.writeFileSync('img/spots.json', JSON.stringify(out, null, 1));
 })();
