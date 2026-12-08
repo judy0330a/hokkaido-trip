@@ -194,6 +194,19 @@
   "from": "Wikimedia Commons",
   "checked": "2026-12-08 人工逐張檢查：照片內容與檔名／分類都對應該景點"
  },
+ "17": {
+  "t": "img/spots/17-s.webp",
+  "l": "img/spots/17-l.webp",
+  "src": "https://commons.wikimedia.org/wiki/File:Rokkatei_%22Hangan-sama%22_1.jpg",
+  "title": "Rokkatei \"Hangan-sama\" 1.jpg",
+  "author": "Yamabato",
+  "lic": "CC BY-SA 4.0",
+  "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "photo",
+  "ai": false,
+  "from": "Wikimedia Commons",
+  "checked": "2026-12-08 第二次擴大搜尋，人工逐張檢查：17 是六花亭神宮茶屋限定的「判官さま」包裝；30 是えびそば一幻的拉麵"
+ },
  "18": {
   "t": "img/spots/18-s.webp",
   "l": "img/spots/18-l.webp",
@@ -297,5 +310,18 @@
   "ai": false,
   "from": "Wikimedia Commons",
   "checked": "2026-12-08 人工逐張檢查：照片內容與檔名／分類都對應該景點"
+ },
+ "30": {
+  "t": "img/spots/30-s.webp",
+  "l": "img/spots/30-l.webp",
+  "src": "https://commons.wikimedia.org/wiki/File:%E3%81%88%E3%81%B3%E3%81%9D%E3%81%B0%E4%B8%80%E5%B9%BB_(44717103110).jpg",
+  "title": "えびそば一幻 (44717103110).jpg",
+  "author": "Kanesue",
+  "lic": "CC BY 2.0",
+  "licUrl": "https://creativecommons.org/licenses/by/2.0",
+  "kind": "photo",
+  "ai": false,
+  "from": "Wikimedia Commons",
+  "checked": "2026-12-08 第二次擴大搜尋，人工逐張檢查：17 是六花亭神宮茶屋限定的「判官さま」包裝；30 是えびそば一幻的拉麵"
  }
 }
