@@ -1,0 +1,25 @@
+# 正式發布檢查（唯讀）：正式與測試網站的檔案是否完全相同，並用全新瀏覽器在正式網站操作一次。
+# 不部署、不開同步；所有資料庫請求一律攔下並計數（必須是 0），操作的資料只存在那個用完即丟的瀏覽器裡。
+name: 正式發布檢查 (release check, read-only)
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/release-check.yml', 'scripts/release-check.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium webkit
+      - name: 正式 vs 測試＋正式網站操作檢查
+        run: node scripts/release-check.js https://judy0330a.github.io/hokkaido-trip/ https://hokkaido-trip-staging.web.app/ release-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: release-screenshots, path: release-shots }
