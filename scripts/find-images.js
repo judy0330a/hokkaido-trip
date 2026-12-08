@@ -47,12 +47,13 @@ const BAD = /map|logo|diagram|drawing|illustration|svg|plan|poster|ticket|stamp|
 const strip = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 async function api(params) {
   const u = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...params });
-  for (let i = 0; i < 3; i++) { const r = await fetch(u, { headers: { 'User-Agent': UA } }); if (r.ok) return r.json(); await new Promise(z => setTimeout(z, 1500 * (i + 1))); }
+  for (let i = 0; i < 6; i++) { const r = await fetch(u, { headers: { 'User-Agent': UA } }); if (r.ok) return r.json(); console.log('  Commons 回應 ' + r.status + '，等一下再試'); await new Promise(z => setTimeout(z, 5000 * (i + 1))); }
   throw new Error('Commons API failed');
 }
 (async () => {
   const all = {};
   for (const [id, q] of Object.entries(Q)) {
+   try {
     const seen = new Map();
     for (const term of q.q) {
       const j = await api({ action: 'query', generator: 'search', gsrsearch: term + ' filetype:bitmap', gsrnamespace: '6', gsrlimit: '25', prop: 'imageinfo|categories', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '480', cllimit: '50', clshow: '!hidden' });
@@ -69,16 +70,20 @@ async function api(params) {
         const wint = /winter|snow|冬|雪/i.test(text) ? 1 : 0;
         seen.set(pg.title, { title: pg.title, page: ii.descriptionurl, thumb: ii.thumburl, url: ii.url, w: ii.width, h: ii.height, lic, licUrl: strip(m.LicenseUrl && m.LicenseUrl.value), author: strip(m.Artist && m.Artist.value).slice(0, 120), credit: strip(m.Credit && m.Credit.value).slice(0, 120), desc: desc.slice(0, 200), cats: cats.slice(0, 12), winter: wint, ok: !why.length, why });
       }
-      await new Promise(z => setTimeout(z, 400));
+      await new Promise(z => setTimeout(z, 1500));
     }
     const ok = [...seen.values()].filter(c => c.ok).sort((a, b) => b.winter - a.winter || b.w - a.w).slice(0, 6);
     all[id] = { found: seen.size, ok: ok.length, cands: ok };
     for (const [k, c] of ok.entries()) {
-      const r = await fetch(c.thumb, { headers: { 'User-Agent': UA } });
-      if (r.ok) { const f = `${id}-${k}.jpg`; fs.writeFileSync(path.join(out, f), Buffer.from(await r.arrayBuffer())); c.file = f; }
-      await new Promise(z => setTimeout(z, 300));
+      for (let i = 0; i < 5 && !c.file; i++) {
+        const r = await fetch(c.thumb, { headers: { 'User-Agent': UA } });
+        if (r.ok) { const f = `${id}-${k}.jpg`; fs.writeFileSync(path.join(out, f), Buffer.from(await r.arrayBuffer())); c.file = f; }
+        else await new Promise(z => setTimeout(z, 4000 * (i + 1)));
+      }
+      await new Promise(z => setTimeout(z, 1200));
     }
     console.log(`${id}: 搜尋到 ${seen.size} 個檔案，符合條件 ${ok.length} 個`);
+   } catch (e) { all[id] = { found: 0, ok: 0, cands: [], error: String(e.message || e) }; console.log(`${id}: 搜尋失敗 ${e.message}`); }
   }
   fs.writeFileSync(path.join(out, 'candidates.json'), JSON.stringify(all, null, 1));
 })();
