@@ -79,6 +79,21 @@ const FILES = ['index.html', 'sync-v2.js', 'env.js', 'sw.js', 'img/spots.json', 
       await ctx.unroute(/commons\.wikimedia\.org/);
       }
       await p.evaluate(() => { window.confirm = () => true; dlg.close(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+      // every spot: how many real Commons photos the search finds (Chromium only, to stay polite to Commons)
+      if (engine === chromium) {
+        const per = [];
+        for (const id of await p.evaluate(() => ALL().filter(x => x.type !== '交通' && !String(x.id).startsWith('x')).map(x => x.id))) {
+          await p.evaluate(i => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); openEd(i); }, id); await p.waitForTimeout(300);
+          await p.click('[data-ph9="find"]');
+          await p.waitForFunction(() => !/搜尋中/.test((document.getElementById('ph9g') || {}).textContent || ''), null, { timeout: 30000 }).catch(() => {});
+          const r = await p.evaluate(() => { const b = [...document.querySelectorAll('[data-ph9pick]')]; return { name: (document.getElementById('f_name') || {}).value, q: (document.getElementById('ph9q') || {}).value, live: b.filter(x => /wikimedia\.org/.test((x.querySelector('img') || {}).src || '')).length, checked: b.filter(x => /已確認/.test(x.textContent)).length, match: b.filter(x => /wikimedia\.org/.test((x.querySelector('img') || {}).src || '') && !/名稱不符/.test(x.textContent)).length }; });
+          per.push(r); console.log(`  搜尋 ${r.name}｜字詞「${r.q}」｜Commons ${r.live} 張（名稱相符 ${r.match}）｜已確認 ${r.checked}`);
+          await p.waitForTimeout(600);
+        }
+        await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+        const none = per.filter(r => !r.live && !r.checked).map(r => r.name);
+        t(`${tag}：每個景點的圖片搜尋都有真實結果`, per.length > 20 && per.filter(r => r.live > 0).length >= per.length - 3, `${per.filter(r => r.live > 0).length}/${per.length} 個景點有 Commons 結果；完全沒有照片：${none.join('、') || '無'}`);
+      }
       // stays: hotel pictures
       await p.click('nav button:has-text("行程")'); await p.waitForTimeout(500);
       const st = []; for (const d of ['2026-12-19', '2026-12-21', '2026-12-25', '2026-12-26']) { await p.evaluate(d => { state.day = d; renderDay(); }, d); await p.waitForTimeout(400); st.push(await p.evaluate(() => { const l = document.querySelector('.stl'); const i = l && l.querySelector('.st9s img'); return l ? (l.querySelector('.sl1 b') || {}).textContent.slice(0, 14) + ':' + (i ? (i.complete && i.naturalWidth > 0 ? '照片' : '照片壞掉') : l.querySelector('.st9s svg') ? '插圖' : '沒有圖') : '沒有住宿列'; })); if (d === '2026-12-19') { const e = await p.$('.stl'); if (e) { await e.scrollIntoViewIfNeeded(); await shot('4-hotel'); } } }
