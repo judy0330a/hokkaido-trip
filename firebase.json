@@ -1,7 +1,7 @@
 {
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "database.rules.json", "**/.*", "**/node_modules/**", "docs/**", "tests/**", "backup/**", "scripts/**", "img/_review/**", "img/picks.json"],
+    "ignore": ["firebase.json", "database.rules.json", "**/.*", "**/node_modules/**", "docs/**", "tests/**", "backup/**", "scripts/**", "img/_review/**", "img/_review2/**", "img/picks.json"],
     "headers": [
       { "source": "**/*.@(html|js|webmanifest)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
     ]

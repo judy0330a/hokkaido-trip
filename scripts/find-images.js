@@ -41,7 +41,20 @@ const Q = {
   28: { q: ['Sapporo Station winter', '札幌駅 冬', 'Sapporo Station south exit'], must: /sapporo.?station|札幌駅/i },
   29: { q: ['Solaria Nishitetsu Hotel Sapporo', 'ソラリア西鉄ホテル札幌'], must: /solaria|ソラリア/i },
   30: { q: ['Ichigen ramen New Chitose', '一幻 新千歳', 'Kikuyo shokudo'], must: /一幻|ichigen|きくよ|kikuyo/i },
+  // second, wider search (2026-12-08) for the spots that had no usable photo, and the hotels of the stays tab
+  ...(process.env.WIDE ? {
+    1: { q: ['GRIDS PREMIUM HOTEL OTARU', 'グリッズプレミアムホテル小樽', 'Grids hotel Otaru', 'グリッズ 小樽'], must: /grids|グリッズ/i },
+    3: { q: ['渡海家', 'Tokaiya Otaru', '小樽 渡海家 海鮮'], must: /渡海家|tokaiya/i },
+    17: { q: ['六花亭 神宮茶屋', '神宮茶屋 北海道神宮', '判官さま 六花亭', 'Rokkatei Hokkaido Shrine', 'Jingu chaya Sapporo'], must: /神宮茶屋|jingu.?chaya|判官さま|hangan.?sama/i },
+    21: { q: ['禅 すき焼き 札幌', 'すき焼き 禅 札幌', 'Zen sukiyaki Sapporo'], must: /(禅|zen).*(すき焼|sukiyaki)|(すき焼|sukiyaki).*(禅|zen)/i },
+    26: { q: ['乃の風リゾート', '乃の風 洞爺湖', 'Nonokaze Resort Toya', 'Nonokaze hotel Lake Toya'], must: /乃の風|nonokaze/i },
+    27: { q: ['うなぎ 二葉 札幌', '二葉 うなぎ', 'Futaba unagi Sapporo'], must: /二葉|futaba/i },
+    29: { q: ['ソラリア西鉄ホテル札幌', 'Solaria Nishitetsu Hotel Sapporo', 'Solaria hotel Sapporo', 'ソラリア 札幌'], must: /solaria|ソラリア/i },
+    30: { q: ['えびそば一幻', 'Ebisoba Ichigen', '一幻 ラーメン', 'Ichigen ramen Sapporo', 'きくよ食堂', 'Kikuyo shokudo'], must: /一幻|ichigen|きくよ|kikuyo/i },
+    h1: { q: ['ヴィアイン札幌大通', 'Via Inn Sapporo Odori', 'Via Inn Sapporo', 'ヴィアイン 札幌'], must: /via.?inn|ヴィアイン/i },
+  } : {}),
 };
+const ONLY = process.env.WIDE ? ['1', '3', '17', '21', '26', '27', '29', '30', 'h1'] : null;
 const OKLIC = /^(cc0|public domain|pd|cc by(-sa)? ?\d(\.\d)?( [a-z]+)?|cc by(-sa)?)$/i;
 const BAD = /map|logo|diagram|drawing|illustration|svg|plan|poster|ticket|stamp|seal|coat of arms|bus stop sign|timetable|watermark|ai[- ]generated/i;
 const strip = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -52,7 +65,7 @@ async function api(params) {
 }
 (async () => {
   const all = {};
-  for (const [id, q] of Object.entries(Q)) {
+  for (const [id, q] of Object.entries(Q).filter(([k]) => !ONLY || ONLY.includes(k))) {
    try {
     const seen = new Map();
     for (const term of q.q) {
@@ -63,7 +76,7 @@ async function api(params) {
         const desc = strip(m.ImageDescription && m.ImageDescription.value), text = [pg.title, desc, cats.join(' ')].join(' ');
         const why = [];
         if (!/jpeg|png|webp/.test(ii.mime)) why.push('不是照片格式');
-        if (ii.width < 1000) why.push('解析度不足 ' + ii.width);
+        if (ii.width < (process.env.WIDE ? 640 : 1000)) why.push('解析度不足 ' + ii.width);
         if (!OKLIC.test(lic)) why.push('授權不允許：' + lic);
         if (!q.must.test(text)) why.push('檔名／分類／說明沒有這個地點的名稱');
         if (BAD.test(pg.title + ' ' + cats.join(' '))) why.push('疑似地圖／插圖／標誌');
@@ -72,8 +85,8 @@ async function api(params) {
       }
       await new Promise(z => setTimeout(z, 1500));
     }
-    const ok = [...seen.values()].filter(c => c.ok).sort((a, b) => b.winter - a.winter || b.w - a.w).slice(0, 6);
-    all[id] = { found: seen.size, ok: ok.length, cands: ok };
+    const ok = [...seen.values()].filter(c => c.ok).sort((a, b) => b.winter - a.winter || b.w - a.w).slice(0, process.env.WIDE ? 10 : 6);
+    all[id] = { found: seen.size, ok: ok.length, cands: ok, near: [...seen.values()].filter(c => !c.ok && !c.why.includes('檔名／分類／說明沒有這個地點的名稱')).slice(0, 8).map(c => ({ title: c.title, page: c.page, why: c.why })) };
     for (const [k, c] of ok.entries()) {
       for (let i = 0; i < 5 && !c.file; i++) {
         const r = await fetch(c.thumb, { headers: { 'User-Agent': UA } });

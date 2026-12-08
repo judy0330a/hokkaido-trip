@@ -1,0 +1,33 @@
+# 網站實際檢查（唯讀）：像回訪的手機一樣開啟（Service Worker 開啟、開兩次），確認部署的檔案就是這次的 commit、
+# 新畫面真的出現、圖片搜尋連得到真實 Wikimedia Commons。所有資料庫請求一律攔下（必須是 0），不會寫入任何資料。
+name: 網站實際檢查 (live check, read-only)
+on:
+  workflow_dispatch:
+    inputs:
+      site: { description: 'dev / staging / production', required: true, default: 'dev' }
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/live-check.js', '.github/workflows/live-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium webkit
+      - name: 檢查網站
+        run: |
+          case "${{ inputs.site || 'dev' }}" in
+            production) U=https://judy0330a.github.io/hokkaido-trip/ ;;
+            staging) U=https://hokkaido-trip-staging.web.app/ ;;
+            *) U=https://hokkaido-trip-dev.web.app/ ;;
+          esac
+          echo "網址：$U"
+          node scripts/live-check.js "$U" live-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: live-check-screenshots, path: live-shots }

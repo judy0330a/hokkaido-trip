@@ -1,0 +1,29 @@
+# 景點與住宿照片：第二次、範圍更大的搜尋（只找先前沒有照片的 8 個景點和住宿頁籤的飯店）。
+# 在 GitHub 的伺服器上搜尋 Wikimedia Commons，候選存到 img/_review2 給人工確認；不會部署任何網站。
+name: 景點照片擴大搜尋 (spot images, wide)
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/spot-images-wide.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: spot-images, cancel-in-progress: false }
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 擴大搜尋候選照片
+        run: WIDE=1 node scripts/find-images.js img/_review2
+      - name: 提交結果回工作分支
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A img/_review2
+          git diff --cached --quiet && { echo "沒有變更"; exit 0; }
+          git commit -m "Spot images: wide search candidates for review"
+          git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME}
