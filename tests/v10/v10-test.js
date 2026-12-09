@@ -43,7 +43,8 @@ async function overflow(p) {
       if (!vis(e) || e.closest('svg,.cute,.hero,#hk-env-bar,select,option,.date-strip,.nav,.pkc,.dchips,.chips,.sticker-rail,[id="filters"],#areaFilters,.ownbar')) return;
       const s = getComputedStyle(e), r = e.getBoundingClientRect();
       const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-      if (r.right > W + 1 && s.position !== 'fixed') out.push('超出畫面右邊：' + (e.className || e.tagName) + '「' + e.textContent.trim().slice(0, 20) + '」');
+      const clipped = (() => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const as = getComputedStyle(a); if (/hidden|clip|auto|scroll/.test(as.overflowX) && a.getBoundingClientRect().right <= W + 1) return true; } return false; })();
+      if (r.right > W + 1 && s.position !== 'fixed' && !clipped) out.push('超出畫面右邊：' + (e.className || e.tagName) + '「' + e.textContent.trim().slice(0, 20) + '」');
       if (hasText && (e.scrollWidth > e.clientWidth + 2) && /hidden|clip/.test(s.overflowX) && s.textOverflow !== 'ellipsis' && !/-webkit-box/.test(s.display)) out.push('文字被切掉：' + (e.className || e.tagName) + '「' + e.textContent.trim().slice(0, 20) + '」');
       if (hasText && e.parentElement && /button|label/i.test(e.tagName) === false) {
         const pr = e.parentElement.getBoundingClientRect(), ps = getComputedStyle(e.parentElement);
@@ -90,7 +91,7 @@ async function overflow(p) {
   ok('A9 重新整理後不會把刪掉的照片抓回來', !m.ed['0'].img && m.ed['0'].noimg === 1 && (await p.$eval('#spotGrid .spot-card[data-sid="0"] .spth', e => !e.querySelector('img'))));
   // image fails to load → illustration shown, link kept (fresh phone where that photo file cannot be fetched)
   { const c2 = await ctxFor(br, 390); await c2.route('**/img/spots/4-*.webp', r => r.abort()); const p2 = await open(c2); await p2.waitForTimeout(1500);
-    await p2.click('#tab-spots'); await p2.waitForTimeout(1500);
+    await p2.click('#tab-spots'); await p2.waitForTimeout(800); await p2.$eval('#spotGrid .spot-card[data-sid="4"]', e => e.scrollIntoView({ block: 'center' })); await p2.waitForTimeout(1500);
     const f4 = await p2.$eval('#spotGrid .spot-card[data-sid="4"] .spth', e => ({ svg: !!e.querySelector('svg'), img: !!e.querySelector('img') }));
     const m2 = await LS(p2);
     const link = await p2.evaluate(() => { const r = window.__imgOf(ALL().find(x => x.id === '4')); return r && r.t; });
@@ -105,7 +106,11 @@ async function overflow(p) {
   }
   m = await LS(p);
   const a1 = (m.add || []).find(x => x.name === '白色戀人公園'), a2 = (m.add || []).find(x => x.name === '某某咖啡');
-  ok('A11 新增景點自動搜尋：找到名稱＋北海道都符合的照片就自動儲存', !!(a1 && a1.img && /Right/.test(a1.img.t) && a1.img.lic === 'CC BY 4.0' && a1.img.author === 'Test Author'), a1 && a1.img ? a1.img.title : '沒有照片');
+  let diag = '';
+  if (!(a1 && a1.img)) diag = JSON.stringify(await p.evaluate(async () => { const o = { online: navigator.onLine, tried: localStorage.getItem('hk-img-try') };
+    try { const r = await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&gsrsearch=' + encodeURIComponent('白色戀人公園')); o.status = r.status; o.body = (await r.text()).slice(0, 80); } catch (e) { o.fetchErr = String(e); }
+    try { o.found = await window.__v10img.findPhoto({ id: 'zz', name: '白色戀人公園', area: '' }); } catch (e) { o.findErr = String(e); } return o; }));
+  ok('A11 新增景點自動搜尋：找到名稱＋北海道都符合的照片就自動儲存', !!(a1 && a1.img && /Right/.test(a1.img.t) && a1.img.lic === 'CC BY 4.0' && a1.img.author === 'Test Author'), a1 && a1.img ? a1.img.title : '沒有照片 ' + diag);
   ok('A12 新增景點：名稱相同但不在北海道的照片不採用，維持插圖', !!(a2 && !a2.img));
   await p.click('#tab-spots'); await p.waitForTimeout(500);
   await shot(p, 'A-spots-after-add');
