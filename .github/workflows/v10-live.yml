@@ -2,9 +2,6 @@
 # 只寫入這支測試瀏覽器自己的儲存空間（不開同步，不碰任何資料庫）；Wikimedia Commons 以假資料取代。
 name: v10 實際操作測試 (v10 live UI test)
 on:
-  push:
-    branches: ['claude/**']
-    paths: ['tests/v10/**', '.github/workflows/v10-live.yml']
   workflow_dispatch:
     inputs:
       site: { description: 'dev / staging / prod', required: true, default: 'dev' }
@@ -29,6 +26,7 @@ jobs:
           node tests/v10/v10-test.js shots-${{ matrix.engine }} | tee out.txt
           grep -E '^(PASS|FAIL)' out.txt | while read -r l; do case "$l" in FAIL*) echo "::error title=${{ matrix.engine }}::$l";; esac; done
           echo "### ${{ matrix.engine }}" >> "$GITHUB_STEP_SUMMARY"; grep -E '^(PASS|FAIL)|PASS, ' out.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+          grep -q ' PASS, 0 FAIL' out.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

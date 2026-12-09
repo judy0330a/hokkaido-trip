@@ -62,22 +62,22 @@ async function overflow(p) {
   let m = await LS(p);
   const ids = Object.keys(JSON.parse(fs.readFileSync('img/spots.json', 'utf8')));
   await p.click('#tab-spots'); await p.waitForTimeout(800);
-  const shown = await p.$$eval('#spotGrid .spot-card[data-sid]', a => a.filter(c => c.querySelector('.spth img')).map(c => c.dataset.sid));
+  const shown = await p.$$eval('#spotList [data-sprow]', a => a.filter(c => c.querySelector('.sp7ic img')).map(c => c.dataset.sprow));
   ok('A1 已確認的照片依景點 ID 自動顯示（不用打開編輯、不用逐筆搜尋）', ids.every(i => shown.includes(i)), `${ids.filter(i => shown.includes(i)).length}/${ids.length} 個景點`);
   ok('A1b 自動配對不改動使用者的行程資料（不寫入、不同步上傳）', !Object.values(m.ed || {}).some(x => x && x.img), Object.keys(m.ed || {}).join(','));
   const bk = await p.evaluate(() => { try { const b = JSON.parse(localStorage.getItem('hk-backup-pre-v10')); return { t: b.t, hasM: !!b.M }; } catch (_) { return null; } });
   ok('A0 自動寫入（新增景點找到照片）前先在手機留一份原始資料備份，救援頁可讀', !!(bk && bk.hasM), JSON.stringify(bk));
-  await p.click('#spotGrid .spot-card[data-sid="0"] h3'); await p.waitForTimeout(500);
+  await p.click('#spotList [data-sprow="0"] .sp7n'); await p.waitForTimeout(500);
   const cr = await p.$eval('#ph9cr', e => e.innerText);
   ok('A2 顯示照片來源／作者／授權', /CC BY|CC0|公有/.test(cr) && /Wikimedia/.test(cr), cr.replace(/\n/g, ' '));
   await p.evaluate(() => document.getElementById('dlg').close()); await p.waitForTimeout(200);
   const none = ['1', '3', '21', '26', '27', '29'].filter(i => shown.includes(i));
   ok('A3 沒有確認照片的景點維持插圖（不亂配）', none.length === 0, none.join(','));
-  const imgs = shown.length, cards = await p.$$eval('#spotGrid .spot-card', a => a.length);
+  const imgs = shown.length, cards = await p.$$eval('#spotList [data-sprow]', a => a.length);
   ok('A4 景點卡片顯示照片', imgs >= 20, `${imgs}/${cards} 張卡片有照片`);
   await shot(p, 'A-spots-card');
   // delete the photo of spot 0
-  await p.click('#spotGrid .spot-card[data-sid="0"] h3'); await p.waitForTimeout(500);
+  await p.click('#spotList [data-sprow="0"] .sp7n'); await p.waitForTimeout(500);
   ok('A5 有照片時顯示「刪除照片」', await p.isVisible('#dlg [data-ph9="del"]'));
   await p.click('#dlg [data-ph9="del"]'); await p.waitForTimeout(300);
   ok('A6 按刪除後立即恢復插圖', await p.$eval('#ph9big', e => !!e.querySelector('svg') && !e.querySelector('img')));
@@ -88,11 +88,11 @@ async function overflow(p) {
   await p.reload(); await p.waitForTimeout(3500);
   m = await LS(p);
   await p.click('#tab-spots'); await p.waitForTimeout(800);
-  ok('A9 重新整理後不會把刪掉的照片抓回來', !m.ed['0'].img && m.ed['0'].noimg === 1 && (await p.$eval('#spotGrid .spot-card[data-sid="0"] .spth', e => !e.querySelector('img'))));
+  ok('A9 重新整理後不會把刪掉的照片抓回來', !m.ed['0'].img && m.ed['0'].noimg === 1 && (await p.$eval('#spotList [data-sprow="0"] .sp7ic', e => !e.querySelector('img'))));
   // image fails to load → illustration shown, link kept (fresh phone where that photo file cannot be fetched)
   { const c2 = await ctxFor(br, 390); await c2.route('**/img/spots/4-*.webp', r => r.abort()); const p2 = await open(c2); await p2.waitForTimeout(1500);
-    await p2.click('#tab-spots'); await p2.waitForTimeout(800); await p2.$eval('#spotGrid .spot-card[data-sid="4"]', e => e.scrollIntoView({ block: 'center' })); await p2.waitForTimeout(1500);
-    const f4 = await p2.$eval('#spotGrid .spot-card[data-sid="4"] .spth', e => ({ svg: !!e.querySelector('svg'), img: !!e.querySelector('img') }));
+    await p2.click('#tab-spots'); await p2.waitForTimeout(800); await p2.$eval('#spotList [data-sprow="4"]', e => e.scrollIntoView({ block: 'center' })); await p2.waitForTimeout(1500);
+    const f4 = await p2.$eval('#spotList [data-sprow="4"] .sp7ic', e => ({ svg: !!e.querySelector('svg'), img: !!e.querySelector('img') }));
     const m2 = await LS(p2);
     const link = await p2.evaluate(() => { const r = window.__imgOf(ALL().find(x => x.id === '4')); return r && r.t; });
     ok('A10 照片載入失敗：暫時顯示插圖，保留照片關聯供重試', f4.svg && !f4.img && /4-s\.webp/.test(link || ''), JSON.stringify(f4) + ' ' + link);
@@ -121,32 +121,26 @@ async function overflow(p) {
     ok('A13 真實 Wikimedia Commons：新增「札幌市時計台」自動找到並儲存正確照片（含作者、授權、來源）', !!(a3 && a3.img && /時計台|clock.?tower/i.test(a3.img.title) && a3.img.lic && a3.img.author && /commons\.wikimedia\.org/.test(a3.img.src)), a3 && a3.img ? `${a3.img.title}｜${a3.img.author}｜${a3.img.lic}` : '沒有照片');
     await p3.click('#tab-spots'); await p3.waitForTimeout(1500); await shot(p3, 'A13-real-commons'); await c3.close();
   }
-  // ---------- B. tap to edit, three views ----------
-  ok('B1 景點卡片沒有獨立的鉛筆按鈕', (await p.$$eval('#spotGrid .spot-card .edbtn', a => a.filter(e => e.offsetParent).length)) === 0);
-  for (const v of ['card', 'sq', 'rows']) {
-    await p.click(`[data-spv="${v}"]`); await p.waitForTimeout(500);
-    const sel = v === 'rows' ? '#spotList [data-sprow="13"] .sp7n' : '#spotGrid .spot-card[data-sid="13"] h3';
-    await p.click(sel); await p.waitForTimeout(400);
-    const open1 = await p.$eval('#dlg', d => d.open && d.dataset.k === 'ed' && document.getElementById('f_name').value);
-    ok(`B2 ${v === 'card' ? '卡片' : v === 'sq' ? '方形圖片' : '清單'}：點景點直接開編輯`, !!open1, String(open1));
-    await shot(p, 'B-view-' + v);
-    await p.evaluate(() => document.getElementById('dlg').close()); await p.waitForTimeout(200);
-  }
-  // fav / done / nav do not open the editor
-  await p.click('[data-spv="rows"]'); await p.waitForTimeout(300);
+  // ---------- B. tap to edit (v11: one list view only) ----------
+  ok('B1 景點清單沒有獨立的鉛筆按鈕', (await p.$$eval('#spotList .edbtn', a => a.filter(e => e.offsetParent).length)) === 0);
+  ok('B1b 景點只有清單一種檢視（沒有方塊／卡片切換）', (await p.$$eval('[data-spv],#spView', a => a.length)) === 0 && (await p.$eval('#spotGrid', e => !e.offsetParent)));
+  await p.click('#spotList [data-sprow="13"] .sp7n'); await p.waitForTimeout(400);
+  const open1 = await p.$eval('#dlg', d => d.open && d.dataset.k === 'ed' && document.getElementById('f_name').value);
+  ok('B2 清單：點景點直接開編輯', !!open1, String(open1));
+  await shot(p, 'B-view-rows');
+  await p.evaluate(() => document.getElementById('dlg').close()); await p.waitForTimeout(200);
   await p.click('#spotList [data-sprow="13"] .sp7fav'); await p.waitForTimeout(300);
-  ok('B3 清單模式按收藏不會開編輯', !(await p.$eval('#dlg', d => d.open)) && (await p.evaluate(() => !!state.favorites['13'])));
-  await p.click('[data-spv="card"]'); await p.waitForTimeout(300);
-  await p.click('#spotGrid .spot-card[data-sid="13"] .icon-btn.done'); await p.waitForTimeout(300);
-  ok('B4 卡片按完成不會開編輯', !(await p.$eval('#dlg', d => d.open)) && (await p.evaluate(() => !!state.done['13'])));
+  ok('B3 清單按收藏不會開編輯', !(await p.$eval('#dlg', d => d.open)) && (await p.evaluate(() => !!state.favorites['13'])));
+  const nv = await p.$eval('#spotList [data-sprow="13"] .v11nv', a => a.tagName + ' ' + a.getAttribute('href')).catch(() => '');
+  ok('B4 清單保留地圖（導航）按鈕，是連結、不會開編輯', /^A https:\/\/www\.google\.com\/maps\//.test(nv), nv);
   // cancel / unsaved / save
-  await p.click('#spotGrid .spot-card[data-sid="13"] h3'); await p.waitForTimeout(400);
+  await p.click('#spotList [data-sprow="13"] .sp7n'); await p.waitForTimeout(400);
   await p.fill('#f_name', '🐧 旭山動物園（改名測試）');
   await p.click('#dlg .ex3 [data-close]'); await p.waitForTimeout(300);
   ok('B5 有未儲存修改時關閉會提醒', await p.isVisible('#dlg .ed7conf'));
   await p.click('#dlg [data-ed7="drop"]'); await p.waitForTimeout(300);
   ok('B6 取消（放棄）不改原始資料', (await p.evaluate(() => ALL().find(x => x.id === '13').name)) === '🐧 旭山動物園一日遊');
-  await p.click('#spotGrid .spot-card[data-sid="13"] h3'); await p.waitForTimeout(400);
+  await p.click('#spotList [data-sprow="13"] .sp7n'); await p.waitForTimeout(400);
   const order = await p.evaluate(() => { const d = document.getElementById('dlg'), want = ['f_name', 'f_date', 'f_area', 'f_tseg', 'f_tr7', 'f_note', 'ph9big', 'v10go', 'data-save', 'data-pdel'];
     const pos = want.map(k => { const e = k.startsWith('data-') ? d.querySelector('[' + k + ']') : document.getElementById(k); return e ? [...d.querySelectorAll('*')].indexOf(e) : -1; });
     return { pos, sorted: pos.every((v, i) => v >= 0 && (i === 0 || v > pos[i - 1])) }; });
@@ -171,7 +165,7 @@ async function overflow(p) {
   await p.click('.timeline .place[data-pid="x11"] .icon-btn.done'); await p.waitForTimeout(300);
   ok('B13 每日行程：完成按鈕只切換完成，不開編輯', !(await p.$eval('#dlg', d => d.open)) && (await p.evaluate(() => !!state.done['x11'])) !== d0);
   await p.click('.date-btn[data-day="2026-12-19"]').catch(() => {}); await p.waitForTimeout(300);
-  await p.click('.stl .st9s'); await p.waitForTimeout(400);
+  await p.click('.stl .sl1 b'); await p.waitForTimeout(400);
   ok('B14 每日行程：點住宿列直接開住宿編輯', await p.$eval('#dlg', d => d.open));
   await p.evaluate(() => document.getElementById('dlg').close());
   await c.close();
@@ -237,7 +231,9 @@ async function overflow(p) {
   await p.reload(); await p.waitForTimeout(2000);
   ok('F1 今日備忘自動儲存，重新整理後還在', await p.evaluate(() => Object.values(M.dn || {}).includes('測試備忘：記得帶護照')));
   await p.click('#tab-ledger'); await p.waitForTimeout(400);
-  const [dlx] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('#ledger [data-xlsx]')]);
+  ok('F1b 記帳頁沒有重複的 Excel 按鈕（統一在設定裡）', (await p.$$eval('#ledger [data-xlsx]', a => a.filter(e => e.offsetParent).length)) === 0);
+  await p.evaluate(() => openSettings()); await p.waitForTimeout(500);
+  const [dlx] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('#dlg .xl8 [data-xlsx]')]);
   const xf = path.join(OUT, 'export.xlsx'); await dlx.saveAs(xf);
   const sz = fs.statSync(xf).size, zipOK = fs.readFileSync(xf).slice(0, 2).toString() === 'PK';
   ok('F2 Excel 匯出（下載 .xlsx）', sz > 2000 && zipOK, `${dlx.suggestedFilename()} ${sz} bytes`);
@@ -272,7 +268,7 @@ async function overflow(p) {
       probs.push(...(await overflow(p)).map(x => tab + '：' + x));
       await p.screenshot({ path: path.join(OUT, `E-${w}${z > 1 ? '-125' : ''}-${tab}.png`), fullPage: false });
     }
-    await p.click('#tab-spots'); await p.waitForTimeout(300); await p.click('#spotGrid .spot-card h3'); await p.waitForTimeout(500);
+    await p.click('#tab-spots'); await p.waitForTimeout(300); await p.click('#spotList [data-sprow] .sp7n'); await p.waitForTimeout(500);
     probs.push(...(await overflow(p)).map(x => 'dialog：' + x));
     // phone keyboard: with the name field focused and the visible height cut to ~55%, 儲存 stays reachable (sticky bar)
     await p.setViewportSize({ width: Math.round(w / z), height: Math.round(470 / z) }); await p.focus('#f_name'); await p.waitForTimeout(300);

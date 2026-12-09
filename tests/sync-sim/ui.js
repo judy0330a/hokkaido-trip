@@ -8,25 +8,21 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
 const toSpots = async ph => { await ph.p.click('nav button:has-text("景點")'); await ph.p.waitForTimeout(300); };
 module.exports = [
 {
-  id: 'U-01', issue: '景點畫面', title: '「橫條詳細｜方形圖片」切換：一鍵切換、重開後記得、不寫入行程資料（不同步）、捲動位置保留',
+  id: 'U-01', issue: '景點畫面', title: 'v11：景點只有一種清單檢視（沒有方塊／卡片切換）；每列都是 ≥44px、點一下開編輯；開關頁面不寫入行程資料',
   async run(br, S) {
     const A = await phone(br, S, 'A'); await toSpots(A);
-    const d0 = await A.p.evaluate(() => ({ list: document.getElementById('spotGrid').classList.contains('splist'), n: document.querySelectorAll('#spotGrid .spot-card .spth').length, cards: document.querySelectorAll('#spotGrid .spot-card').length }));
-    await A.p.evaluate(() => window.scrollTo(0, 900)); await A.p.waitForTimeout(200);
-    const first = async () => A.p.evaluate(() => { for (const c of document.querySelectorAll('#spotGrid .spot-card')) { const r = c.getBoundingClientRect(); if (r.bottom > 70) return [c.dataset.sid, Math.round(r.top)]; } });
-    const [sid, top] = await first();
     const mBefore = await A.p.evaluate(() => localStorage.getItem('hokkaido-winter-journal-v2'));
-    await A.p.click('[data-spv="sq"]'); await A.p.waitForTimeout(300);
-    const sq = await A.p.evaluate(() => document.getElementById('spotGrid').classList.contains('spsq'));
-    const cols = await A.p.evaluate(() => getComputedStyle(document.getElementById('spotGrid')).gridTemplateColumns.split(' ').length);
-    const top2 = await A.p.evaluate(s => Math.round(document.querySelector(`#spotGrid [data-sid="${CSS.escape(s)}"]`).getBoundingClientRect().top), sid);
-    // v10: no separate 編輯 button any more – every card is itself the (≥44px) tap target that opens the editor
-    const edVisible = await A.p.evaluate(() => [...document.querySelectorAll('#spotGrid .spot-card[data-sid][role="button"]')].filter(c => c.offsetParent && c.getBoundingClientRect().height >= 44).length);
-    const mAfter = await A.p.evaluate(() => localStorage.getItem('hokkaido-winter-journal-v2'));
+    const d0 = await A.p.evaluate(() => ({ sw: document.querySelectorAll('[data-spv],#spView').length, grid: !!document.getElementById('spotGrid').offsetParent,
+      rows: [...document.querySelectorAll('#spotList [data-sprow]')].filter(r => r.offsetParent && r.getBoundingClientRect().height >= 44).length,
+      thumbs: document.querySelectorAll('#spotList [data-sprow] .sp7ic').length,
+      want: ALL().filter(p => !String(p.id).startsWith('x') && p.type !== '交通').length }));
+    await A.p.click('#spotList [data-sprow] .sp7n'); await A.p.waitForTimeout(300);
+    const opened = await A.p.evaluate(() => { const d = document.getElementById('dlg'); return d.open && d.dataset.k === 'ed'; });
+    await A.p.evaluate(() => document.getElementById('dlg').close());
     const st = await quit(A); const A2 = await phone(br, S, 'A', st); await toSpots(A2);
-    const kept = await A2.p.evaluate(() => document.getElementById('spotGrid').classList.contains('spsq'));
-    const ok = d0.list && d0.n === d0.cards && d0.cards > 0 && sq && cols === 2 && Math.abs(top2 - top) <= 2 && edVisible === d0.cards && mBefore === mAfter && kept;
-    return ok ? PASS(`預設橫條、${d0.cards} 張卡都有圖；切換後 2 欄方形，同一張卡留在原高度（${top}→${top2}px）；每張卡本身就是 ≥44px、點一下開編輯的按鈕；行程資料未改變；重開後仍是方形`) : FAIL(JSON.stringify({ d0, sq, cols, top, top2, edVisible, same: mBefore === mAfter, kept }));
+    const mAfter = await A2.p.evaluate(() => localStorage.getItem('hokkaido-winter-journal-v2'));
+    const ok = d0.sw === 0 && !d0.grid && d0.rows === d0.want && d0.thumbs === d0.want && opened && mBefore === mAfter;
+    return ok ? PASS(`沒有檢視切換；${d0.rows} 列景點（每列 ≥44px、都有小圖），點一下開編輯；行程資料未改變`) : FAIL(JSON.stringify({ ...d0, opened, same: mBefore === mAfter }));
   },
 },
 {
@@ -36,21 +32,21 @@ module.exports = [
     const B = await phone(br, S, 'B'); await enableSync(B);
     await toSpots(A);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pic-')), f = path.join(dir, 'pic.png'); fs.writeFileSync(f, PNG);
-    const id = await A.p.evaluate(() => document.querySelector('#spotGrid .spot-card').dataset.sid);
+    const id = await A.p.evaluate(() => document.querySelector('#spotList [data-sprow]').dataset.sprow);
     const pic = () => A.p.evaluate(i => !!(ALL().find(x => x.id === i) || {}).pic, id);
     // cancel
     // the picture block: 「上傳照片」 (#phIn9) → preview in #ph9big; closing with a change asks first → 「放棄修改」
-    await A.p.click(`#spotGrid .spot-card[data-sid="${id}"] h3`); await A.p.waitForSelector('#phIn9', { state: 'attached' }); // v10: tap the card itself
+    await A.p.click(`#spotList [data-sprow="${id}"] .sp7n`); await A.p.waitForSelector('#phIn9', { state: 'attached' }); // v11: tap the row itself
     await A.p.setInputFiles('#phIn9', f); await A.p.waitForSelector('#ph9big img[src^="data:image"]');
     await A.p.click('#dlg .dlx5, #dlg [data-close]'); await A.p.waitForTimeout(300);
     if (await A.p.$('[data-ed7="drop"]')) await A.p.click('[data-ed7="drop"]');
     await A.p.waitForTimeout(300);
     const afterCancel = await pic();
     // save
-    await A.p.click(`#spotGrid .spot-card[data-sid="${id}"] h3`); await A.p.waitForSelector('#phIn9', { state: 'attached' }); // v10: tap the card itself
+    await A.p.click(`#spotList [data-sprow="${id}"] .sp7n`); await A.p.waitForSelector('#phIn9', { state: 'attached' }); // v11: tap the row itself
     await A.p.setInputFiles('#phIn9', f); await A.p.waitForSelector('#ph9big img[src^="data:image"]');
     await A.p.click('#dlg [data-save]'); await A.p.waitForTimeout(500);
-    const saved = await pic(), shown = await A.p.evaluate(i => { const im = document.querySelector(`#spotGrid [data-sid="${i}"] .spth img`); return !!im && im.src.startsWith('data:image'); }, id);
+    const saved = await pic(), shown = await A.p.evaluate(i => { const im = document.querySelector(`#spotList [data-sprow="${i}"] .sp7ic img`); return !!im && im.src.startsWith('data:image'); }, id);
     const onB = await until(() => B.p.evaluate(i => !!(ALL().find(x => x.id === i) || {}).pic, id), 4000);
     const st = await quit(A); const A2 = await phone(br, S, 'A', st);
     const kept = await A2.p.evaluate(i => !!(ALL().find(x => x.id === i) || {}).pic, id);
@@ -85,7 +81,7 @@ module.exports = [
       const r = await A.p.evaluate(() => [...document.querySelectorAll('button,a,label,.edt')].filter(b => b.offsetParent && /✎|✏/.test(b.textContent)).map(b => b.outerHTML.slice(0, 80)));
       r.forEach(x => bad.push(t + '：' + x));
     }
-    await A.p.click('nav button:has-text("景點")'); await A.p.click('#spotGrid .spot-card[data-sid] h3'); await A.p.waitForTimeout(300); // v10: tap the card itself
+    await A.p.click('nav button:has-text("景點")'); await A.p.click('#spotList [data-sprow] .sp7n'); await A.p.waitForTimeout(300); // v11: tap the row itself
     const d = await A.p.evaluate(() => [...document.querySelectorAll('#dlg button,#dlg .edt')].filter(b => /✎|✏/.test(b.textContent)).length);
     const ed = await A.p.evaluate(() => [...document.querySelectorAll('.edbtn')].filter(b => b.offsetParent).every(b => b.querySelector('svg.ic6') && /編輯/.test(b.textContent)));
     return !bad.length && !d && ed ? PASS('四個分頁與編輯視窗都沒有鉛筆字元；編輯按鈕都是 SVG 圖示＋文字') : FAIL((bad.slice(0, 4).join(' / ') || '') + ` 視窗內=${d} 圖示+文字=${ed}`);

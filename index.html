@@ -420,7 +420,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 if(d.tslot){const[dt,ix]=d.tslot.split('|'),it=daySpots(dt)[ix];ensureDur(dt);const sl=slots(dt);dlg.innerHTML=`<b>修改時間</b><div style="font-size:13px;color:var(--muted)">${esc(it.name)}</div><label>開始時間</label><input id="f_t" type="time" value="${m2t(t2m(sl[ix])??0)}"><label>花多久（分鐘）</label><input id="f_d" type="number" step="5" value="${M.dur[it.id]||60}"><label style="display:flex;gap:8px;align-items:center"><input id="f_fx" type="checkbox" style="width:auto" ${M.fx[it.id]!=null?'checked':''}> 固定這個時間（調整順序時不自動變動）</label><div class="ex" style="margin-top:14px"><button class="pri" data-tsave="${d.tslot}">儲存</button><button class="filter" data-close="1">取消</button></div>`;dlg.showModal()}
 else if(d.tsave){const[dt,ix]=d.tsave.split('|'),it=daySpots(dt)[ix],sl=slots(dt);sl[ix]=document.getElementById('f_t').value||sl[ix];M.dur[it.id]=Math.max(5,Number(v('f_d'))||60);if(document.getElementById('f_fx').checked)M.fx[it.id]=sl[ix];else delete M.fx[it.id];sv();dlg.close();renderDay()}});
 const navQ=p=>{let n=p.name.replace(/^[^\p{L}\p{N}]+/u,'');if(n.includes('：'))n=n.split('：').pop();n=n.split('／')[0].replace(/（.*?）/g,'').replace(/一日遊$/,'').trim();return n+' '+(p.area||'')+' 北海道'};
-const navPill=p=>(p.type==='交通'||/超商|午餐|早餐|回飯店|未排/.test(p.name))?'':`<a class="nv" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(navQ(p))}" target="_blank" rel="noopener">🧭 導航</a>`;
+const navPill=p=>{const h=window.__navOf?window.__navOf(p):'';return h?`<a class="nv" href="${esc(h)}" target="_blank" rel="noopener">🧭 導航</a>`:''};
 function flushPend(){for(const p in SY.pend){const x=SY.pend[p];x===null?jdel(p):jput(p,x)}}
 window.addEventListener('online',()=>{flushPend();try{syncOut()}catch(e){}});
 window.placeHTML=(p,idx)=>{ensureDur(p.date);const k=p.id,f=!!state.favorites[k],dn=!!state.done[k],sl=slots(p.date),s=t2m(sl[idx]),en=s!=null&&M.dur[k]?m2t(s+M.dur[k]):'',fx=M.fx[k]!=null?'🔒':'',tt=s!=null?`<span>${m2t(s)}${fx}</span>${en?`<small>–${en}</small>`:''}`:`<span>${esc(sl[idx]||'—')}</span>`,ex=MORE.has(k),tr=p.tr?`🚆 ${esc(p.tr)}`:'',nv=navPill(p);return `<div class="place${dn?' isdone':''}" data-pid="${k}"><button class="grip" data-grip="${k}" aria-label="按住拖曳排序">⠿</button><div class="tcol">${TE?`<button class="tbtn" data-tslot="${p.date}|${idx}">${s!=null?m2t(s)+fx:'＋'}</button>`:tt}</div><div><div class="place-title"><button class="ttl" data-more="${k}">${esc(p.name)}</button><span class="badge" data-type="${esc(p.type)}">${esc(p.type)}</span></div>${(tr||nv)?`<div class="tr">${tr}${nv}</div>`:''}${ex?`<div class="place-note">${[p.area,p.note].filter(Boolean).map(esc).join(' · ')}</div><div class="mrow"><button class="icon-btn" data-mv="${k}|-1">↑</button><button class="icon-btn" data-mv="${k}|1">↓</button><button class="filter" data-ed="${k}">✎ 編輯</button></div>`:''}</div><div class="place-actions"><button class="icon-btn" data-fav="${k}" aria-pressed="${f}">${f?'★':'☆'}</button><button class="icon-btn done" data-done="${k}" aria-pressed="${dn}">${dn?'✓':'○'}</button></div></div>`};
@@ -430,11 +430,22 @@ state.area=state.area||'全部';
 const AO=['小樽','札幌','定山溪','洞爺湖','新千歲'];
 const NQ=[[/運河/,'小樽運河'],[/天狗山/,'小樽天狗山ロープウェイ'],[/三角市場/,'小樽三角市場'],[/滝波/,'滝波食堂 小樽'],[/六花亭神宮/,'六花亭 神宮茶屋店'],[/六花亭|北菓樓/,'北菓楼 小樽本館'],[/堺町/,'堺町通り 小樽'],[/音樂盒/,'小樽オルゴール堂'],[/Yabuhan/i,'小樽 藪半'],[/渡海家/,'渡海家 小樽'],[/北海道大學/,'北海道大学'],[/大丸/,'札幌大丸'],[/T38/,'JRタワー展望室 T38'],[/鳥貴族/,'鳥貴族 札幌駅前店'],[/旭山/,'旭山動物園'],[/湯咖哩/,'札幌 スープカレー'],[/場外市場/,'札幌場外市場'],[/北海道神宮/,'北海道神宮'],[/狸小路/,'狸小路商店街'],[/時計台|紅磚/,'札幌市時計台'],[/聖誕市集/,'大通公園 札幌 クリスマス市'],[/壽喜燒/,'札幌 すき焼き 禅'],[/定山源泉/,'定山源泉公園'],[/豐平峽/,'豊平峡温泉'],[/花丸|Toriton/,'根室花まる JRタワーステラプレイス店'],[/藻岩山/,'藻岩山ロープウェイ'],[/TOYA|乃之風|乃の風/,'乃の風リゾート'],[/うなぎ|鰻/,'うなぎ 二葉 札幌'],[/札幌站百貨/,'札幌ステラプレイス'],[/SOLARIA/i,'ソラリア西鉄ホテル札幌'],[/一幻|きくよ/,'えびそば一幻 新千歳空港店'],[/GRIDS|頂樓|露天/i,'GRIDS PREMIUM HOTEL OTARU'],[/VIA INN|ヴィアイン/i,'ヴィアインプライム札幌大通']];
 const nqOf=n=>{const r=NQ.find(x=>x[0].test(n));return r&&r[1]};
-const noNav=p=>p.type==='交通'||String(p.id).startsWith('x')||/超商|午餐|早餐|回飯店|未排/.test(p.name);
+/* v11: one rule for every item, old or new, whatever its id:
+   ① a saved map link / coordinates / address wins; ② otherwise a place with a real name → search by name + area;
+   ③ transit legs and notes without a place (超商早餐、午餐（未排）、退房…) get no navigation */
+const NAVNO=/^(早餐|午餐|晚餐|宵夜|超商|便利商店)(?!：)|未排|回飯店|退房|入住|寄放|報到|托運|安檢|起飛|集合|出發|取車|還車|自由活動|休息|整理行李/;
+window.__navOf=p=>{if(!p||!p.name)return'';const m=String(p.map||'').trim();
+  if(/^https?:\/\//i.test(m))return m;
+  if(m)return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(m)?m.replace(/\s+/g,''):m);
+  if(p.type==='交通')return'';
+  const n=String(p.name).replace(/^[^\p{L}\p{N}]+/u,'').trim();if(!n||NAVNO.test(n))return'';
+  /* the hand-made place names (NQ) belong to the original itinerary only; anything added later is searched by its own name + area */
+  return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent((String(p.id)[0]!=='n'&&nqOf(p.name))||navQ(p))};
+const noNav=p=>!window.__navOf(p);
 const mapUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const mapQuery=p=>(p.map&&!/^https?:\/\//i.test(p.map)?p.map:(nqOf(p.name)||navQ(p)));
-const mapHref=p=>(p.map&&/^https?:\/\//i.test(p.map)?p.map:mapUrl(mapQuery(p)));
-const navBtn=p=>noNav(p)?'':`<a class="nv" href="${mapHref(p)}" target="_blank" rel="noopener">🧭 導航</a>`;
+const mapHref=p=>window.__navOf(p)||mapUrl(mapQuery(p));
+const navBtn=p=>{const h=window.__navOf(p);return h?`<a class="nv" href="${esc(h)}" target="_blank" rel="noopener">🧭 導航</a>`:''};
 
 /* area filter chips */
 {const f=document.getElementById('filters'),tb=f&&f.closest('.toolbar');if(tb&&!document.getElementById('areaFilters')){const a=document.createElement('div');a.id='areaFilters';a.className='filter-group';tb.parentElement.insertBefore(a,tb)}}
@@ -2506,7 +2517,14 @@ let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;n
 const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const H=(...a)=>a.map(v=>({v,s:1})),T=v=>({v:v==null?'':String(v),s:7}),NUM=v=>({v:Number(v)||0,s:2});
 const NM=()=>M.names||['豬豬','山羊'];
-const SH={help:'填寫說明',trip:'行程景點',exp:'記帳明細',pk:'行李清單',sh:'購物清單',todo:'待辦',stay:'住宿',memo:'備忘錄',sum:'記帳總覽（匯入時略過）'};
+const SH={help:'填寫說明',trip:'行程景點',plan:'行程',spot:'景點',exp:'記帳明細',pk:'行李清單',sh:'購物清單',todo:'待辦',stay:'住宿',memo:'備忘錄',sum:'記帳總覽（匯入時略過）'};
+/* v11: 景點 sheet (no date columns) and list sheets with 操作類型 + 系統識別碼 */
+const SPC=['操作類型','名稱','地區','分類','備註','相關網址','系統識別碼'];
+const SPH=()=>[{v:'操作類型＊',s:1},{v:'名稱＊',s:1},{v:'地區',s:4},{v:'分類＊',s:1},{v:'備註',s:4},{v:'相關網址',s:4},{v:'系統識別碼（請勿修改）',s:4}];
+const LSC=['操作類型','項目','分類','負責人','完成','系統識別碼'];
+const LSH=()=>[{v:'操作類型＊',s:1},{v:'項目＊',s:1},{v:'分類',s:4},{v:'負責人',s:4},{v:'完成（是／否）',s:4},{v:'系統識別碼（請勿修改）',s:4}];
+const OWN=x=>{const N=NM();return x&&x.w===0?N[0]:x&&x.w===1?N[1]:'共用'};
+const rid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const TRC=['操作類型','日期','時間','名稱','地區','分類','交通方式','停留時間','備註','相關網址','系統識別碼'];
 const TRH=()=>[{v:'操作類型＊',s:1},{v:'日期',s:4},{v:'時間',s:4},{v:'名稱＊',s:1},{v:'地區',s:4},{v:'分類＊',s:1},{v:'交通方式',s:4},{v:'停留時間（分鐘）',s:4},{v:'備註',s:4},{v:'相關網址',s:4},{v:'系統識別碼（請勿修改）',s:4}];
 const AREAS8=()=>{const s=new Set();try{Object.keys(NODES).forEach(a=>s.add(a))}catch(_){}(M.areas||[]).forEach(a=>a&&s.add(a));return[...s]};
@@ -2514,28 +2532,42 @@ const LIST=a=>'"'+a.map(x=>String(x).replace(/[",]/g,'')).join(',').slice(0,250)
 function tripXml(rows){const s=sheetXml(rows,[18,13,8,26,10,9,28,15,30,34,26]),n=Math.max(rows.length,200);
   const dv=`<dataValidations count="4"><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="操作類型" error="請選「新增」或「修改」" sqref="A2:A${n}"><formula1>"新增,修改"</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="分類" error="請從清單選擇分類" sqref="F2:F${n}"><formula1>${xe(LIST(T4))}</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorStyle="warning" errorTitle="地區" error="不在清單中的地區會自動新增" sqref="E2:E${n}"><formula1>${xe(LIST(AREAS8()))}</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="日期" error="請選旅行期間的日期（格式 2026-12-20），或留空" sqref="B2:B${n}"><formula1>${xe(LIST(DAYS.concat(['清除'])))}</formula1></dataValidation></dataValidations>`;
   return s.replace('<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>','<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>').replace('</sheetData>','</sheetData>'+dv)}
-function HELP(exp){const t=v=>[T(v)],h=v=>[{v,s:4}],ti=v=>[{v,s:6}];return[
-  ti('行程景點 Excel 填寫說明'),[],
-  h('一、怎麼用'),t('① 新增：在「行程景點」工作表的空白列，操作類型選「新增」，填名稱、分類，其他欄位視需要填寫。系統識別碼留空。'),t('② 修改：先在網站按「匯出目前資料」，在檔案裡直接改內容（操作類型保持「修改」），再上傳。'),t('③ 上傳後會先顯示預覽：預計新增、預計修改、可能重複、資料錯誤。按「確認匯入」才會寫入，按「取消」什麼都不會改變。'),[],
-  h('二、欄位說明（＊＝必填）'),
-  t('操作類型＊：新增 或 修改（下拉選單）。「範例」開頭的列匯入時會略過。'),
-  t('日期：旅行期間的日期，格式 2026-12-20。新增時留空＝只收藏、不排入行程。'),
-  t('時間：24 小時制，格式 09:30。要有日期才會用到。'),
+function spotXml(rows){const s=sheetXml(rows,[18,26,10,9,30,34,26]),n=Math.max(rows.length,200);
+  const dv=`<dataValidations count="3"><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="操作類型" error="請選「新增」或「修改」" sqref="A2:A${n}"><formula1>"新增,修改"</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="分類" error="請從清單選擇分類" sqref="D2:D${n}"><formula1>${xe(LIST(T4))}</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorStyle="warning" errorTitle="地區" error="不在清單中的地區會自動新增" sqref="C2:C${n}"><formula1>${xe(LIST(AREAS8()))}</formula1></dataValidation></dataValidations>`;
+  return s.replace('<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>','<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>').replace('</sheetData>','</sheetData>'+dv)}
+function listXml(rows){const s=sheetXml(rows,[18,28,12,10,14,24]),n=Math.max(rows.length,200),N=NM();
+  const dv=`<dataValidations count="3"><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="操作類型" error="請選「新增」或「修改」" sqref="A2:A${n}"><formula1>"新增,修改"</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="負責人" error="請選負責人" sqref="D2:D${n}"><formula1>${xe(LIST([N[0],N[1],'共用']))}</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="完成" error="請填「是」或「否」" sqref="E2:E${n}"><formula1>"是,否"</formula1></dataValidation></dataValidations>`;
+  return s.replace('<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>','<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>').replace('</sheetData>','</sheetData>'+dv)}
+function HELP(exp){const t=v=>[T(v)],h=v=>[{v,s:4}],ti=v=>[{v,s:6}],N=NM();return[
+  ti('Excel 填寫說明（行程、景點、行李清單、購物清單）'),[],
+  h('一、流程'),t('① 下載範本或「匯出目前資料」 → ② 在 Excel 填寫或修改 → ③ 回到網站「上傳 Excel」 → ④ 看預覽（新增、修改、可能重複、錯誤） → ⑤ 按「確認匯入」才會寫入。'),t('按「取消匯入」什麼都不會改變。有任何錯誤時整份檔案都不會匯入。'),[],
+  h('二、四個工作表'),
+  t('行程：有日期的行程（含交通、用餐）。新增時「日期」必填。日期填「清除」＝從行程移除，改到景點清單。'),
+  t('景點：還沒排進行程的景點（收藏）。要排進行程，請在「行程」工作表用「修改」＋同一個系統識別碼填上日期。'),
+  t('行李清單、購物清單：每一列一個項目。'),
+  t('同一個系統識別碼只能出現在一個工作表、一列。'),[],
+  h('三、操作類型與系統識別碼'),
+  t('新增：系統識別碼留空，網站會自動產生唯一識別碼。'),
+  t('修改：保留匯出時帶入的系統識別碼，網站用它找到原本那一筆更新。名稱相同不會被當成同一筆，也不會覆蓋。'),
+  t('新增的名稱和現有資料相同時，預覽會標示「可能重複」，要勾選確認才會新增。'),
+  t('「範例」開頭的列匯入時會略過。'),[],
+  h('四、行程與景點欄位（＊＝必填）'),
+  t('日期（行程）：旅行期間的日期，格式 2026-12-20。'),
+  t('時間（行程）：24 小時制，例如 09:30。'),
   t('名稱＊：景點、餐廳或行程名稱。'),
   t('地區：例如 小樽、札幌（下拉選單；填新的地區會自動新增）。'),
   t(`分類＊：${T4.join('／')}（下拉選單）。`),
-  t('交通方式：怎麼去，例如「JR 快速 Airport 40 分」。'),
-  t('停留時間（分鐘）：數字，例如 90。'),
-  t('備註、相關網址：選填。相關網址會用在導航（Google 地圖連結或地址）。'),
-  t('系統識別碼（請勿修改）：系統識別碼，請勿修改。新增資料時請留空。網站用它找到要修改的那一筆，不會因為名稱或日期相同就當成同一筆。'),[],
-  h('三、空白與清除'),t('修改時，空白欄位＝不修改（保留網站上原本的內容）。'),t('要清空某個欄位，請在該格填「清除」。日期填「清除」＝從行程移除、保留在景點。名稱、分類不能清除。'),[],
-  h('四、範例'),
-  [{v:'操作類型',s:4},{v:'日期',s:4},{v:'時間',s:4},{v:'名稱',s:4},{v:'分類',s:4},{v:'系統識別碼',s:4},{v:'說明',s:4}],
-  [T('新增'),T('2026-12-21'),T('19:00'),T('成吉思汗 達摩'),T('美食'),T(''),T('新增一筆：識別碼留空')],
-  [T('修改'),T(''),T('20:00'),T('白色戀人公園'),T(''),T('（匯出時已帶入）'),T('只改時間：其他空白欄位保持原樣')],
-  [T('修改'),T('清除'),T(''),T('白色戀人公園'),T(''),T('（匯出時已帶入）'),T('從行程移除，保留在景點')],[],
-  h('五、安全機制'),t('匯入前網站會自動備份；有任何錯誤時整份檔案都不會匯入，請修正後重新上傳。'),t('不會刪除 Excel 裡沒有列出的資料；匯入完成後也可以按「復原這次匯入」。'),
-  ...(exp?[[],h('六、其他工作表'),t('記帳明細、行李清單、購物清單、住宿、備忘錄：與之前相同，用 ID／序號對應更新。「記帳總覽」只是統計，匯入時會略過。')]:[])]}
+  t('交通方式（行程）：怎麼去，例如「JR 快速 Airport 40 分」。'),
+  t('停留時間（行程，分鐘）：5～1440 的整數，例如 90。'),
+  t('備註、相關網址：選填。相關網址可填 Google 地圖連結或地址，導航會優先使用。'),[],
+  h('五、清單欄位'),
+  t('項目＊：要帶的東西或要買的東西。'),
+  t('分類：例如 衣物、證件；留空＝新增時自動分類，修改時保持不變。'),
+  t(`負責人：${N[0]}／${N[1]}／共用（下拉選單）。留空＝新增時為共用，修改時保持不變。`),
+  t('完成：是 或 否。'),[],
+  h('六、空白與清除'),t('修改時，空白欄位＝不修改（保留網站上原本的內容）。'),t('要清空某個欄位，請填「清除」。名稱、項目、分類（行程／景點）不能清除。'),[],
+  h('七、安全機制'),t('匯入前網站會自動備份；匯入完成後可以按「復原這次匯入」。'),t('不會刪除 Excel 裡沒有列出的資料。'),
+  ...(exp?[[],h('八、其他工作表'),t('記帳明細、待辦、住宿、備忘錄：用 ID／序號對應更新。「記帳總覽」只是統計，匯入時會略過。'),t('舊版匯出的「行程景點」工作表仍可匯入。')]:[])]}
 function pack(names,sheets){
   return zipStore([['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>'],
   ['_rels/.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
@@ -2544,22 +2576,29 @@ function pack(names,sheets){
   ['xl/styles.xml',XSTY],...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,s])])}
 function buildAll(){
   const N=NM(),A=ALL(),sorted=[...M.exp].sort((a,c)=>String(a.d).localeCompare(c.d)||Number(a.id)-Number(c.id));
-  const trip=[TRH(),...A.map(p=>[T('修改'),T(p.date||''),T(p.date?tk(p.tm):''),T(p.name),T(p.area||''),T(t4(p.type)),T(p.tr||''),M.dur&&M.dur[p.id]?NUM(M.dur[p.id]):T(''),T(p.note||''),T(p.map||''),{v:String(p.id),s:4}])];
+  const DS=d=>{try{return (window.daySpots?window.daySpots(d):A.filter(p=>p.date===d))}catch(_){return A.filter(p=>p.date===d)}};
+  const dated=[],seen=new Set(),byId=new Map(A.map(p=>[String(p.id),p]));const put=p=>{const k=String(p.id);if(seen.has(k)||!byId.has(k))return;seen.add(k);dated.push(byId.get(k))};DAYS.forEach(d=>DS(d).forEach(put));A.filter(p=>p.date).forEach(put);
+  const trip=[TRH(),...dated.map(p=>[T('修改'),T(p.date||''),T(p.date?tk(p.tm):''),T(p.name),T(p.area||''),T(t4(p.type)),T(p.tr||''),M.dur&&M.dur[p.id]?NUM(M.dur[p.id]):T(''),T(p.note||''),T(p.map||''),{v:String(p.id),s:4}])];
+  const spot=[SPH(),...A.filter(p=>!p.date).map(p=>[T('修改'),T(p.name),T(p.area||''),T(t4(p.type)),T(p.note||''),T(p.map||''),{v:String(p.id),s:4}])];
+  let gave=false;['pk','sh'].forEach(k=>(M[k]||[]).forEach(x=>{if(x&&typeof x==='object'&&!x.id){x.id=rid();gave=true}}));if(gave){try{sv()}catch(_){}}
   const exp=[H('ID','日期','品項','分類','幣別','金額','付款人','負擔方式'),...sorted.map(x=>[T(x.id),T(x.d),T(x.n),T(x.k),T(x.c),{v:Number(x.a)||0,s:2},T(x.p==null?'未指定':N[x.p]),T(x.p==null?'未指定':bearLbl(x))])];
-  const lst=k=>[H('項目','分類','完成（是／否）'),...(M[k]||[]).map(x=>{let c=x.c;if(!c)try{c=pkCat(x.t)}catch(_){c=''}return[T(x.t),T(c||''),T(x.d?'是':'否')]})];
+  const lst=k=>[LSH(),...(M[k]||[]).map(x=>{let c=x.c;if(!c&&k==='pk')try{c=pkCat(x.t)}catch(_){c=''}return[T('修改'),T(x.t),T(c||''),T(OWN(x)),T(x.d?'是':'否'),{v:String(x.id||''),s:4}]})];
   const todo=[H('項目','完成（是／否）'),...(M.todo||[]).map(x=>[T(x.t),T(x.d?'是':'否')])];
   const stay=[H('序號','住宿名稱','地區','日期','晚數','餐點','價格（NT$）','地址','Google 地點'),...STAYS.map((s,i)=>[NUM(i+1),T(s.name),T(s.area),T(s.dates),T(s.nights),T(s.meal),NUM(s.price),T(s.addr||''),T(s.map||'')])];
   const memo=[H('備忘錄'),[T(M.memo||'')]];
   const c=calc(),r=n=>Math.round(n),total=c.E.reduce((a,x)=>a+c.tw(x),0),b0=r(c.net[0]);
   const sum=[[{v:'以下只是統計，匯入時會略過',s:6}],[],H('項目','金額'),['總支出（換算台幣）',NUM(r(total))],['匯率（¥1＝NT$）',{v:c.R,s:8}],[],H('雙人結算','已付款','應負擔'),...N.map((n,i)=>[T(n),NUM(r(c.paid[i])),NUM(r(c.bear[i]))]),[T(b0===0?'目前互不相欠':(b0>0?`${N[1]} 要給 ${N[0]} NT$${b0.toLocaleString()}`:`${N[0]} 要給 ${N[1]} NT$${(-b0).toLocaleString()}`))]];
-  const names=[SH.trip,SH.help,SH.exp,SH.pk,SH.sh,SH.todo,SH.stay,SH.memo,SH.sum];
-  return pack(names,[tripXml(trip),sheetXml(HELP(true),[96]),sheetXml(exp,[16,12,22,10,8,12,10,12]),sheetXml(lst('pk'),[26,10,14]),sheetXml(lst('sh'),[26,10,14]),sheetXml(todo,[30,14]),sheetXml(stay,[8,34,10,16,8,14,14,30,40]),sheetXml(memo,[80]),sheetXml(sum,[26,16,16])])}
+  const names=[SH.plan,SH.spot,SH.pk,SH.sh,SH.help,SH.exp,SH.todo,SH.stay,SH.memo,SH.sum];
+  return pack(names,[tripXml(trip),spotXml(spot),listXml(lst('pk')),listXml(lst('sh')),sheetXml(HELP(true),[96]),sheetXml(exp,[16,12,22,10,8,12,10,12]),sheetXml(todo,[30,14]),sheetXml(stay,[8,34,10,16,8,14,14,30,40]),sheetXml(memo,[80]),sheetXml(sum,[26,16,16])])}
 window.exportXlsx=function(){dl(buildAll(),`北海道旅行資料_${todayISO()}.xlsx`);flash('已匯出目前資料（Excel）：改好後用「上傳 Excel」匯回')};
 /* blank template: the same columns as the export, one example row (skipped on import), the instructions sheet */
-window.exportTemplate=function(){const d0=DAYS[1]||DAYS[0];
-  const rows=[TRH(),[T('範例（匯入時略過）'),T(d0),T('10:00'),T('白色戀人公園'),T('札幌'),T('景點'),T('地鐵東西線 宮之澤站 步行 7 分'),NUM(90),T('可以做巧克力'),T('https://maps.google.com/?q=白色戀人公園'),{v:'',s:4}]];
-  for(let i=0;i<30;i++)rows.push([T('新增')].concat(Array(9).fill(T('')),[{v:'',s:4}]));
-  dl(pack([SH.trip,SH.help],[tripXml(rows),sheetXml(HELP(false),[96])]),`北海道行程範本.xlsx`);flash('已下載空白範本')};
+window.exportTemplate=function(){const d0=DAYS[1]||DAYS[0],N=NM(),E={v:'',s:4};
+  const rows=[TRH(),[T('範例（匯入時略過）'),T(d0),T('10:00'),T('白色戀人公園'),T('札幌'),T('景點'),T('地鐵東西線 宮之澤站 步行 7 分'),NUM(90),T('可以做巧克力'),T('https://maps.google.com/?q=白色戀人公園'),E]];
+  for(let i=0;i<30;i++)rows.push([T('新增')].concat(Array(9).fill(T('')),[E]));
+  const sp=[SPH(),[T('範例（匯入時略過）'),T('小樽音樂盒堂'),T('小樽'),T('購物'),T('營業到 18:00'),T(''),E]];
+  for(let i=0;i<30;i++)sp.push([T('新增')].concat(Array(5).fill(T('')),[E]));
+  const ls=ex=>{const r=[LSH(),[T('範例（匯入時略過）'),T(ex[0]),T(ex[1]),T('共用'),T('否'),E]];for(let i=0;i<20;i++)r.push([T('新增')].concat(Array(4).fill(T('')),[E]));return r};
+  dl(pack([SH.help,SH.plan,SH.spot,SH.pk,SH.sh],[sheetXml(HELP(false),[96]),tripXml(rows),spotXml(sp),listXml(ls(['暖暖包','醫藥品'])),listXml(ls(['白色戀人','伴手禮']))]),`北海道旅行範本.xlsx`);flash('已下載範本（行程、景點、行李清單、購物清單）')};
 
 /* ---------- read xlsx (zip + deflate) ---------- */
 async function inflate(u8){const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
@@ -2596,18 +2635,19 @@ function table(rows,want){ // header row -> list of {rowNo, f:{header:value}}
 /* ---------- plan ---------- */
 function isNewTrip(rows){const r=(rows||[]).find(r=>r&&r.some(c=>sv_(c)!==''));return !!r&&r.some(c=>sv_(c).startsWith('操作類型'))}
 const CLR='清除';
-function tripNew(rows,st,bad,P,upd){
-  const tb=table(rows,TRC);if(!tb)return;const A=ALL(),ids=new Map(),newNames=new Map();let k=0;st.dup=0;st.skip=0;
+function tripNew(rows,st,bad,P,upd,mode,ctx){
+  ctx=ctx||{ids:new Map(),newNames:new Map(),k:0};const COLS=mode==='spot'?SPC:TRC;
+  const tb=table(rows,COLS);if(!tb)return;const A=ALL(),ids=ctx.ids,newNames=ctx.newNames;st.dup=0;st.skip=0;st.rows=true;const SN=st.name;const PR=P.rows,PRP=r=>PR.push({...r,sh:SN});
   const F=(f,c)=>{const v=sv_(f[c]);return v===''?undefined:v};          // undefined = blank = do not change
-  const errRow=(no,op,name,date,t)=>{bad({no,t});P.rows.push({no,op,name,date,kind:'err',msg:t})};
+  const errRow=(no,op,name,date,t)=>{bad({no,t});PRP({no,op,name,date,kind:'err',msg:t})};
   tb.forEach(({no,f})=>{
     const op=sv_(f['操作類型']),id=idv(f['系統識別碼']);
     if(/^範例/.test(op)){st.skip++;return}
-    const user=TRC.slice(1,10).some(c=>F(f,c)!==undefined);
+    const user=COLS.slice(1,-1).some(c=>F(f,c)!==undefined);
     if(!user&&!id&&(op===''||op==='新增'))return;                     // an empty template row
     const nm=F(f,'名稱')||'',ds=F(f,'日期');
     if(op!=='新增'&&op!=='修改')return errRow(no,op||'（空白）',nm,ds,'操作類型請填「新增」或「修改」');
-    if(id){if(ids.has(id))return errRow(no,op,nm,ds,`系統識別碼「${id}」在第 ${ids.get(id)} 列也出現過（同一個檔案不能重複）`);ids.set(id,no)}
+    if(id){if(ids.has(id))return errRow(no,op,nm,ds,`系統識別碼「${id}」在${ids.get(id)}也出現過（同一個檔案不能重複）`);ids.set(id,`「${SN}」第 ${no} 列`)}
     // values
     let date,tm,dur,type,o={};
     if(ds!==undefined){if(ds===CLR)date='';else{date=nDate(f['日期']);if(date===null||!DAYS.includes(date))return errRow(no,op,nm,ds,`日期「${ds}」格式錯誤或不在旅行期間（請填 ${DAYS[0]} ～ ${DAYS[DAYS.length-1]}，格式 2026-12-20）`)}}
@@ -2621,13 +2661,14 @@ function tripNew(rows,st,bad,P,upd){
       if(id)return errRow(no,op,nm,ds,A.some(x=>x.id===id)?`系統識別碼「${id}」已經存在：要修改這一筆請把操作類型改成「修改」；要新增請把識別碼留空`:'新增時系統識別碼請留空（系統會自動產生）');
       if(!o.name)return errRow(no,op,nm,ds,'缺少必填欄位：名稱');
       if(!o.type)return errRow(no,op,nm,ds,'缺少必填欄位：分類');
+      if(mode==='plan'&&!o.date)return errRow(no,op,nm,ds,'「行程」工作表新增時日期必填；只想收藏的景點請填在「景點」工作表');
       if(tm&&!o.date)return errRow(no,op,nm,ds,'有時間但沒有日期：請填日期，或把時間留空');
       const rec={area:'',tr:'',cost:null,name:o.name,date:o.date||'',tm:o.date?(tm||''):'',type:o.type,note:o.note||'',map:o.map||'',...(o.area!==undefined?{area:o.area}:{}),...(o.tr!==undefined?{tr:o.tr}:{})};
-      const nid='n'+Date.now()+(k++),fn=()=>{M.add.push({...rec,id:nid});if(window.__ensureArea)window.__ensureArea(rec.area);if(rec.date)placeByTime(rec.date,nid,rec.tm);if(dur){M.dur=M.dur||{};M.dur[nid]=dur}};
-      const same=A.find(x=>nrm(x.name)===nrm(rec.name)),twin=newNames.get(nrm(rec.name));newNames.set(nrm(rec.name),no);
+      const nid='n'+Date.now()+(ctx.k++),fn=()=>{M.add.push({...rec,id:nid});if(window.__ensureArea)window.__ensureArea(rec.area);if(rec.date)placeByTime(rec.date,nid,rec.tm);if(dur){M.dur=M.dur||{};M.dur[nid]=dur}};
+      const same=A.find(x=>nrm(x.name)===nrm(rec.name)),twin=newNames.get(nrm(rec.name));newNames.set(nrm(rec.name),`「${SN}」第 ${no} 列`);
       const after=[['日期',rec.date||'（只收藏）'],['時間',rec.tm||'—'],['地區',rec.area||'—'],['分類',rec.type],...(rec.tr?[['交通方式',rec.tr]]:[]),...(dur?[['停留時間',dur+' 分']]:[]),...(rec.note?[['備註',rec.note]]:[])];
-      if(same||twin){st.dup++;P.rows.push({no,op,name:rec.name,date:rec.date,kind:'dup',after,msg:same?`網站上已經有「${same.name}」${same.date?'（'+fmtDate(same.date)+'）':'（只收藏）'}，可能重複`:`和第 ${twin} 列名稱相同，可能重複`,fn});return}
-      st.add++;P.rows.push({no,op,name:rec.name,date:rec.date,kind:'add',after});P.ops.push(fn);return}
+      if(same||twin){st.dup++;PRP({no,op,name:rec.name,date:rec.date,kind:'dup',after,msg:same?`網站上已經有「${same.name}」${same.date?'（'+fmtDate(same.date)+'）':'（只收藏）'}，可能重複`:`和${twin}名稱相同，可能重複`,fn});return}
+      st.add++;PRP({no,op,name:rec.name,date:rec.date,kind:'add',after});P.ops.push(fn);return}
     // 修改
     if(!id)return errRow(no,op,nm,ds,'修改需要系統識別碼：請用「匯出目前資料」產生的檔案修改；要新增請把操作類型改成「新增」');
     const cur=A.find(x=>x.id===id);if(!cur)return errRow(no,op,nm,ds,`找不到系統識別碼「${id}」對應的資料（可能已被刪除）`);
@@ -2637,8 +2678,8 @@ function tripNew(rows,st,bad,P,upd){
     const L={name:'名稱',date:'日期',tm:'時間',area:'地區',type:'分類',tr:'交通方式',note:'備註',map:'相關網址'},shown=(q,v)=>q==='date'?(v?fmtDate(v):'（只收藏）'):q==='tm'?(tk(v)||'—'):q==='type'?t4(v):(v||'—');
     const diff=[];Object.keys(o).forEach(q=>{const a=q==='type'?t4(cur.type):q==='tm'?tk(cur.tm):sv_(cur[q]),b=q==='tm'?tk(o[q]):sv_(o[q]);if(a!==b)diff.push([L[q],shown(q,cur[q]),shown(q,o[q])]);else delete o[q]});
     const d0=M.dur&&M.dur[id];if(dur!==undefined&&(dur||null)!==(d0||null))diff.push(['停留時間',d0?d0+' 分':'—',dur?dur+' 分':'—']);else dur=undefined;
-    if(!diff.length){st.same++;P.rows.push({no,op,name:cur.name,date:cur.date,kind:'same'});return}
-    st.upd++;P.rows.push({no,op,name:cur.name,date:o.date!==undefined?o.date:cur.date,kind:'upd',diff});
+    if(!diff.length){st.same++;PRP({no,op,name:cur.name,date:cur.date,kind:'same'});return}
+    st.upd++;PRP({no,op,name:cur.name,date:o.date!==undefined?o.date:cur.date,kind:'upd',diff});
     P.ops.push(()=>{const old=ALL().find(x=>x.id===id)||{};if(Object.keys(o).length)upd(id,o);if(o.area&&window.__ensureArea)window.__ensureArea(o.area);
       const nd=o.date!==undefined?o.date:old.date,nt=o.tm!==undefined?o.tm:old.tm;if(nd&&(old.date!==nd||tk(old.tm)!==tk(nt)))placeByTime(nd,id,nt);
       if(dur!==undefined){M.dur=M.dur||{};if(dur)M.dur[id]=dur;else delete M.dur[id]}})});
@@ -2647,10 +2688,13 @@ function plan(book){
   const P={sheets:[],ops:[],err:[],note:[],rows:[]};const N=NM();
   const S=(name,fn)=>{const rows=book[name];if(!rows)return;const st={name,add:0,upd:0,same:0,err:0};P.sheets.push(st);fn(rows,st,msg=>{st.err++;P.err.push(`「${name}」第 ${msg.no} 列：${msg.t}`)})};
   const upd=(id,o)=>{if(id[0]==='n'){const i=M.add.findIndex(x=>x.id===id);if(i>=0)M.add[i]={...M.add[i],...o}}else M.ed[id]={...(M.ed[id]||{}),...o}};
+  const CTX={ids:new Map(),newNames:new Map(),k:0};
+  if(book[SH.plan]){if(isNewTrip(book[SH.plan]))S(SH.plan,(rows,st,bad)=>tripNew(rows,st,bad,P,upd,'plan',CTX));else S(SH.plan,(rows,st,bad)=>bad({no:1,t:'第一列要是欄位名稱（操作類型、日期、時間、名稱…），請用網站下載的範本'}))}
+  if(book[SH.spot]){if(isNewTrip(book[SH.spot]))S(SH.spot,(rows,st,bad)=>tripNew(rows,st,bad,P,upd,'spot',CTX));else S(SH.spot,(rows,st,bad)=>bad({no:1,t:'第一列要是欄位名稱（操作類型、名稱、地區…），請用網站下載的範本'}))}
   /* trip: the template layout (操作類型 + 系統識別碼) */
-  if(book[SH.trip]&&isNewTrip(book[SH.trip]))S(SH.trip,(rows,st,bad)=>tripNew(rows,st,bad,P,upd));
+  if(book[SH.trip]&&isNewTrip(book[SH.trip]))S(SH.trip,(rows,st,bad)=>tripNew(rows,st,bad,P,upd,'trip',CTX));
   /* trip: files exported by the earlier version (ID in the first column) */
-  else S(SH.trip,(rows,st,bad)=>{
+  else if(book[SH.trip])S(SH.trip,(rows,st,bad)=>{
     const tb=table(rows,['ID','日期','時間','名稱','分類','區域','備註','Google']);if(!tb)return;const A=ALL(),seen=new Set();let k=0;
     tb.forEach(({no,f})=>{const id=idv(f['ID']),name=sv_(f['名稱']),date=nDate(f['日期']),tm=nTime(f['時間']),type=sv_(f['分類'])||'景點';
       if(!name)return bad({no,t:'名稱是空的'});if(date===null||(date&&!DAYS.includes(date)))return bad({no,t:`日期「${sv_(f['日期'])}」不在 12/19–12/27 範圍內或格式不對`});if(tm===null)return bad({no,t:`時間「${sv_(f['時間'])}」格式不對（請用 09:30）`});if(!T4.includes(type))return bad({no,t:`分類「${type}」不存在（現有：${T4.join('、')}）`});
@@ -2673,12 +2717,42 @@ function plan(book){
         if(!diff){st.same++;return}st.upd++;P.ops.push(()=>{const x=M.exp.find(e=>e.id===id);if(!x)return;Object.assign(x,{d,n,k:kk,c:cu,a});if(p==null)x.p=null;else{x.p=p;x.s=s}})}
       else{if(M.exp.some(x=>x.d===d&&x.n===n&&Number(x.a)===a&&x.c===cu&&x.k===kk&&(x.p==null?null:x.p)===p)){st.same++;return}
         st.add++;const nid=''+Date.now()+(k++);P.ops.push(()=>{const x={id:nid,n,a,c:cu,k:kk,d,p,s:p==null?'both':s};M.exp.unshift(x)})}})});
-  /* checklists */
+  /* checklists (v11): 操作類型 + 系統識別碼; same name never overwrites another item */
   [['pk',SH.pk],['sh',SH.sh]].forEach(([key,name])=>S(name,(rows,st,bad)=>{
-    const tb=table(rows,['項目','分類','完成']);if(!tb)return;const cats=new Set();(M[key]||[]).forEach(x=>x.c&&cats.add(x.c));
-    tb.forEach(({no,f})=>{const t=sv_(f['項目']);if(!t)return bad({no,t:'項目是空的'});const c=sv_(f['分類']),d=yes(f['完成']),ex=(M[key]||[]).find(x=>nrm(x.t)===nrm(t));
-      if(ex){let ec=ex.c;if(!ec)try{ec=pkCat(ex.t)}catch(_){ec=''}const diff=!!ex.d!==d||(c&&c!==ec);if(!diff){st.same++;return}st.upd++;P.ops.push(()=>{const x=(M[key]||[]).find(y=>nrm(y.t)===nrm(t));if(!x)return;x.d=d;if(c)x.c=c})}
-      else{st.add++;P.ops.push(()=>{(M[key]=M[key]||[]).push(c?{t,d,c}:{t,d})})}})}));
+    const L=M[key]||[],seen=new Map(),fresh=new Map();st.rows=true;st.dup=0;
+    const hd=(rows||[]).find(r=>r&&r.some(c=>sv_(c)!==''))||[],isNew=hd.some(c=>sv_(c).startsWith('系統識別碼'));
+    const PRP=r=>P.rows.push({...r,sh:name});const err=(no,op,nm,t)=>{bad({no,t});PRP({no,op,name:nm,kind:'err',msg:t})};
+    const ownOf=v=>{const x=sv_(v);if(x==='')return undefined;if(x==='共用'||x==='兩人')return 2;const i=N.indexOf(x);return i<0?null:i};
+    const tb=table(rows,isNew?LSC:['項目','分類','完成']);if(!tb)return;
+    tb.forEach(({no,f})=>{
+      const op=isNew?sv_(f['操作類型']):'新增',id=isNew?idv(f['系統識別碼']):'',t=sv_(f['項目']);
+      if(/^範例/.test(op))return;
+      const any=['項目','分類','負責人','完成'].some(c=>f[c]!==undefined&&sv_(f[c])!=='');
+      if(!any&&!id&&(op===''||op==='新增'))return;
+      if(op!=='新增'&&op!=='修改')return err(no,op||'（空白）',t,'操作類型請填「新增」或「修改」');
+      if(t===CLR)return err(no,op,t,'項目不能清除');
+      const cs=sv_(f['分類']),c=cs===''?undefined:cs===CLR?'':cs,ds=sv_(f['完成']),d=ds===''?undefined:yes(ds);
+      if(ds!==''&&!yes(ds)&&!/^(否|n|no|false|0|未完成)$/i.test(ds))return err(no,op,t,`完成「${ds}」請填「是」或「否」`);
+      const w=isNew?ownOf(f['負責人']):undefined;if(w===null)return err(no,op,t,`負責人「${sv_(f['負責人'])}」請填 ${N[0]}／${N[1]}／共用`);
+      if(id){if(seen.has(id))return err(no,op,t,`系統識別碼「${id}」在第 ${seen.get(id)} 列也出現過（同一個檔案不能重複）`);seen.set(id,no)}
+      if(op==='新增'){
+        if(id)return err(no,op,t,L.some(x=>x.id===id)?`系統識別碼「${id}」已經存在：要修改請把操作類型改成「修改」`:'新增時系統識別碼請留空（系統會自動產生）');
+        if(!t)return err(no,op,t,'缺少必填欄位：項目');
+        let cc=c;if(cc===undefined&&key==='pk')try{cc=pkCat(t)}catch(_){cc=undefined}
+        const rec={t,d:!!d,...(cc?{c:cc}:{}),w:w===undefined?2:w},nid=rid()+(no%1000);
+        const after=[['分類',rec.c||'—'],['負責人',OWN(rec)],['完成',rec.d?'是':'否']];
+        const fn=()=>{(M[key]=M[key]||[]).push({...rec,id:nid})};
+        const same=L.find(x=>nrm(x.t)===nrm(t)),twin=fresh.get(nrm(t));fresh.set(nrm(t),no);
+        if(same||twin){st.dup++;PRP({no,op,name:t,kind:'dup',after,msg:same?`清單裡已經有「${same.t}」，可能重複`:`和第 ${twin} 列名稱相同，可能重複`,fn});return}
+        st.add++;PRP({no,op,name:t,kind:'add',after});P.ops.push(fn);return}
+      if(!id)return err(no,op,t,'修改需要系統識別碼：請用「匯出目前資料」產生的檔案修改；要新增請把操作類型改成「新增」');
+      const cur=L.find(x=>x.id===id);if(!cur)return err(no,op,t,`找不到系統識別碼「${id}」對應的項目（可能已被刪除）`);
+      const o={};if(t&&t!==cur.t)o.t=t;if(c!==undefined&&c!==(cur.c||''))o.c=c;if(w!==undefined&&w!==(cur.w===0||cur.w===1?cur.w:2))o.w=w;if(d!==undefined&&d!==!!cur.d)o.d=d;
+      const LB={t:'項目',c:'分類',w:'負責人',d:'完成'},sh=(q,v)=>q==='d'?(v?'是':'否'):q==='w'?OWN({w:v}):(v||'—');
+      const diff=Object.keys(o).map(q=>[LB[q],sh(q,q==='w'?(cur.w===0||cur.w===1?cur.w:2):cur[q]),sh(q,o[q])]);
+      if(!diff.length){st.same++;PRP({no,op,name:cur.t,kind:'same'});return}
+      st.upd++;PRP({no,op,name:cur.t,kind:'upd',diff});
+      P.ops.push(()=>{const x=(M[key]||[]).find(y=>y.id===id);if(!x)return;Object.assign(x,o);if(o.c==='')delete x.c})})}));
   S(SH.todo,(rows,st,bad)=>{const tb=table(rows,['項目','完成']);if(!tb)return;
     tb.forEach(({no,f})=>{const t=sv_(f['項目']);if(!t)return bad({no,t:'項目是空的'});const d=yes(f['完成']),ex=(M.todo||[]).find(x=>nrm(x.t)===nrm(t));
       if(ex){if(!!ex.d===d){st.same++;return}st.upd++;P.ops.push(()=>{const x=M.todo.find(y=>nrm(y.t)===nrm(t));if(x)x.d=d})}else{st.add++;P.ops.push(()=>{M.todo.push({t,d})})}})});
@@ -2703,7 +2777,7 @@ function showPlan(P){
   function rowsHtmlOf(L){return L.slice().sort((a,b)=>({err:0,dup:1,upd:2,add:3,same:4}[a.kind]-{err:0,dup:1,upd:2,add:3,same:4}[b.kind])||a.no-b.no).map((r,i)=>{const [lb,cl]=KD[r.kind];
     const body=r.kind==='upd'?`<ul class="imp8d">${r.diff.map(([f,a,b])=>`<li><b>${esc(f)}</b><span class="was">${esc(a)}</span><span class="arr">→</span><span class="now">${esc(b)}</span></li>`).join('')}</ul>`
       :r.after&&r.kind!=='err'?`<ul class="imp8d">${r.after.map(([f,b])=>`<li class="nw"><b>${esc(f)}</b><span class="now">${esc(b)}</span></li>`).join('')}</ul>`:'';
-    return `<div class="imp8r ${cl}"><div class="imp8h"><span class="imp8no">第 ${r.no} 列</span><span class="imp8op">${esc(r.op)}</span><span class="imp8dt">${dd(r.date)}</span><span class="imp8k">${lb}</span></div><div class="imp8n">${esc(r.name||'（沒有名稱）')}</div>${r.msg?`<p class="imp8m">${esc(r.msg)}</p>`:''}${body}${r.kind==='dup'?`<label class="imp8c"><input type="checkbox" data-impdup="${P.rows.indexOf(r)}"> 我確認不是重複，仍要新增</label>`:''}</div>`}).join('')}
+    return `<div class="imp8r ${cl}"><div class="imp8h"><span class="imp8no">${r.sh?esc(r.sh)+' ':''}第 ${r.no} 列</span><span class="imp8op">${esc(r.op)}</span><span class="imp8dt">${dd(r.date)}</span><span class="imp8k">${lb}</span></div><div class="imp8n">${esc(r.name||'（沒有名稱）')}</div>${r.msg?`<p class="imp8m">${esc(r.msg)}</p>`:''}${body}${r.kind==='dup'?`<label class="imp8c"><input type="checkbox" data-impdup="${P.rows.indexOf(r)}"> 我確認不是重複，仍要新增</label>`:''}</div>`}).join('')}
   const blocked=P.err.length>0,n=tot.add+tot.upd;
   dlg.dataset.k='imp';dlg.innerHTML=`<div class="edh"><span class="edt">📥 匯入預覽</span></div>
 <p class="impn">這是檢查結果，<b>資料還沒有任何變更</b>。</p>
@@ -2716,11 +2790,11 @@ ${rowsHtml?`<div class="imp8l">${rowsHtml}</div>`:''}${sameHtml?`<details class=
 <div class="ex3 imp8f"><button class="pri" data-impok="1"${blocked||!n?' disabled':''}>${blocked?'有錯誤，無法匯入':n?`確認匯入（新增 <span data-impn>${tot.add}</span>、修改 ${tot.upd}）`:'沒有需要匯入的變更'}</button><button class="filter" data-impcancel="1" data-close="1">取消匯入</button></div>`;
   LAST=P;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-impdup]');if(!c||!LAST)return;const r=LAST.rows[+c.dataset.impdup];if(r)r.pick=c.checked;
-  const add=LAST.rows.filter(x=>x.kind==='add'||(x.kind==='dup'&&x.pick)).length,upd=LAST.rows.filter(x=>x.kind==='upd').length+LAST.sheets.filter(s=>s.name!==SH.trip).reduce((a,s)=>a+s.add+s.upd,0),b=dlg.querySelector('[data-impok]');
+  const add=LAST.rows.filter(x=>x.kind==='add'||(x.kind==='dup'&&x.pick)).length,upd=LAST.rows.filter(x=>x.kind==='upd').length+LAST.sheets.filter(s=>!s.rows).reduce((a,s)=>a+s.add+s.upd,0),b=dlg.querySelector('[data-impok]');
   if(b&&!LAST.err.length){b.disabled=!(add+upd);b.innerHTML=add+upd?`確認匯入（新增 ${add}、修改 ${upd}）`:'沒有需要匯入的變更'}});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-impcancel]')){e.preventDefault();e.stopImmediatePropagation();LAST=null;dlg.close();flash('已取消匯入，資料沒有任何變更')}},true);
 async function pick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
-  try{if(typeof DecompressionStream==='undefined')throw new Error('這個瀏覽器不支援讀取 Excel，請改用較新的 Chrome／Safari');const book=await readBook(await f.arrayBuffer());const known=Object.values(SH).filter(n=>book[n]);if(!known.length)throw new Error('找不到本網站匯出的工作表（行程景點、記帳明細…），請用「匯出全部」產生的檔案修改');showPlan(plan(book))}
+  try{if(typeof DecompressionStream==='undefined')throw new Error('這個瀏覽器不支援讀取 Excel，請改用較新的 Chrome／Safari');const book=await readBook(await f.arrayBuffer());const known=Object.values(SH).filter(n=>book[n]);if(!known.length)throw new Error('找不到本網站的工作表（行程、景點、行李清單、購物清單…），請用網站下載的範本或「匯出目前資料」產生的檔案');showPlan(plan(book))}
   catch(e){dlg.dataset.k='imp';dlg.innerHTML=`<div class="edh"><span class="edt">📥 無法匯入</span></div><p class="impn">${esc(e.message||'檔案讀取失敗')}</p><div class="ex3"><button class="pri" data-close="1">好</button></div>`;if(!dlg.open)dlg.showModal()}}
 document.addEventListener('change',e=>{if(e.target.id==='xin'){e.stopImmediatePropagation();pick(e.target)}},true);
 document.addEventListener('click',e=>{
@@ -2741,7 +2815,7 @@ document.addEventListener('click',e=>{
 function mount(){
   document.querySelectorAll('[data-xlsx]').forEach(b=>{if(b.closest('.xl8'))return;const t='📗 匯出全部 Excel';if(b.textContent.trim()!==t)b.textContent=t});
   document.querySelectorAll('[data-bk]').forEach(b=>{const seg=b.closest('.seg');if(!seg||seg.nextElementSibling&&seg.nextElementSibling.classList.contains('xrow'))return;
-    seg.insertAdjacentHTML('afterend','<div class="xrow xl8"><b class="xl8t">📗 Excel 批次管理</b><ol class="xl8s"><li><button type="button" class="filter" data-xltpl="1">① 下載空白範本</button><small>適合新增行程或景點。</small></li><li><button type="button" class="filter" data-xlsx="1">② 匯出目前資料</button><small>適合批次修改既有資料。</small></li><li><label class="filter xl8up">③ 上傳 Excel<input type="file" id="xin" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label><small>上傳後會先檢查，不會立即覆蓋資料。</small></li><li class="xl8n"><span>④ 預覽匯入結果</span><small>看新增、修改、可能重複、錯誤各有幾筆。</small></li><li class="xl8n"><span>⑤ 確認更新</span><small>按「確認匯入」才寫入；按「取消匯入」什麼都不變。</small></li></ol></div>')});
+    seg.insertAdjacentHTML('afterend','<div class="xrow xl8"><b class="xl8t">📗 Excel 批次管理</b><ol class="xl8s"><li><button type="button" class="filter" data-xltpl="1">① 下載空白範本</button><small>行程、景點、行李、購物四個工作表。</small></li><li><button type="button" class="filter" data-xlsx="1">② 匯出目前資料</button><small>適合批次修改既有資料。</small></li><li><label class="filter xl8up">③ 上傳 Excel<input type="file" id="xin" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label><small>上傳後會先檢查，不會立即覆蓋資料。</small></li><li class="xl8n"><span>④ 預覽匯入結果</span><small>看新增、修改、可能重複、錯誤各有幾筆。</small></li><li class="xl8n"><span>⑤ 確認更新</span><small>按「確認匯入」才寫入；按「取消匯入」什麼都不變。</small></li></ol></div>')});
 }
 let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;mount()})}).observe(document.body,{childList:true,subtree:true});mount();
 })();
@@ -3030,11 +3104,6 @@ try{renderDay()}catch(_){}
 .dlx5 .ic6,.ieno .ic6{width:18px;height:18px;vertical-align:-3px;margin-right:2px}
 .edt .ic6{width:24px;height:24px;margin-right:4px;vertical-align:-5px}
 /* view switch */
-.spview{position:sticky;top:calc(var(--envh,0px) + var(--navh,64px) + 6px);z-index:6;display:flex;gap:0;margin:4px 0 12px;border:2px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:3px 3px 0 var(--ink);background:var(--surface)}
-.spview button{flex:1;min-height:48px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
-.spview button+button{border-left:2px solid var(--ink)}
-.spview button[aria-pressed="true"]{background:#f4c44e}
-.spview .ic6{width:20px;height:20px}
 /* shared picture box */
 .spth{flex:none;overflow:hidden;border:2px solid var(--ink);border-radius:14px 16px 13px 17px/16px 13px 17px 14px;background:#efe6d6;position:relative}
 .spth>svg,.spth>img{display:block;width:100%;height:100%;object-fit:cover}
@@ -3047,22 +3116,6 @@ try{renderDay()}catch(_){}
 #spotGrid.splist .spot-info{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #spotGrid.splist .spot-card .icon-btn.done{width:44px!important;height:44px!important}
 /* square (picture grid): 2 columns on phones, square picture, name below, edit still visible */
-#spotGrid.spsq{grid-template-columns:repeat(auto-fill,minmax(min(46%,180px),1fr))!important;gap:12px!important}
-#spotGrid.spsq .spot-card{flex-direction:column!important;padding:8px!important;gap:6px}
-#spotGrid.spsq .spth{width:100%;aspect-ratio:1/1;height:auto}
-#spotGrid.spsq .spbody{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
-#spotGrid.spsq .spbody h3{order:1;margin:0!important;font-size:15px!important;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#spotGrid.spsq .spot-top{order:3;justify-content:flex-start}
-#spotGrid.spsq .spot-foot{order:2;margin-top:auto!important}
-#spotGrid.spsq .badge,#spotGrid.spsq .spot-info,#spotGrid.spsq .tr,#spotGrid.spsq .nv,#spotGrid.spsq [data-spplan],#spotGrid.spsq .spot-foot a{display:none!important}
-#spotGrid.spsq .spot-foot{justify-content:flex-start}
-#spotGrid.spsq .spot-card .icon-btn.done{width:44px!important;height:44px!important}
-#spotGrid.spsq .spot-top{flex-wrap:wrap}
-#spotGrid.spsq .edbtn{width:100%!important}
-#spotGrid.spsq .spbody{display:grid;grid-template-columns:1fr auto;align-items:center}
-#spotGrid.spsq .spbody h3{grid-column:1/-1}
-#spotGrid.spsq .spot-top{grid-column:1;grid-row:2}
-#spotGrid.spsq .spot-foot{grid-column:2;grid-row:2;margin:0!important}
 /* photo block inside the edit dialog */
 .phrow{margin:10px 0 4px}
 .phbox{display:flex;gap:12px;align-items:center}
@@ -3118,17 +3171,11 @@ window.spotArt=art;
 window.spotThumb=thumb;
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('spimg')){const c=t.closest('[data-sid]'),p=c&&ALL().find(x=>x.id===c.dataset.sid);t.outerHTML=art(p||{})}},true);
 /* ---------- 4. spot view switch: 橫條詳細 | 方形圖片 (remembered on this phone only, never synced) ---------- */
-const VK='hk-spot-view';
-const view=()=>{try{return localStorage.getItem(VK)==='sq'?'sq':'list'}catch(_){return 'list'}};
-function bar(g){
-  let b=document.getElementById('spView');
-  if(!b){g.insertAdjacentHTML('beforebegin',`<div class="spview" id="spView" role="group" aria-label="景點顯示方式"><button type="button" data-spv="list">${IC.list}<span>橫條詳細</span></button><button type="button" data-spv="sq">${IC.grid}<span>方形圖片</span></button></div>`);b=document.getElementById('spView')}
-  b.querySelectorAll('[data-spv]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.spv===view())));
-}
+/* v11: the spots page has one view (the list); the card / square switch is gone */
 function decorate(){
   const g=document.getElementById('spotGrid');if(!g)return;
   try{const ns=document.querySelector('.nav-shell');if(ns)document.documentElement.style.setProperty('--navh',ns.offsetHeight+'px')}catch(_){}
-  const v=view();g.classList.toggle('spsq',v==='sq');g.classList.toggle('splist',v!=='sq');bar(g);
+  g.classList.add('splist');
   const A=ALL();
   g.querySelectorAll('.spot-card').forEach(c=>{
     if(c.querySelector(':scope>.spth'))return;
@@ -3140,14 +3187,7 @@ function decorate(){
   icons(g);
 }
 const _rs=window.renderSpots;window.renderSpots=function(){const r=_rs.apply(this,arguments);try{decorate()}catch(e){console.error(e)}return r};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-spv]');if(!b)return;
-  const v=b.dataset.spv;if(v===view())return;
-  // keep the place: remember the first card on screen and put it back at the same height
-  let anchor=null,top=0;for(const c of document.querySelectorAll('#spotGrid .spot-card')){const r=c.getBoundingClientRect();if(r.bottom>70){anchor=c.dataset.sid;top=r.top;break}}
-  try{localStorage.setItem(VK,v)}catch(_){}
-  window.renderSpots();
-  const c=anchor&&document.querySelector(`#spotGrid [data-sid="${CSS.escape(anchor)}"]`);if(c)window.scrollTo({top:window.scrollY+c.getBoundingClientRect().top-top,behavior:'instant'});
-});
+
 /* ---------- 5. photo in the spot edit dialog: applied only when 儲存 is pressed; 取消 changes nothing ---------- */
 let PEND;                                            // undefined = no change, '' = remove, data URL = new photo
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
@@ -3302,10 +3342,8 @@ const STAR=on=>`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3.5l3.2
 /* =========================================================
    1. spots: 卡片｜清單 (remembered on this phone only; nothing in the trip data changes)
    ========================================================= */
-const VK='hk-spot-view';
-try{const o=localStorage.getItem(VK);if(o!=='rows'&&o!=='card'&&o!=='sq')localStorage.setItem(VK,'card')}catch(_){}
-const mode=()=>{try{const v=localStorage.getItem(VK);return v==='rows'||v==='sq'?v:'card'}catch(_){return 'card'}};
-const ICARD='<svg class="ic6" viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="#3b2f2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="21" height="18" rx="3" fill="#fffdf7"/><rect x="6.5" y="8" width="7" height="7" rx="1.5" fill="#f4c44e"/><path d="M16 9.5h5.5M16 13h4M6.5 18.5h15"/></svg>';
+try{localStorage.removeItem('hk-spot-view')}catch(_){}
+const mode=()=>'rows';
 const LS={sort:'date',when:'all'};
 try{const s=JSON.parse(localStorage.getItem('hk-spot-list')||'{}');if(s.sort==='name'||s.sort==='date')LS.sort=s.sort}catch(_){}
 const base=()=>{const q=(state.query||'').trim().toLowerCase();
@@ -3335,9 +3373,7 @@ function rows(){
 <div class="sp7l2"><span>${esc(p.area||'未指定地區')}</span><span class="sep">｜</span><span>${esc(p.type||'')}</span><span class="sep">｜</span>${p.date?`<span class="sp7d">📅 ${esc(dayOf(p.date))}${tm}</span>`:'<span class="sp7u">未安排</span>'}</div></div>
 <button type="button" class="sp7fav" data-fav="${esc(p.id)}" aria-pressed="${fv}" aria-label="${fv?'取消收藏':'加入收藏'}：${esc(p.name)}">${STAR(fv)}</button></div>`}).join('')||'<div class="sp7empty">找不到符合的地點。</div>';
 }
-function bar(){const b=$id('spView');if(!b)return;
-  if(b.dataset.v7!=='3'){b.dataset.v7='3';b.innerHTML=`<button type="button" data-spv="card">${ICARD}<span>卡片</span></button><button type="button" data-spv="sq">${IC.grid||''}<span>方形圖片</span></button><button type="button" data-spv="rows">${IC.list||''}<span>清單</span></button>`}
-  b.querySelectorAll('[data-spv]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.spv===mode())))}
+function bar(){const b=$id('spView');if(b)b.remove()}
 const _rs=window.renderSpots;window.renderSpots=function(){const r=_rs.apply(this,arguments);try{bar();rows()}catch(e){console.error(e)}return r};
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='sp7when'||t.id==='sp7sort'){if(t.id==='sp7when')LS.when=t.value;else LS.sort=t.value;try{localStorage.setItem('hk-spot-list',JSON.stringify({sort:LS.sort}))}catch(_){}rows()}});
 /* tap a card or a row = open its edit dialog; buttons and links inside keep their own job */
@@ -3889,6 +3925,208 @@ try{hotels();if($id('ledger'))rLedger()}catch(_){}
 /* photos: checked ones right away, searching for the rest a moment later (after sync has had a chance to load) */
 setTimeout(()=>{bindChecked().then(()=>setTimeout(()=>autoFind(),3000)).catch(()=>{})},800);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{bindChecked().then(()=>autoFind()).catch(()=>{})},1500)});
+})();
+</script>
+<style id="v11-style">
+/* =====================================================================
+   v11：資訊層級整理（復古撞色保留；字級、字重、框線、顏色依重要性使用）
+   顏色用途：橘 #d85d3d＝主要操作／時間；黃 #f4c765＝目前選取；綠 #2f665b＝完成；灰藍 #9ec7c8＝交通、住宿資訊
+   ===================================================================== */
+:root{--v11-orange:var(--blue,#d85d3d);--v11-yellow:#f4c765;--v11-green:#2f665b;--v11-ice:var(--ice,#9ec7c8);--v11-donebg:#cfe5c3;
+  --t-title:22px;--t-sec:18px;--t-item:16px;--t-body:15px;--t-meta:13.5px}
+html.dark,body.dark,[data-theme="dark"]{--v11-donebg:#33473a}
+
+/* ---------- type scale: one title per page, lighter secondary text ---------- */
+.section-heading .kicker,.section-heading p{display:none!important}
+.section-heading h2{font-size:var(--t-title)!important;font-weight:800!important;line-height:1.3!important;letter-spacing:.01em}
+.section-heading h2::after{display:none!important}
+.content p,.content small,.hint2{font-weight:500}
+.hint2{font-size:var(--t-meta)!important;line-height:1.55!important;color:var(--muted)!important}
+
+/* ---------- 行程：today = date, next stop, list ---------- */
+#homeCard .hcard{padding:12px 14px!important;box-shadow:none!important;border-width:2px!important}
+#homeCard .hcard,#homeCard #sceneBox{height:auto!important;max-height:none!important}
+#homeCard .hc2{font-size:var(--t-item)!important}
+#homeCard .hc2 b,#homeCard .hc2 strong{color:var(--v11-orange);font-weight:800}
+.day-title{font-size:var(--t-sec)!important}
+.day-title h2,.day-title h3,.day-title b,.day-title strong{font-size:20px!important;font-weight:800!important}
+.trip-progress.compact{border:0!important;background:transparent!important;box-shadow:none!important;padding:4px 0!important;min-height:0!important}
+.trip-progress.compact *{font-weight:700}
+.flight-note{background:transparent!important;border:0!important;border-left:4px solid var(--v11-yellow)!important;border-radius:0!important;box-shadow:none!important;padding:6px 12px!important;font-size:var(--t-body)!important;font-weight:500!important;color:var(--ink)!important}
+
+/* stay lines: compact rows, no picture; check-in / check-out time sits here instead of in the list */
+.stay-lines{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px!important}
+.stay-lines:empty{display:none}
+.stay-lines .stl{display:block!important;border:0!important;border-left:4px solid var(--v11-ice)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:4px 0 4px 12px!important;margin:0!important}
+.stay-lines .stl .st9,.stay-lines .stl .st9s{display:none!important}
+.stay-lines .sl1{display:block;font-size:var(--t-body)!important;font-weight:500!important;line-height:1.45;min-width:0}
+.stay-lines .sl1 b{font-weight:800;overflow-wrap:anywhere}
+.stay-lines .sl1>*{vertical-align:middle;margin-left:4px}
+.stay-lines .sl1 .cpy{border:0!important;background:transparent!important;box-shadow:none!important;min-width:36px;min-height:36px;padding:0!important}
+.stay-lines .sl1 .nv{min-height:36px;display:inline-flex;align-items:center;padding:2px 10px!important;font-size:14px!important;background:var(--surface)!important;color:var(--ink)!important;border:2px solid var(--ink)!important;box-shadow:none!important;border-radius:999px!important}
+.stay-lines .sl1 .stedit{border:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;min-height:36px;padding:0 4px!important;font-size:13px!important;font-weight:600!important}
+.stay-lines .sl1 .stedit .ic6{width:18px;height:18px}
+.stay-lines .sl2{font-size:var(--t-meta)!important;color:var(--muted)}
+.v11when{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;background:transparent;border:0;padding:4px 0;min-height:36px;font:inherit;color:var(--ink);cursor:pointer;line-height:1.45}
+.v11when .v11tm{font-weight:800;color:var(--v11-orange);font-variant-numeric:tabular-nums;flex:none}
+.v11when .v11tx{font-weight:600;overflow-wrap:anywhere;min-width:0}
+.v11when small{display:block;color:var(--muted);font-weight:500;font-size:var(--t-meta)}
+.timeline .place.v11chk{display:none!important}
+body.v11reord .timeline .place.v11chk{display:flex!important}
+
+/* timeline rows: time + name + one line of detail; nav and done on the right */
+.timeline .place .tcol span{color:var(--v11-orange)!important;font-weight:800!important;text-decoration:none!important;border:0!important;font-variant-numeric:tabular-nums}
+.timeline .place .tcol small{color:var(--muted);font-weight:500}
+.timeline .place .pname{font-size:var(--t-item)!important;font-weight:700!important;line-height:1.4!important;overflow-wrap:anywhere}
+.timeline .place .pnote1{font-size:var(--t-meta)!important;font-weight:500!important;color:var(--muted)!important;line-height:1.5!important}
+.timeline .place .place-actions{display:flex;align-items:center;gap:6px;flex:none}
+.v11nv{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--surface);color:var(--ink);text-decoration:none;flex:none}
+.v11nv svg{width:22px;height:22px}
+#dayMain .timeline .place.pc{grid-template-columns:auto minmax(0,1fr) auto!important}
+@media (max-width:360px){
+  #dayMain .timeline .place .place-actions{flex-direction:column;gap:2px}
+  .time-scene-card{grid-template-columns:minmax(0,1fr)!important}
+  .time-scene-card .time-scene-copy{width:auto!important}
+}
+.v11nv:active{transform:translateY(1px)}
+
+/* ---------- 完成狀態：行程與清單同一套 ---------- */
+.timeline .place .icon-btn.done,#memoBox .icon-btn.ck{width:44px!important;height:44px!important;min-width:44px;border:0!important;background:transparent!important;box-shadow:none!important;display:inline-flex;align-items:center;justify-content:center;font-size:0!important;color:transparent!important;padding:0!important}
+.timeline .place .icon-btn.done::before{content:"";display:block;width:26px;height:26px;border:2.5px solid var(--ink);border-radius:8px;background:var(--surface);box-sizing:border-box}
+.timeline .place .icon-btn.done[aria-pressed="true"]::before{background:var(--v11-green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fffdf7' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--v11-green)}
+#memoBox .icon-btn.ck .ck7{width:26px!important;height:26px!important;border:2.5px solid var(--ink)!important;border-radius:8px!important;background:var(--surface)!important;box-shadow:none!important;box-sizing:border-box;display:block}
+#memoBox .icon-btn.ck.on .ck7,#memoBox .icon-btn.ck[aria-pressed="true"] .ck7{background:var(--v11-green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fffdf7' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat!important;border-color:var(--v11-green)!important}
+#memoBox .icon-btn.ck .ck7 svg{display:none!important}
+#memoBox .icon-btn.ck::after,#memoBox .icon-btn.ck::before,#dayMain .timeline .place .icon-btn.done::after{content:none!important;display:none!important}
+#dayMain .timeline .place.isdone,#memoBox .row.ckr.ckd,#spotList .sp7row.isdone{background:var(--v11-donebg)!important;background-image:none!important;color:var(--ink)!important;box-shadow:inset 5px 0 0 var(--v11-green)!important}
+#dayMain .timeline .place.isdone::after{display:none!important;content:none!important}
+html[data-theme="dark"] body #dayMain .timeline .place.isdone,html[data-theme="dark"] body #memoBox .row.ckr.ckd,html[data-theme="dark"] body #spotList .sp7row.isdone{background:#33473a!important;box-shadow:inset 5px 0 0 #8dbea4!important}
+html[data-theme="dark"] body #memoBox .icon-btn.ck[aria-pressed="true"] .ck7,html[data-theme="dark"] body #dayMain .timeline .place .icon-btn.done[aria-pressed="true"]::before{border-color:#8dbea4!important}
+html[data-theme="dark"] body #memoBox .row.ckd .g{color:#f1e6d0!important}
+.timeline .place.isdone .pname,.timeline .place.isdone .pnote1,#memoBox .row.ckd .g,#memoBox .row.ckd .g.dn{text-decoration:none!important;opacity:1!important;color:var(--ink)!important}
+.timeline .place.isdone .pnote1{color:var(--muted)!important}
+.timeline .place.isdone .place-title::after,#spotList .sp7row.isdone .sp7l1::after{content:"已完成";display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--v11-yellow);color:#2d302b;font-size:12px;font-weight:800;line-height:1.6;vertical-align:middle;flex:none}
+#memoBox .row .tag7{background:var(--v11-yellow)!important;color:#2d302b!important;border:0!important;border-radius:999px!important;font-size:12px!important;font-weight:800!important;padding:1px 8px!important}
+.timeline .place.isdone .place-title{flex-wrap:wrap}
+
+/* ---------- 清單：一個外框，裡面是列表 ---------- */
+#memoBox .side-card{padding:6px 14px 14px!important}
+#memoBox .side-card>h3{display:none!important}
+#memoBox .pkleft{font-size:var(--t-body)!important;font-weight:800!important;margin:10px 0 2px!important}
+#memoBox .pkh{font-size:var(--t-meta)!important;font-weight:700!important;color:var(--muted)!important;border-bottom:1.5px solid var(--line)!important;padding:14px 2px 4px!important;margin:0!important}
+#memoBox .row.ckr{border:0!important;border-bottom:1px solid rgba(45,48,43,.14)!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;margin:0!important;min-height:52px;padding:2px 2px 2px 0!important}
+#memoBox .row.ckr.ckd{padding-left:8px!important;border-radius:0!important}
+#memoBox .row .g{font-size:var(--t-item)!important;font-weight:600!important}
+#memoBox .row .ownb,#memoBox .row .trash{border:0!important;background:transparent!important;box-shadow:none!important}
+#memoBox .row .trash svg{opacity:.75}
+#memoBox .ownbar{flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;padding-bottom:2px;scrollbar-width:none}
+#memoBox .ownbar::-webkit-scrollbar{display:none}
+#memoBox .ownbar button{flex:none;min-height:44px}
+
+/* ---------- 景點：搜尋與清單是主角 ---------- */
+#view-spots:not([hidden]){display:flex;flex-direction:column;gap:10px}
+#view-spots>*{margin-top:0!important;margin-bottom:0!important}
+#view-spots>.section-heading{order:0}
+#view-spots .toolbar{display:contents!important}
+#view-spots .search-wrap{order:1}
+#view-spots #areaFilters{order:2}
+#view-spots #filters{order:3}
+#view-spots .spaddrow{order:4}
+#view-spots #sp7tools{order:5}
+#view-spots #sp7sum{display:none!important}
+#view-spots #spotList{order:6}
+#view-spots #spotGrid,#view-spots .spot-grid{display:none!important}
+#view-spots #spMg{order:8}
+#view-spots>*:not(.section-heading):not(.search-wrap):not(#areaFilters):not(#filters):not(.spaddrow):not(#sp7tools):not(#sp7sum):not(#spotList):not(#spMg):not(#spotGrid){order:7}
+#sp7tools{display:flex!important;gap:8px!important}
+#sp7tools label{flex:1 1 0;min-width:0;font-size:0!important;margin:0!important}
+#sp7tools select{width:100%;font-size:15px!important;min-height:44px}
+#spotList .sp7row{border-radius:0!important;border:0!important;border-bottom:1px solid rgba(45,48,43,.14)!important;box-shadow:none!important;margin:0!important;padding:10px 4px!important;gap:12px!important;align-items:center}
+#spotList{border:2px solid var(--ink);border-radius:18px;background:var(--surface);padding:4px 10px;box-shadow:3px 3px 0 var(--ink)}
+#spotList .sp7row:last-child{border-bottom:0!important}
+#spotList .sp7n{font-size:var(--t-item)!important;font-weight:700!important;line-height:1.4}
+#spotList .sp7l2{font-size:var(--t-meta)!important;font-weight:500!important;color:var(--muted)!important;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;white-space:normal!important}
+#spotList .sp7l2 .sep{display:none}
+#spotList .sp7l2>span+span:not(.sep)::before{content:"・";margin-right:4px;color:var(--muted)}
+#spotList .sp7l2 .sp7d,#spotList .sp7l2 .sp7u{flex-basis:100%}
+#spotList .sp7l2 .sp7d::before,#spotList .sp7l2 .sp7u::before{content:none!important}
+#spotList .sp7d{background:transparent!important;border:0!important;padding:0!important;color:var(--v11-orange)!important;font-weight:700!important;box-shadow:none!important}
+#spotList .sp7n{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block;overflow-wrap:anywhere}
+#spotList .sp7m{min-width:0;flex:1}
+#spotList .sp7l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#spotList .sp7fav{border:0!important;background:transparent!important;box-shadow:none!important;width:44px;height:44px;flex:none}
+#spotList .v11nv{width:44px;height:44px}
+
+/* ---------- 記帳：總支出 → 誰付給誰 → 每人分攤 ---------- */
+#ledger .lg7{display:flex!important;flex-direction:column;align-items:stretch;gap:6px;text-align:left!important;padding:16px 18px!important}
+#ledger .lg7 .lg7k{order:0;font-size:var(--t-meta)!important;font-weight:700!important;color:var(--muted)!important;text-align:left!important}
+#ledger .lg7 .lg7tot{order:1;font-size:34px!important;font-weight:800!important;line-height:1.15!important;text-align:left!important;font-variant-numeric:tabular-nums}
+#ledger .lg7 .l10res{order:2;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin:6px 0 0!important;padding:12px 14px!important;border:2px solid var(--ink)!important;border-radius:14px!important;background:var(--v11-yellow)!important;box-shadow:none!important}
+#ledger .lg7 .l10res .sumres{font-size:var(--t-item)!important;font-weight:800!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;text-align:left!important;min-width:0;overflow-wrap:anywhere}
+#ledger .lg7 .l10res .sumamt{font-size:24px!important;font-weight:800!important;font-variant-numeric:tabular-nums}
+#ledger .lg7 .l10res .sumamt:empty{display:none}
+#ledger .lg7 .l10share{order:3;border:0!important;padding:0!important;margin:2px 0 0!important}
+#ledger .lg7 .l10share .l10row{display:flex;justify-content:space-between;gap:8px;font-size:var(--t-body)!important;color:var(--muted)!important;font-weight:500!important;border:0!important;padding:0!important}
+#ledger .lg7 .l10share .l10row b{font-weight:700!important;color:var(--ink)!important}
+#ledger .lg7 .pendn{order:4;border:0!important;background:transparent!important;padding:0!important;font-size:var(--t-meta)!important;font-weight:500!important;color:var(--muted)!important}
+#ledger .lg7 hr,#ledger .lg7 .l10line{display:none!important}
+#ledger .lg7add{margin:14px 0!important}
+#ledger .xlist .xhead [data-xlsx]{display:none!important}
+#ledger .xlist .xhead h3{font-size:var(--t-sec)!important;font-weight:800!important}
+#ledger .xr .xi{font-size:20px!important;width:28px!important;height:28px!important;flex:none;border:0!important;background:transparent!important}
+#ledger .xr .xm b{font-size:var(--t-item)!important;font-weight:700!important;line-height:1.4}
+#ledger .xr .xm small{font-size:var(--t-meta)!important;font-weight:500!important;color:var(--muted)!important}
+#ledger .xr .xa{font-size:var(--t-item)!important;font-weight:800!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- 共用：少一層框、陰影只留給主要按鈕 ---------- */
+.side-card .side-card{border:0!important;box-shadow:none!important;padding:0!important;background:transparent!important}
+.content .filter:not(.on):not([aria-pressed="true"]){box-shadow:none!important}
+.content .filter.on,.content .filter[aria-pressed="true"]{box-shadow:2px 2px 0 var(--ink)!important}
+.content .filter{font-weight:600!important}
+.content .filter.on,.content .filter[aria-pressed="true"]{font-weight:800!important}
+</style>
+<script id="v11-script">
+/* v11：行程導航按鈕、入住／退房移到住宿區、景點清單導航 */
+(function(){
+const $id=id=>document.getElementById(id);
+const esc2=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NAVSVG='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.8 20 20.6l-8-3.7-8 3.7Z" fill="#d85d3d" stroke="#2d302b"/></svg>';
+const navOf=p=>{try{return window.__navOf?window.__navOf(p):''}catch(_){return''}};
+const cleanName=n=>String(n||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();
+/* 入住／退房 entries: shown with the stay, not as rows of their own (data stays as it is) */
+const isChk=p=>!!p&&p.type==='交通'&&/入住|退房/.test(p.name||'')&&!/地鐵|JR|巴士|電車|列車|搭|→|往/.test(p.name||'');
+window.__isChk=isChk;
+function navA(p,cls){const h=navOf(p);return h?`<a class="v11nv ${cls||''}" href="${esc2(h)}" target="_blank" rel="noopener" aria-label="導航：${esc2(cleanName(p.name))}">${NAVSVG}</a>`:''}
+function timeline(){
+  const tl=document.querySelector('#dayMain .timeline');if(!tl)return;
+  const A=ALL(),by=new Map(A.map(p=>[String(p.id),p]));const chk=[];
+  tl.querySelectorAll('.place[data-pid]').forEach(el=>{const p=by.get(el.dataset.pid);if(!p)return;
+    const act=el.querySelector('.place-actions');
+    if(act){const h=navOf(p),a=act.querySelector('.v11nv');
+      if(h&&!a)act.insertAdjacentHTML('afterbegin',navA(p));
+      else if(h&&a&&a.getAttribute('href')!==h)a.setAttribute('href',h);
+      else if(!h&&a)a.remove()}
+    const c=isChk(p);el.classList.toggle('v11chk',c);if(c)chk.push({p,el})});
+  const sl=document.querySelector('#dayMain .stay-lines');if(!sl)return;
+  const key=chk.map(({p,el})=>p.id+'@'+((el.querySelector('.tcol span')||{}).textContent||'')+'@'+p.name+'@'+(p.note||'')).join('|');
+  if(sl.dataset.v11===key&&(!chk.length||sl.querySelector('.v11when')))return;
+  sl.querySelectorAll('.v11when,.stl.v11only').forEach(x=>x.remove());sl.dataset.v11=key;
+  chk.forEach(({p,el})=>{const out=/退房/.test(p.name),tm=((el.querySelector('.tcol span')||{}).textContent||p.tm||'').replace(/🔒/g,'').trim();
+    const html=`<button type="button" class="v11when" data-ed11="${esc2(p.id)}" aria-label="${esc2(cleanName(p.name))}，點一下修改時間或備註"><span class="v11tm">${esc2(tm||'—')}</span><span class="v11tx">${esc2(cleanName(p.name))}${p.note?`<small>${esc2(p.note)}</small>`:''}</span></button>`;
+    const host=[...sl.querySelectorAll('.stl:not(.v11only)')].find(s=>((s.querySelector('.sl1')||{}).textContent||'').includes(out?'退房':'入住'));
+    if(host)host.insertAdjacentHTML('beforeend',html);
+    else sl.insertAdjacentHTML('beforeend',`<div class="stl v11only">${html}</div>`)});
+}
+function spots(){
+  const L=$id('spotList');if(!L)return;const A=ALL(),by=new Map(A.map(p=>[String(p.id),p]));
+  L.querySelectorAll('[data-sprow]').forEach(r=>{const p=by.get(r.dataset.sprow);if(!p||r.querySelector('.v11nv'))return;const a=navA(p);if(!a)return;
+    const f=r.querySelector('.sp7fav');if(f)f.insertAdjacentHTML('beforebegin',a);else r.insertAdjacentHTML('beforeend',a)});
+}
+function reord(){document.body.classList.toggle('v11reord',!!document.querySelector('[data-reord][aria-pressed="true"]'))}
+let q=0;const run=()=>{q=0;try{timeline()}catch(e){console.error(e)}try{spots()}catch(e){console.error(e)}try{reord()}catch(_){}};
+new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+run();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ed11]');if(!b)return;e.preventDefault();e.stopPropagation();try{openEd(b.dataset.ed11)}catch(_){}},true);
 })();
 </script>
 <style id="sync-v2-style">
