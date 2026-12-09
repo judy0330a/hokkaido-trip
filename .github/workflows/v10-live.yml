@@ -23,6 +23,7 @@ jobs:
       - name: 實際操作（${{ matrix.engine }}）
         env:
           ENGINE: ${{ matrix.engine }}
+          REAL_COMMONS: '1'
           SITE: ${{ github.event.inputs.site == 'staging' && 'https://hokkaido-trip-staging.web.app/' || 'https://hokkaido-trip-dev.web.app/' }}
         run: |
           node tests/v10/v10-test.js shots-${{ matrix.engine }} | tee out.txt

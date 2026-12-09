@@ -26,7 +26,7 @@ function commons(route) {
   return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages } }) });
 }
 async function ctxFor(br, w, z = 1, keepState) {
-  const c = await br.newContext({ viewport: { width: Math.round(w / z), height: Math.round(844 / z) }, deviceScaleFactor: z, isMobile: ENGINE !== 'firefox', hasTouch: true, storageState: keepState });
+  const c = await br.newContext({ viewport: { width: Math.round(w / z), height: Math.round(844 / z) }, deviceScaleFactor: z, serviceWorkers: 'block', isMobile: ENGINE !== 'firefox', hasTouch: true, storageState: keepState });
   await c.route('https://commons.wikimedia.org/**', commons);
   await c.route('https://upload.wikimedia.org/**', r => r.fulfill({ status: 200, contentType: 'image/webp', body: FAKE_IMG }));
   return c;
@@ -114,6 +114,13 @@ async function overflow(p) {
   ok('A12 新增景點：名稱相同但不在北海道的照片不採用，維持插圖', !!(a2 && !a2.img));
   await p.click('#tab-spots'); await p.waitForTimeout(500);
   await shot(p, 'A-spots-after-add');
+  if (process.env.REAL_COMMONS) { // the real Wikimedia Commons (only reachable from GitHub's servers): a real place must be found, with licence + author
+    const c3 = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true }); const p3 = await open(c3);
+    await p3.click('#tab-plan'); await p3.click('[data-add]'); await p3.waitForTimeout(500); await p3.fill('#f_name', '札幌市時計台'); await p3.click('#dlg [data-save]');
+    let a3 = null; for (let i = 0; i < 30 && !(a3 && a3.img); i++) { await p3.waitForTimeout(1000); a3 = ((await LS(p3)).add || []).find(x => x.name === '札幌市時計台'); }
+    ok('A13 真實 Wikimedia Commons：新增「札幌市時計台」自動找到並儲存正確照片（含作者、授權、來源）', !!(a3 && a3.img && /時計台|clock.?tower/i.test(a3.img.title) && a3.img.lic && a3.img.author && /commons\.wikimedia\.org/.test(a3.img.src)), a3 && a3.img ? `${a3.img.title}｜${a3.img.author}｜${a3.img.lic}` : '沒有照片');
+    await p3.click('#tab-spots'); await p3.waitForTimeout(1500); await shot(p3, 'A13-real-commons'); await c3.close();
+  }
   // ---------- B. tap to edit, three views ----------
   ok('B1 景點卡片沒有獨立的鉛筆按鈕', (await p.$$eval('#spotGrid .spot-card .edbtn', a => a.filter(e => e.offsetParent).length)) === 0);
   for (const v of ['card', 'sq', 'rows']) {

@@ -3776,7 +3776,7 @@ async function findPhoto(p){
 let RUN=false;
 async function autoFind(only){if(RUN||(typeof navigator!=='undefined'&&navigator.onLine===false))return;RUN=true;
   try{if(!snap())return;const D=await getDef(),T=tried();
-    const L=ALL().filter(p=>!isT(p)&&!hasPic(p)&&!p.noimg&&(!only||p.id===only)&&T[p.id]!==cleanN(p.name)&&!(sameBase(p)&&(D[p.id]||NONE.has(p.id))));
+    const L=ALL().filter(p=>!String(p.id).startsWith('x')&&!isT(p)&&!hasPic(p)&&!p.noimg&&(!only||p.id===only)&&T[p.id]!==cleanN(p.name)&&!(sameBase(p)&&(D[p.id]||NONE.has(p.id))));
     for(const p of L.slice(0,8)){let got=null;
       try{got=await findPhoto(p)}catch(e){break}                           // offline / blocked: try again next time
       markTried(p);
