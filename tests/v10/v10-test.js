@@ -4,7 +4,8 @@
 // Wikimedia Commons is replaced by a local fake (this sandbox cannot reach it): the fake returns one file that
 // names the place and Hokkaido, and one that does not – only the first may be taken.
 'use strict';
-const { chromium } = require('playwright');
+const pw = require('playwright');
+const ENGINE = process.env.ENGINE || 'chromium';                 // chromium = Android Chrome, webkit = iPhone Safari
 const fs = require('fs'), path = require('path');
 const URL0 = process.env.SITE || 'http://localhost:8765/index.html';
 const OUT = process.argv[2] || 'v10-shots';
@@ -25,7 +26,7 @@ function commons(route) {
   return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages } }) });
 }
 async function ctxFor(br, w, z = 1, keepState) {
-  const c = await br.newContext({ viewport: { width: Math.round(w / z), height: Math.round(844 / z) }, deviceScaleFactor: z, isMobile: true, hasTouch: true, storageState: keepState });
+  const c = await br.newContext({ viewport: { width: Math.round(w / z), height: Math.round(844 / z) }, deviceScaleFactor: z, isMobile: ENGINE !== 'firefox', hasTouch: true, storageState: keepState });
   await c.route('https://commons.wikimedia.org/**', commons);
   await c.route('https://upload.wikimedia.org/**', r => r.fulfill({ status: 200, contentType: 'image/webp', body: FAKE_IMG }));
   return c;
@@ -53,7 +54,7 @@ async function overflow(p) {
   });
 }
 (async () => {
-  const br = await chromium.launch();
+  const br = await pw[ENGINE].launch();
   // ---------- A. photos ----------
   let c = await ctxFor(br, 390), p = await open(c);
   await p.waitForTimeout(1500);
