@@ -1,0 +1,30 @@
+# 住宿照片第三次搜尋：在 GitHub 的伺服器上搜尋 Wikimedia Commons（開發環境連不到 Commons）。
+# 只存候選小預覽圖與來源授權資料給人工確認；不會部署任何網站，也不會改網站資料。
+name: 住宿照片搜尋 (hotel images)
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/hotel-images.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: hotel-images, cancel-in-progress: false }
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 搜尋飯店照片候選
+        run: HOTEL3=1 node scripts/find-images.js img/_hotel_review
+      - name: 提交結果回工作分支
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A img/_hotel_review
+          git diff --cached --quiet && { echo "沒有變更"; exit 0; }
+          git commit -m "Hotel images: candidates for review"
+          git pull --rebase origin ${GITHUB_REF_NAME} || true
+          git push origin HEAD:${GITHUB_REF_NAME}

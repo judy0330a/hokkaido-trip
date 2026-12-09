@@ -53,8 +53,15 @@ const Q = {
     30: { q: ['えびそば一幻', 'Ebisoba Ichigen', '一幻 ラーメン', 'Ichigen ramen Sapporo', 'きくよ食堂', 'Kikuyo shokudo'], must: /一幻|ichigen|きくよ|kikuyo/i },
     h1: { q: ['Via Inn', 'Via Inn Sapporo', 'ヴィアイン', 'Via Inn Prime'], must: /via.?inn|ヴィアイン/i },
   } : {}),
+  // third search (2026-12-09), hotels only: full official names in Japanese / English; the file must name the hotel AND its city
+  ...(process.env.HOTEL3 ? {
+    1: { q: ['グリッズプレミアムホテル小樽', 'GRIDS PREMIUM HOTEL OTARU', 'Grids Premium Hotel Otaru'], must: /(grids|グリッズ)[\s\S]*(otaru|小樽)|(otaru|小樽)[\s\S]*(grids|グリッズ)/i },
+    h1: { q: ['ヴィアイン札幌大通', 'Via Inn Sapporo Odori', 'ヴィアイン 札幌', 'Via Inn Sapporo'], must: /(via.?inn|ヴィアイン)[\s\S]*(sapporo|札幌)|(sapporo|札幌)[\s\S]*(via.?inn|ヴィアイン)/i },
+    26: { q: ['乃の風リゾート', '洞爺 乃の風', 'Toya Nonokaze Resort', 'Lake Toya Nonokaze'], must: /乃の風|nonokaze/i },
+    29: { q: ['ソラリア西鉄ホテル札幌', 'Solaria Nishitetsu Hotel Sapporo', '西鉄ホテル 札幌', 'Solaria Sapporo'], must: /(solaria|ソラリア|西鉄|nishitetsu)[\s\S]*(sapporo|札幌)|(sapporo|札幌)[\s\S]*(solaria|ソラリア|西鉄|nishitetsu)/i },
+  } : {}),
 };
-const ONLY = process.env.WIDE ? (process.env.ONLY || '1,3,17,21,26,27,29,30,h1').split(',') : null;
+const ONLY = process.env.HOTEL3 ? ['1', 'h1', '26', '29'] : process.env.WIDE ? (process.env.ONLY || '1,3,17,21,26,27,29,30,h1').split(',') : null;
 const OKLIC = /^(cc0|public domain|pd|cc by(-sa)? ?\d(\.\d)?( [a-z]+)?|cc by(-sa)?)$/i;
 const BAD = /map|logo|diagram|drawing|illustration|svg|plan|poster|ticket|stamp|seal|coat of arms|bus stop sign|timetable|watermark|ai[- ]generated/i;
 const strip = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -76,7 +83,7 @@ async function api(params) {
         const desc = strip(m.ImageDescription && m.ImageDescription.value), text = [pg.title, desc, cats.join(' ')].join(' ');
         const why = [];
         if (!/jpeg|png|webp/.test(ii.mime)) why.push('不是照片格式');
-        if (ii.width < (process.env.WIDE ? 640 : 1000)) why.push('解析度不足 ' + ii.width);
+        if (ii.width < (process.env.WIDE || process.env.HOTEL3 ? 640 : 1000)) why.push('解析度不足 ' + ii.width);
         if (!OKLIC.test(lic)) why.push('授權不允許：' + lic);
         if (!q.must.test(text)) why.push('檔名／分類／說明沒有這個地點的名稱');
         if (BAD.test(pg.title + ' ' + cats.join(' '))) why.push('疑似地圖／插圖／標誌');
@@ -85,7 +92,7 @@ async function api(params) {
       }
       await new Promise(z => setTimeout(z, 1500));
     }
-    const ok = [...seen.values()].filter(c => c.ok).sort((a, b) => b.winter - a.winter || b.w - a.w).slice(0, process.env.WIDE ? 10 : 6);
+    const ok = [...seen.values()].filter(c => c.ok).sort((a, b) => b.winter - a.winter || b.w - a.w).slice(0, process.env.WIDE || process.env.HOTEL3 ? 10 : 6);
     all[id] = { found: seen.size, ok: ok.length, cands: ok, near: [...seen.values()].filter(c => !c.ok && !c.why.includes('檔名／分類／說明沒有這個地點的名稱')).slice(0, 8).map(c => ({ title: c.title, page: c.page, why: c.why })) };
     for (const [k, c] of ok.entries()) {
       for (let i = 0; i < 5 && !c.file; i++) {
