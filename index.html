@@ -3617,6 +3617,280 @@ loadDef().then(()=>{document.querySelectorAll('[data-st9]').forEach(c=>{c.remove
 })();
 </script>
 
+<style id="v10-style">
+/* v10 (2026-12-09): fewer steps, clearer states, calmer screen. Same ink outlines, 3D buttons, warm fills, rounded font. */
+/* ---- spots: tap a card / row to edit; no separate pencil ---- */
+#spotGrid .edbtn[data-ed]{display:none!important}
+#spotGrid .spot-card h3,.sp7n,.timeline .pname,.stl .sl1 b{overflow-wrap:anywhere;word-break:normal}
+#spotGrid.splist .spot-card .spot-top{flex-wrap:wrap}
+/* ---- day plan: tap an item to edit (the extra 展開 → 編輯 step is gone) ---- */
+.timeline .place.pc{cursor:pointer}
+.timeline .place.pc .pdet{display:none!important}
+.timeline .pnote1{color:#6f6a60;font-size:13px}
+.timeline .place .tcol span{white-space:nowrap}
+/* hotel line: tap it to edit; no duplicate 編輯 / ＋地址 buttons */
+.stl{cursor:pointer}
+.stl .stedit,.stl .sl2>button[data-saddr]{display:none!important}
+.stl .sl2.v10empty{display:none!important}
+.stl .sl1{flex-wrap:wrap;row-gap:6px}
+.stl .st9s{aspect-ratio:3/1!important;height:auto!important;max-height:130px}
+/* ---- spot edit dialog: one column in the order people fill it in ---- */
+#dlg[data-k="ed"] .ph9{margin:12px 0 4px}
+#dlg[data-k="ed"] .ph9big{width:min(100%,240px);margin:0 auto;box-shadow:2px 2px 0 var(--ink)}
+#dlg[data-k="ed"] .ph9cr{text-align:center;font-size:11.5px}
+#dlg[data-k="ed"] .ph9b{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+#dlg[data-k="ed"] #f_map{display:none!important}
+#dlg .v10map{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+#dlg .v10map>*{flex:1 1 140px;min-height:44px;display:flex!important;align-items:center;justify-content:center;gap:4px;text-decoration:none;font-weight:800;font-size:14px;text-align:center;line-height:1.3;padding:6px 10px}
+#dlg[data-k="ed"] .ex3{display:flex;gap:10px;margin:14px 0 0!important;padding:10px 0 12px!important}
+#dlg[data-k="ed"] .ex3>button{flex:1;min-height:48px;white-space:normal}
+#dlg .v10del{margin:26px 0 4px;padding-top:12px;border-top:2px dashed #cfc6b4;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#dlg .v10del .delrow{margin:0!important;padding:0!important;border:0!important}
+#dlg .v10del .v10pdel{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:6px 12px;border:1.5px solid #b23a1e!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:#b23a1e!important;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+#dlg label,#dlg .qlab{overflow-wrap:anywhere}
+/* ---- ledger: one overview card → ＋ 記一筆 → list ---- */
+#ledger .sumc.lg7{padding:16px 16px 14px!important}
+#ledger .l10jp{display:block;font-size:12.5px;color:#6f6a60;margin-top:-2px}
+#ledger .l10share{margin:12px 0 0;padding-top:10px;border-top:2px dashed #d8cfbd;display:grid;gap:4px}
+#ledger .l10row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;text-align:left}
+#ledger .l10row span{color:#5d6157;font-weight:700;min-width:0;overflow-wrap:anywhere}
+#ledger .l10row b{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ledger .l10res{margin-top:12px;background:#f4c44e;border:2px solid var(--ink);border-radius:14px;padding:8px 10px;text-align:center;box-shadow:2px 2px 0 var(--ink)}
+#ledger .l10res .sumres{font-size:15px;font-weight:800;overflow-wrap:anywhere}
+#ledger .l10res .sumamt{font-size:24px;font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}
+#ledger .l10res .sumamt .yen{display:block;font-size:12.5px;font-weight:700}
+#ledger .sumc .pendn{margin:10px 0 0!important;font-size:13px;line-height:1.5;text-align:left;background:#fff7dc;border:1.5px dashed var(--ink);border-radius:12px;padding:6px 10px}
+#ledger .xlist .xrow7{border-bottom:1.5px dashed #e3dccd}
+#ledger .xlist .xr{cursor:pointer;gap:10px;padding:10px 2px}
+#ledger .xlist .xm{min-width:0}
+#ledger .xlist .xm b{font-size:15.5px;line-height:1.35}
+#ledger .xlist .xm small{font-size:12.5px;color:#5d6157;margin-top:2px}
+#ledger .xlist .xa{font-size:16px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+#ledger .xlist .xtot.v10hide{display:none}
+#ledger .xhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+/* ---- checklists: done = green row, ✓ box, yellow 已完成 tag (not just a strike-through) ---- */
+#memoBox .row.ckr{gap:8px;min-height:56px}
+#memoBox .row.ckr .icon-btn.ck{border:0!important;box-shadow:none!important;background:transparent!important;width:44px!important;height:44px!important;padding:0!important}
+#memoBox .row.ckr .ck7{width:28px;height:28px;border-radius:8px 9px 7px 10px}
+#memoBox .row.ckr .g{min-width:0;overflow-wrap:anywhere;font-size:15.5px}
+#memoBox .row.ckr.ckd{background:#cfe5c3!important;border-color:var(--ink)!important;box-shadow:inset 6px 0 0 #2f665b,2px 2px 0 var(--ink)!important;padding-left:14px!important}
+#memoBox .row.ckr.ckd .ck7{background:#2f665b!important;border-color:var(--ink)!important}
+#memoBox .row.ckr.ckd .ck7 svg path{stroke:#fff!important}
+#memoBox .row.ckr.ckd .g{color:#1f2a22!important;font-weight:800}
+#memoBox .row.ckr .tag7{background:#f4c44e!important;color:#2d302b!important;border:1.5px solid var(--ink)!important;font-size:12px}
+#memoBox .row .icon-btn.ownb,#memoBox .row .icon-btn.trash{box-shadow:none!important;border-width:1.5px!important;background:transparent!important}
+html[data-theme="dark"] #memoBox .row.ckr.ckd{background:#2f6657!important}
+html[data-theme="dark"] #memoBox .row.ckr.ckd .g{color:#f7efdc!important}
+/* ---- calmer screen: secondary controls lose the heavy shadow; main cards and main buttons keep it ---- */
+.timeline .place .icon-btn.done{box-shadow:1.5px 1.5px 0 var(--ink)!important}
+.spot-card .badge,.sp7l2 .sp7d{box-shadow:none!important}
+#spotGrid .spot-card .icon-btn.done{box-shadow:1.5px 1.5px 0 var(--ink)!important}
+.cute .sf:nth-child(n+5){display:none}
+/* ---- words never leave their box ---- */
+button,.filter,.chip,.badge,.nv{max-width:100%}
+.filter,.seg button,.pkc button,.dchips button,.ownbar button{overflow-wrap:anywhere}
+.date-btn{white-space:nowrap}
+.place-title,.pname,.stl .sl1,.sp7l2,.xm b,.g{overflow-wrap:anywhere}
+textarea,#memo,#dmemo{max-width:100%;box-sizing:border-box}
+.toolbar>.filter-group,#areaFilters{min-width:0;max-width:100%}
+#dlg .r2{display:flex!important;flex-wrap:wrap;gap:8px 10px}
+#dlg .r2>div{flex:1 1 150px;min-width:0}
+#dlg .tpick{display:flex;align-items:center;gap:4px}
+#dlg .tpick select{flex:1;min-width:64px}
+#dlg .seg.tseg{flex-wrap:wrap}
+#dlg .seg.tseg button{flex:1 1 64px;min-width:0}
+#memoBox .ownbar{flex-wrap:wrap}
+#memoBox .ownbar button{min-width:0}
+#memoBox .row .icon-btn.ownb{width:auto!important;min-width:44px!important;height:44px!important;padding:0 4px!important}
+#memoBox .row .icon-btn.ownb img{width:20px!important;height:20px!important}
+#memoBox .row .icon-btn.trash{width:44px!important;min-width:44px!important;height:44px!important}
+#memoBox .row.ckr{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto auto;column-gap:8px;row-gap:2px;align-items:center}
+#memoBox .row.ckr>.ck{grid-column:1;grid-row:1/span 2}
+#memoBox .row.ckr>.g{grid-column:2;grid-row:1/span 2;align-self:center}
+#memoBox .row.ckr.ckd>.g{grid-row:1;align-self:end}
+#memoBox .row.ckr>.tag7{grid-column:2;grid-row:2;justify-self:start;align-self:start;margin:0!important}
+#memoBox .row.ckr>.ownb{grid-column:3;grid-row:1/span 2}
+#memoBox .row.ckr>.trash{grid-column:4;grid-row:1/span 2}
+</style>
+<script id="v10-script">
+(function(){
+const $id=id=>document.getElementById(id);
+const dl=$id('dlg');
+const isT=p=>!!p&&p.type==='交通';
+const cleanN=s=>String(s||'').replace(/[\u{1F000}-\u{1FFFF}☀-➿️‍]/gu,'').replace(/\s+/g,' ').trim();
+const hasPic=p=>!!(p&&(p.img||p.pic));
+const rf=()=>{try{refresh()}catch(_){}};
+/** change one spot's own record (base spots: M.ed[id], added spots: M.add[i]); returns false if the spot is gone */
+function patch(id,fn){id=String(id);
+  if(id[0]==='n'){const i=M.add.findIndex(x=>x.id===id);if(i<0)return false;M.add[i]=fn({...M.add[i]});return true}
+  if(!ALL().some(p=>p.id===id))return false;M.ed[id]=fn({...(M.ed[id]||{})});return true}
+
+/* =========================================================
+   1. spot photos, matched automatically by spot ID
+   - img/spots.json: photos a person checked one by one (right place, free licence, not AI) → bound to that spot and saved
+   - spots without a checked photo (new ones): search Wikimedia Commons once; a photo is taken only when its file
+     names the place AND Hokkaido, has a free licence and is a real photo; otherwise the illustration stays
+   - a deleted photo is marked noimg: nothing is fetched again for that spot
+   ========================================================= */
+let DEFP=null;
+const getDef=()=>DEFP||(DEFP=fetch('img/spots.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})));
+const NONE=new Set(['1','3','21','26','27','29']);           // searched by a person: no correct free photo exists
+const sameBase=p=>/^\d+$/.test(p.id)&&SPOTS[+p.id]&&cleanN(SPOTS[+p.id].name)===cleanN(p.name);
+const keep=d=>({t:d.t,l:d.l||d.t,src:d.src,title:d.title,author:d.author,lic:d.lic,licUrl:d.licUrl,from:d.from||'Wikimedia Commons',kind:'photo',ai:false,auto:1});
+/* before the first automatic write on this phone, keep a copy of the trip data as it was (the rescue page lists it);
+   if the copy cannot be kept (storage full), nothing is written automatically */
+const BK10='hk-backup-pre-v10';
+function snap(){try{if(localStorage.getItem(BK10))return true;localStorage.setItem(BK10,JSON.stringify({t:new Date().toISOString(),M,favorites:state.favorites,done:state.done}));return true}catch(_){return false}}
+/* checked photos are shown by spot ID straight from img/spots.json: nothing is written into the trip data,
+   so the other phone, the cloud copy and every backup stay exactly as they were */
+let DEFS=null;
+const _io=window.__imgOf;
+window.__imgOf=function(p){const r=_io?_io(p):null;if(r||!p||p.noimg||isT(p)||!DEFS)return r;
+  const d=DEFS[p.id];return d&&d.t&&!d.ai&&d.kind==='photo'&&sameBase(p)?keep(d):null};
+async function bindChecked(){const first=!DEFS;DEFS=await getDef();if(first){rf();try{if($id('ledger'))rLedger()}catch(_){}}return Object.keys(DEFS).length}
+const TK='hk-img-try';
+const tried=()=>{try{return JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(_){return {}}};
+const markTried=p=>{const t=tried();t[p.id]=cleanN(p.name);try{localStorage.setItem(TK,JSON.stringify(t))}catch(_){}};
+const HK=/hokkaid|北海道|sapporo|札幌|otaru|小樽|jozankei|定山渓|定山溪|toya|洞爺|chitose|千歳|千歲|asahikawa|旭川|niseko|ニセコ|hakodate|函館|furano|富良野|biei|美瑛|noboribetsu|登別|登別|yoichi|余市|shikotsu|支笏/i;
+const LIC=/^(cc0|public domain|pd|cc by(-sa)?( \d(\.\d)?)?( [a-z]+)?)$/i;
+const BAD=/\bmap\b|地図|logo|diagram|drawing|illustration|\.svg|poster|ticket|stamp|seal|coat of arms|timetable|watermark|ai[- ]generated|generated (by|with) ai|midjourney|stable diffusion|dall-e|chatgpt|render/i;
+const strip=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const norm=s=>String(s||'').toLowerCase().replace(/[\s\-_・·.,'’"()（）「」『』]/g,'');
+async function findPhoto(p){
+  const nm=cleanN(p.name).replace(/[（(].*?[）)]/g,'').replace(/^[：:]+|[：:]+$/g,'').trim(),key=norm(nm);
+  if(key.length<2)return null;
+  const u='https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrsearch:nm+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'20',prop:'imageinfo|categories',iiprop:'url|size|mime|extmetadata',iiurlwidth:'480',cllimit:'50',clshow:'!hidden'});
+  const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
+  const pages=((j.query&&j.query.pages)||[]).slice().sort((a,b)=>(a.index||0)-(b.index||0));
+  for(const pg of pages){const ii=pg.imageinfo&&pg.imageinfo[0];if(!ii||!ii.thumburl)continue;
+    const m=ii.extmetadata||{},lic=strip(m.LicenseShortName&&m.LicenseShortName.value),cats=(pg.categories||[]).map(c=>String(c.title||'').replace(/^Category:/,'')).join(' ');
+    const desc=strip(m.ImageDescription&&m.ImageDescription.value),text=[pg.title,desc,cats].join(' ');
+    if(!/jpeg|webp/.test(ii.mime||'')||(ii.width||0)<800||!LIC.test(lic))continue;
+    if(BAD.test(pg.title+' '+cats))continue;
+    if(!norm(text).includes(key))continue;                                  // the file must name this place
+    if(!HK.test(text)&&!(p.area&&text.includes(p.area)))continue;           // …and be in Hokkaido
+    const t=ii.thumburl,l=ii.width>960&&/\/\d+px-/.test(t)?t.replace(/\/\d+px-/,'/960px-'):t;
+    if(!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(t))continue;
+    return {t,l,src:ii.descriptionurl,title:String(pg.title).replace(/^File:/,''),author:strip(m.Artist&&m.Artist.value).slice(0,120)||'作者不詳',lic,licUrl:strip(m.LicenseUrl&&m.LicenseUrl.value),from:'Wikimedia Commons',kind:'photo',ai:false,auto:2}}
+  return null}
+let RUN=false;
+async function autoFind(only){if(RUN||(typeof navigator!=='undefined'&&navigator.onLine===false))return;RUN=true;
+  try{if(!snap())return;const D=await getDef(),T=tried();
+    const L=ALL().filter(p=>!isT(p)&&!hasPic(p)&&!p.noimg&&(!only||p.id===only)&&T[p.id]!==cleanN(p.name)&&!(sameBase(p)&&(D[p.id]||NONE.has(p.id))));
+    for(const p of L.slice(0,8)){let got=null;
+      try{got=await findPhoto(p)}catch(e){break}                           // offline / blocked: try again next time
+      markTried(p);
+      const now=ALL().find(x=>x.id===p.id);
+      if(!got||!now||hasPic(now)||now.noimg||cleanN(now.name)!==cleanN(p.name))continue;
+      if(patch(p.id,o=>{o.img=got;delete o.noimg;return o})){sv();rf()}}
+  }finally{RUN=false}}
+window.__v10img={bindChecked,autoFind,findPhoto};
+/* the choice made in the dialog: 'del' = photo deleted (stays the illustration), 'set' = a photo was picked / uploaded */
+let PH;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ph9="del"],[data-ph9pick]');if(t)PH=t.matches('[data-ph9="del"]')?'del':'set'},true);
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='phIn9'&&e.target.files&&e.target.files.length)PH='set'},true);
+
+/* =========================================================
+   2. spot edit dialog: fields in fill-in order, one map link, delete kept away from 儲存
+   ========================================================= */
+const mapQ=()=>{const v=s=>(($id(s)||{}).value||'').trim(),m=v('f_map');
+  if(/^https?:\/\//i.test(m))return m;
+  const q=m||[cleanN(v('f_name')),v('f_area'),'北海道'].filter(Boolean).join(' ');
+  return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)};
+function grp(el){if(!el)return [];const lb=el.previousElementSibling;return lb&&lb.tagName==='LABEL'?[lb,el]:[el]}
+function tidy(){if(!dl||dl.dataset.k!=='ed'||!$id('f_name')||dl.querySelector('.v10map'))return;
+  const head=dl.querySelector('.edh')||dl.firstElementChild;
+  const seq=[];
+  seq.push(...grp($id('f_name')));
+  const r2=$id('f_date')&&$id('f_date').closest('.r2');if(r2)seq.push(r2);else{seq.push(...grp($id('f_date')))}
+  seq.push(...grp($id('f_area')));
+  const ts=$id('f_tseg');if(ts){const lb=ts.previousElementSibling;if(lb&&lb.tagName==='LABEL')seq.push(lb);seq.push(ts);let n=ts.nextElementSibling;while(n&&(n.matches('.tnew,input[type=hidden]'))){seq.push(n);n=n.nextElementSibling}}
+  else seq.push(...grp($id('f_type')));
+  seq.push(...grp($id('f_tr7')||$id('f_tr')));
+  seq.push(...grp($id('f_note')));
+  const ph=dl.querySelector('.ph9');if(ph)seq.push(ph);
+  const mp=document.createElement('div');mp.className='v10map';
+  const nm=cleanN(($id('f_name')||{}).value);
+  mp.innerHTML=`<a class="filter" id="v10go" target="_blank" rel="noopener" href="${esc(mapQ())}">🧭 Google 地圖</a>${nm?`<button type="button" class="filter" data-copy="${esc(nm)}">📋 複製名稱</button>`:''}`;
+  seq.push(mp);
+  head.after(...seq.filter((x,i,a)=>x&&a.indexOf(x)===i));
+  // the old map field stays (hidden) so a saved link is kept; its label, search buttons and how-to text go
+  const fm=$id('f_map');if(fm){const lb=fm.previousElementSibling;if(lb&&lb.tagName==='LABEL')lb.remove();mp.after(fm)}
+  dl.querySelectorAll('.mapact,.maphint,#f_mapfind,#f_mapgo').forEach(x=>x.remove());
+  // delete: away from 儲存／取消, at the bottom, as words
+  const ex=dl.querySelector('.ex3'),tr=dl.querySelector('.ex3 [data-pdel],.deltxt[data-pdel]');
+  if(ex)dl.append(ex);
+  if(tr){const id=tr.dataset.pdel,dr0=tr.closest('.delrow');tr.remove();if(dr0&&!dr0.children.length)dr0.remove();const box=document.createElement('div');box.className='v10del';
+    box.innerHTML=`<button type="button" class="v10pdel" data-pdel="${esc(id)}">${window.__SV||'🗑'}<span>刪除這個景點</span></button>`;
+    const dr=dl.querySelector('.delrow');if(dr)box.prepend(dr);dl.append(box)}
+  else{const dr=dl.querySelector('.delrow');if(dr){const box=document.createElement('div');box.className='v10del';box.append(dr);dl.append(box)}}
+}
+document.addEventListener('input',e=>{if(!dl||!dl.open||!/^(f_name|f_area|f_map)$/.test(e.target.id||''))return;const a=$id('v10go');if(a)a.href=mapQ()});
+document.addEventListener('change',e=>{if(!dl||!dl.open||e.target.id!=='f_area')return;const a=$id('v10go');if(a)a.href=mapQ()});
+const _oe=window.openEd;
+window.openEd=function(){PH=undefined;const r=_oe.apply(this,arguments);try{tidy()}catch(e){console.error(e)}return r};
+const _se=window.saveEd;
+window.saveEd=function(){const ph=PH,id0=cur,before=new Set(ALL().map(x=>x.id));const r=_se.apply(this,arguments);
+  try{if(dl&&dl.open)return r;                       // not saved (e.g. empty name)
+    let id=id0;if(!id){const n=ALL().find(x=>!before.has(x.id));id=n&&n.id}
+    if(id&&ph){if(patch(id,o=>{if(ph==='del'){o.noimg=1;delete o.img;delete o.pic}else delete o.noimg;return o})){sv();rf()}}
+    if(id)setTimeout(()=>autoFind(id),400);
+  }catch(e){console.error(e)}finally{PH=undefined}
+  return r};
+if(dl)dl.addEventListener('close',()=>{PH=undefined});
+
+/* =========================================================
+   3. day plan: tap an item → its edit dialog; tap the hotel line → the hotel editor
+   ========================================================= */
+const SKIP='button,a,input,select,textarea,label,summary,.rmv,.place-actions,.grip,.cpy';
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+  const pl=t.closest('.timeline .place[data-pid]');
+  if(pl&&!t.closest(SKIP)){const ro=document.querySelector('[data-reord][aria-pressed="true"]');if(ro)return;
+    const id=pl.dataset.pid;if(!ALL().some(p=>p.id===id))return;e.preventDefault();e.stopImmediatePropagation();openEd(id);return}
+  const st=t.closest('.stl');
+  if(st&&!t.closest(SKIP)){const b=st.querySelector('[data-saddr]');if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}}
+},true);
+function hotels(){document.querySelectorAll('.stl .sl2').forEach(s=>{const only=s.children.length===1&&s.firstElementChild.matches('button[data-saddr]')&&s.textContent.replace(s.firstElementChild.textContent,'').trim().replace('📍','')==='';s.classList.toggle('v10empty',only)})}
+
+/* =========================================================
+   4. ledger: 總支出・每人應分攤・誰付給誰 in one card; tap a row to edit (no pencil / trash on the row)
+   ========================================================= */
+const money=n=>'NT$'+Math.round(n).toLocaleString();
+function ledger10(){const L=$id('ledger');if(!L)return;const s=L.querySelector('.sumc.lg7');if(!s||s.dataset.v10)return;s.dataset.v10='1';
+  const c=calc(),N=M.names||['豬豬','山羊'],E=M.exp||[],set=L.querySelector('.lg7set');
+  const tot=(s.querySelector('.lg7tot')||{}).textContent||money(E.reduce((a,x)=>a+c.tw(x),0));
+  const jp=E.filter(x=>x.c==='¥').reduce((a,x)=>a+(+x.a||0),0);
+  const b0=Math.round(c.bear[0]),b1=Math.round(c.bear[1]);
+  const share=b0===b1?`<div class="l10row"><span>每人應分攤</span><b>${money(b0)}</b></div>`:`<div class="l10row"><span>${esc(N[0])} 應分攤</span><b>${money(b0)}</b></div><div class="l10row"><span>${esc(N[1])} 應分攤</span><b>${money(b1)}</b></div>`;
+  const res=set&&set.querySelector('.lg7res'),pend=set&&set.querySelector('.pendn');
+  s.innerHTML=`<span class="lg7k">總支出</span><b class="lg7tot">${esc(tot)}</b>${jp?`<span class="l10jp">含日圓 ¥${jp.toLocaleString()}（匯率 ${esc(String(M.rate))}）</span>`:''}<div class="l10share">${share}</div>`;
+  if(res){res.className='l10res';s.append(res)}
+  if(pend&&c.pendN){pend.innerHTML=`⏳ ${c.pendN} 筆（${money(c.pend)}）還沒選付款人，尚未算進分攤。點那一筆就能選。`;s.append(pend)}
+  if(set)set.remove();
+  const xl=L.querySelector('.xlist');if(!xl)return;
+  xl.querySelectorAll('.x7a').forEach(a=>a.remove());
+  xl.querySelectorAll('.xdh').forEach(h=>h.remove());
+  xl.querySelectorAll('button.xr[data-xe]').forEach(b=>{const x=E.find(e=>e.id===b.dataset.xe),sm=b.querySelector('.xm small');if(!x||!sm)return;
+    let who='付款人未定';if(x.p!=null){const bo=bearOf(x);who=esc(N[x.p||0])+' 付'+(bo==='both'?'':' · '+(String(bo)===String(x.p||0)?'個人花費':'只有 '+esc(N[+bo])+' 負擔'))}
+    let d='';try{d=x.d?fmtDate(x.d)+'（'+weekday(x.d)+'）':''}catch(_){}
+    const ref=(()=>{try{const r=refName(x.ref);return r?'📍'+esc(r):''}catch(_){return ''}})();
+    sm.innerHTML=[d,who,x.k?esc(x.k):'',ref].filter(Boolean).join(' · ');
+    b.setAttribute('aria-label',(x.n||'')+'，點一下編輯')});
+  const lf=L.querySelector('.dchips .on'),p=$id('lf_p'),k=$id('lf_k'),xt=xl.querySelector('.xtot');
+  if(xt)xt.classList.toggle('v10hide',(!lf||lf.dataset.lfd==='all')&&(!p||p.value==='all')&&(!k||k.value==='全部'));
+}
+const _rl=window.rLedger;window.rLedger=function(){const r=_rl.apply(this,arguments);try{ledger10()}catch(e){console.error(e)}return r};
+
+/* =========================================================
+   5. keep everything above in step with whatever layer re-renders
+   ========================================================= */
+let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{hotels();ledger10()}catch(_){}})}).observe(document.body,{childList:true,subtree:true});
+try{hotels();if($id('ledger'))rLedger()}catch(_){}
+/* photos: checked ones right away, searching for the rest a moment later (after sync has had a chance to load) */
+setTimeout(()=>{bindChecked().then(()=>setTimeout(()=>autoFind(),3000)).catch(()=>{})},800);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{bindChecked().then(()=>autoFind()).catch(()=>{})},1500)});
+})();
+</script>
 <style id="sync-v2-style">
 .v2dlg{border:none;border-radius:18px;max-width:440px;width:92vw;padding:18px}
 .v2dlg::backdrop{background:rgba(40,30,20,.4)}

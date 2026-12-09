@@ -20,12 +20,13 @@ module.exports = [
     const sq = await A.p.evaluate(() => document.getElementById('spotGrid').classList.contains('spsq'));
     const cols = await A.p.evaluate(() => getComputedStyle(document.getElementById('spotGrid')).gridTemplateColumns.split(' ').length);
     const top2 = await A.p.evaluate(s => Math.round(document.querySelector(`#spotGrid [data-sid="${CSS.escape(s)}"]`).getBoundingClientRect().top), sid);
-    const edVisible = await A.p.evaluate(() => [...document.querySelectorAll('#spotGrid .spot-card .edbtn')].filter(b => b.offsetParent && b.getBoundingClientRect().height >= 44).length);
+    // v10: no separate 編輯 button any more – every card is itself the (≥44px) tap target that opens the editor
+    const edVisible = await A.p.evaluate(() => [...document.querySelectorAll('#spotGrid .spot-card[data-sid][role="button"]')].filter(c => c.offsetParent && c.getBoundingClientRect().height >= 44).length);
     const mAfter = await A.p.evaluate(() => localStorage.getItem('hokkaido-winter-journal-v2'));
     const st = await quit(A); const A2 = await phone(br, S, 'A', st); await toSpots(A2);
     const kept = await A2.p.evaluate(() => document.getElementById('spotGrid').classList.contains('spsq'));
     const ok = d0.list && d0.n === d0.cards && d0.cards > 0 && sq && cols === 2 && Math.abs(top2 - top) <= 2 && edVisible === d0.cards && mBefore === mAfter && kept;
-    return ok ? PASS(`預設橫條、${d0.cards} 張卡都有圖；切換後 2 欄方形，同一張卡留在原高度（${top}→${top2}px）；每張卡都有 ≥44px 的「編輯」；行程資料未改變；重開後仍是方形`) : FAIL(JSON.stringify({ d0, sq, cols, top, top2, edVisible, same: mBefore === mAfter, kept }));
+    return ok ? PASS(`預設橫條、${d0.cards} 張卡都有圖；切換後 2 欄方形，同一張卡留在原高度（${top}→${top2}px）；每張卡本身就是 ≥44px、點一下開編輯的按鈕；行程資料未改變；重開後仍是方形`) : FAIL(JSON.stringify({ d0, sq, cols, top, top2, edVisible, same: mBefore === mAfter, kept }));
   },
 },
 {
