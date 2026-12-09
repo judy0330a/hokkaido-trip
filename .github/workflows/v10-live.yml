@@ -7,7 +7,7 @@ on:
     paths: ['tests/v10/**', '.github/workflows/v10-live.yml']
   workflow_dispatch:
     inputs:
-      site: { description: 'dev / staging', required: true, default: 'dev' }
+      site: { description: 'dev / staging / prod', required: true, default: 'dev' }
 permissions:
   contents: read
 jobs:
@@ -24,7 +24,7 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
           REAL_COMMONS: '1'
-          SITE: ${{ github.event.inputs.site == 'staging' && 'https://hokkaido-trip-staging.web.app/' || 'https://hokkaido-trip-dev.web.app/' }}
+          SITE: ${{ github.event.inputs.site == 'prod' && 'https://judy0330a.github.io/hokkaido-trip/' || github.event.inputs.site == 'staging' && 'https://hokkaido-trip-staging.web.app/' || 'https://hokkaido-trip-dev.web.app/' }}
         run: |
           node tests/v10/v10-test.js shots-${{ matrix.engine }} | tee out.txt
           grep -E '^(PASS|FAIL)' out.txt | while read -r l; do case "$l" in FAIL*) echo "::error title=${{ matrix.engine }}::$l";; esac; done
