@@ -67,7 +67,7 @@ const BAD = /map|logo|diagram|drawing|illustration|svg|plan|poster|ticket|stamp|
 const strip = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 async function api(params) {
   const u = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...params });
-  for (let i = 0; i < 6; i++) { const r = await fetch(u, { headers: { 'User-Agent': UA } }); if (r.ok) return r.json(); console.log('  Commons 回應 ' + r.status + '，等一下再試'); await new Promise(z => setTimeout(z, 5000 * (i + 1))); }
+  for (let i = 0; i < 6; i++) { const r = await fetch(u, { headers: { 'User-Agent': UA } }); if (r.ok) { const j = await r.json(); if (!j.error) return j; console.log('  Commons 錯誤 ' + JSON.stringify(j.error).slice(0, 200) + '，等一下再試'); } else console.log('  Commons 回應 ' + r.status + '，等一下再試'); await new Promise(z => setTimeout(z, 5000 * (i + 1))); }
   throw new Error('Commons API failed');
 }
 (async () => {
@@ -90,7 +90,7 @@ async function api(params) {
         const wint = /winter|snow|冬|雪/i.test(text) ? 1 : 0;
         seen.set(pg.title, { title: pg.title, page: ii.descriptionurl, thumb: ii.thumburl, url: ii.url, w: ii.width, h: ii.height, lic, licUrl: strip(m.LicenseUrl && m.LicenseUrl.value), author: strip(m.Artist && m.Artist.value).slice(0, 120), credit: strip(m.Credit && m.Credit.value).slice(0, 120), desc: desc.slice(0, 200), cats: cats.slice(0, 12), winter: wint, ok: !why.length, why });
       }
-      await new Promise(z => setTimeout(z, 1500));
+      await new Promise(z => setTimeout(z, process.env.HOTEL3 ? 6000 : 1500));
     }
     const ok = [...seen.values()].filter(c => c.ok).sort((a, b) => b.winter - a.winter || b.w - a.w).slice(0, process.env.WIDE || process.env.HOTEL3 ? 10 : 6);
     all[id] = { found: seen.size, ok: ok.length, cands: ok, near: [...seen.values()].filter(c => !c.ok && !c.why.includes('檔名／分類／說明沒有這個地點的名稱')).slice(0, 8).map(c => ({ title: c.title, page: c.page, why: c.why })) };
