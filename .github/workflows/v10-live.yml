@@ -30,4 +30,6 @@ jobs:
           echo "### ${{ matrix.engine }}" >> "$GITHUB_STEP_SUMMARY"; grep -E '^(PASS|FAIL)|PASS, ' out.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: v10-${{ matrix.engine }}, path: shots-${{ matrix.engine }} }
+        with:
+          name: v10-${{ matrix.engine }}
+          path: shots-${{ matrix.engine }}
