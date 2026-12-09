@@ -2,6 +2,9 @@
 # 只寫入這支測試瀏覽器自己的儲存空間（不開同步，不碰任何資料庫）；Wikimedia Commons 以假資料取代。
 name: v11 實際操作測試 (v11 live UI test)
 on:
+  push:
+    branches: ['claude/v11-**']
+    paths: ['tests/v11/**', '.github/workflows/v11-live.yml']
   workflow_dispatch:
     inputs:
       site: { description: 'dev / staging / prod', required: true, default: 'dev' }
@@ -18,6 +21,11 @@ jobs:
         with: { node-version: 22 }
       - run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps ${{ matrix.engine }}
       - run: python3 -m pip install --user --break-system-packages openpyxl==3.1.5
+      - name: 等網站換成 v11（最多 10 分鐘）
+        env:
+          SITE: ${{ github.event.inputs.site == 'prod' && 'https://judy0330a.github.io/hokkaido-trip/' || github.event.inputs.site == 'staging' && 'https://hokkaido-trip-staging.web.app/' || 'https://hokkaido-trip-dev.web.app/' }}
+        run: |
+          for i in $(seq 1 60); do curl -fsS -H 'Cache-Control: no-cache' "$SITE?t=$(date +%s)" | grep -q 'v11-style' && exit 0; sleep 10; done; echo "::error::網站還不是 v11"; exit 1
       - name: 實際操作（${{ matrix.engine }}）
         env:
           ENGINE: ${{ matrix.engine }}
