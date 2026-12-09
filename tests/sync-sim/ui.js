@@ -40,14 +40,14 @@ module.exports = [
     const pic = () => A.p.evaluate(i => !!(ALL().find(x => x.id === i) || {}).pic, id);
     // cancel
     // the picture block: 「上傳照片」 (#phIn9) → preview in #ph9big; closing with a change asks first → 「放棄修改」
-    await A.p.click(`#spotGrid [data-sid="${id}"] .edbtn`); await A.p.waitForSelector('#phIn9', { state: 'attached' });
+    await A.p.click(`#spotGrid .spot-card[data-sid="${id}"] h3`); await A.p.waitForSelector('#phIn9', { state: 'attached' }); // v10: tap the card itself
     await A.p.setInputFiles('#phIn9', f); await A.p.waitForSelector('#ph9big img[src^="data:image"]');
     await A.p.click('#dlg .dlx5, #dlg [data-close]'); await A.p.waitForTimeout(300);
     if (await A.p.$('[data-ed7="drop"]')) await A.p.click('[data-ed7="drop"]');
     await A.p.waitForTimeout(300);
     const afterCancel = await pic();
     // save
-    await A.p.click(`#spotGrid [data-sid="${id}"] .edbtn`); await A.p.waitForSelector('#phIn9', { state: 'attached' });
+    await A.p.click(`#spotGrid .spot-card[data-sid="${id}"] h3`); await A.p.waitForSelector('#phIn9', { state: 'attached' }); // v10: tap the card itself
     await A.p.setInputFiles('#phIn9', f); await A.p.waitForSelector('#ph9big img[src^="data:image"]');
     await A.p.click('#dlg [data-save]'); await A.p.waitForTimeout(500);
     const saved = await pic(), shown = await A.p.evaluate(i => { const im = document.querySelector(`#spotGrid [data-sid="${i}"] .spth img`); return !!im && im.src.startsWith('data:image'); }, id);
@@ -85,7 +85,7 @@ module.exports = [
       const r = await A.p.evaluate(() => [...document.querySelectorAll('button,a,label,.edt')].filter(b => b.offsetParent && /✎|✏/.test(b.textContent)).map(b => b.outerHTML.slice(0, 80)));
       r.forEach(x => bad.push(t + '：' + x));
     }
-    await A.p.click('nav button:has-text("景點")'); await A.p.click('#spotGrid .edbtn'); await A.p.waitForTimeout(300);
+    await A.p.click('nav button:has-text("景點")'); await A.p.click('#spotGrid .spot-card[data-sid] h3'); await A.p.waitForTimeout(300); // v10: tap the card itself
     const d = await A.p.evaluate(() => [...document.querySelectorAll('#dlg button,#dlg .edt')].filter(b => /✎|✏/.test(b.textContent)).length);
     const ed = await A.p.evaluate(() => [...document.querySelectorAll('.edbtn')].filter(b => b.offsetParent).every(b => b.querySelector('svg.ic6') && /編輯/.test(b.textContent)));
     return !bad.length && !d && ed ? PASS('四個分頁與編輯視窗都沒有鉛筆字元；編輯按鈕都是 SVG 圖示＋文字') : FAIL((bad.slice(0, 4).join(' / ') || '') + ` 視窗內=${d} 圖示+文字=${ed}`);
