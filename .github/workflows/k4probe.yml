@@ -1,6 +1,9 @@
 # one-off WebKit probe (manual): tap an itinerary name on the dev and production sites. Fresh test browser only.
 name: k4 probe (webkit tap)
-on: { workflow_dispatch: {} }
+on:
+  push:
+    branches: ['claude/v13-**']
+    paths: ['tests/v14/k4probe.js', '.github/workflows/k4probe.yml']
 permissions: { contents: read }
 jobs:
   p:
