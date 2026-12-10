@@ -192,7 +192,7 @@ function renderFilters(){$('#filters').innerHTML=TYPES.map(t=>`<button class="fi
 function renderSpots(){renderFilters();const q=state.query.trim().toLowerCase();const list=SPOTS.map((p,i)=>({...p,key:String(i)})).filter(p=>(state.filter==='全部'||p.type===state.filter)&&(!q||[p.name,p.area,p.note,p.type].join(' ').toLowerCase().includes(q)));$('#spotGrid').innerHTML=list.length?list.map(p=>`<article class="spot-card"><div class="spot-top"><span class="badge" data-type="${esc(p.type)}">${esc(p.type)} · ${esc(p.area)}</span><button class="icon-btn" data-fav="${p.key}" aria-pressed="${!!state.favorites[p.key]}" aria-label="${state.favorites[p.key]?'取消收藏':'加入收藏'}：${esc(p.name)}">${state.favorites[p.key]?'★':'☆'}</button></div><h3>${esc(p.name)}</h3><p class="spot-info">${fmtDate(p.date)} · ${esc(p.note||'')}</p><div class="spot-foot"><button class="icon-btn done" data-done="${p.key}" aria-pressed="${!!state.done[p.key]}" aria-label="${state.done[p.key]?'標記未完成':'標記完成'}：${esc(p.name)}">${state.done[p.key]?'✓':'○'}</button></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">找不到符合的地點，試試其他關鍵字。</div>'}
 function renderStays(){$('#stayGrid').innerHTML=STAYS.map((s,i)=>`<article class="stay-card"><div class="stay-top"><div><div class="stay-number">STAY 0${i+1} · ${s.dates}</div><h3>${esc(s.name)}</h3><div class="stay-place">${esc(s.area)}</div></div><div class="stay-price">NT$${s.price.toLocaleString()}</div></div><div class="stay-meta"><span>${s.nights}</span><span>${esc(s.meal)}</span></div></article>`).join('')}
 function setThemeButton(dark){const b=$('#themeToggle');b.setAttribute('aria-label',dark?'切換淺色模式':'切換深色模式');b.innerHTML=dark?'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 15.5A8.2 8.2 0 0 1 8.5 3.6 8.4 8.4 0 1 0 20.5 15.5Z"/></svg>'}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.day){state.day=b.dataset.day;renderDay()}if(b.dataset.filter){state.filter=b.dataset.filter;renderSpots()}if(b.dataset.fav!==undefined){state.favorites[b.dataset.fav]=!state.favorites[b.dataset.fav];save();renderDay();if(state.tab==='spots')renderSpots()}if(b.dataset.done!==undefined){state.done[b.dataset.done]=!state.done[b.dataset.done];save();renderDay();if(state.tab==='spots')renderSpots()}if(b.id==='tab-plan')setTab('plan');if(b.id==='tab-spots')setTab('spots');if(b.id==='tab-stays')setTab('stays');if(b.id==='themeToggle'){const root=document.documentElement;const current=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const next=current==='dark'?'light':'dark';root.setAttribute('data-theme',next);setThemeButton(next==='dark');}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.day){state.day=b.dataset.day;renderDay()}if(b.dataset.filter){state.filter=b.dataset.filter;renderSpots()}if(b.dataset.fav!==undefined){state.favorites[b.dataset.fav]=!state.favorites[b.dataset.fav];save();renderDay();if(state.tab==='spots')renderSpots()}if(b.dataset.done!==undefined){if(window.__v13done)window.__v13done(b.dataset.done);else{state.done[b.dataset.done]=!state.done[b.dataset.done];save();renderDay();if(state.tab==='spots')renderSpots()}}if(b.id==='tab-plan')setTab('plan');if(b.id==='tab-spots')setTab('spots');if(b.id==='tab-stays')setTab('stays');if(b.id==='themeToggle'){const root=document.documentElement;const current=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const next=current==='dark'?'light':'dark';root.setAttribute('data-theme',next);setThemeButton(next==='dark');}});
 $('#search').addEventListener('input',e=>{state.query=e.target.value;renderSpots();const input=$('#search');input.focus();input.setSelectionRange(input.value.length,input.value.length)});
 $('#placeCount').textContent=SPOTS.length+' 個';const preferredDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.hasAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);setThemeButton(preferredDark);renderDay();renderStays();const requestedTab=new URLSearchParams(location.search).get('tab');if(['plan','spots','stays'].includes(requestedTab))setTab(requestedTab);
 </script>
@@ -4245,8 +4245,8 @@ function led12(){
   const pp=`<dl class="v12pp">${[0,1].map(i=>`<div><dt>${esc2(N[i])}</dt><dd>已付 ${money(c.paid[i])}・應分攤 ${money(c.bear[i])}</dd></div>`).join('')}</dl>`;
   const pend=c.pendN?`<p class="v12pend">⏳ ${c.pendN} 筆（${money(c.pend)}）還沒選付款人，尚未算進結算。點那一筆就能選。</p>`:'';
   s.innerHTML=`<span class="v12k">總支出</span><b class="v12tot lg7tot">${esc2(tot)}</b>${jp?`<span class="v12jp">含日圓 ¥${jp.toLocaleString()}（匯率 ${esc2(String(M.rate))}）</span>`:''}<div class="v12div"></div><span class="v12k">最後結算</span>${set}${pp}${pend}`;
-  /* the 分類統計 chart and the 記帳標籤 block repeat what the add form already does (分類 + ＋ 新增標籤) */
-  L.querySelectorAll('.statc,.lcat').forEach(d=>d.remove());
+  /* the 記帳標籤 block: rename / delete now live inside 「＋ 新增標籤」 of the add form (v13); the pie chart stays */
+  L.querySelectorAll('.lcat').forEach(d=>d.remove());
   const xl=L.querySelector('.xlist');if(!xl)return;
   xl.querySelectorAll('.dchips').forEach(d=>d.remove());
   const rows=[...xl.querySelectorAll('.xrow7')],h=xl.querySelector('.xhead h3');
@@ -4309,6 +4309,85 @@ window.curArea=function(){const r=_ca.apply(this,arguments);
   }catch(_){}
   return r};
 let q=0;const run=()=>{q=0;try{pins()}catch(_){}try{led12()}catch(e){console.error(e)}try{memo12()}catch(e){console.error(e)}};
+new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});
+run();
+})();
+</script>
+<style id="v13-style">
+#dlg .v13cats{margin:4px 0 10px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--surface)}
+#dlg .v13cats>b{display:block;font-size:14px;margin-bottom:6px}
+#dlg .v13cats .cat-row{display:flex;gap:6px;align-items:center;margin:6px 0;min-width:0}
+html #dlg[open] .v13cats input{border:2px solid var(--ink);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 8px!important;height:46px!important;min-height:46px!important;box-sizing:border-box;font:inherit}
+#dlg .v13cats .cemo{width:52px;flex:none;text-align:center;padding:0}
+#dlg .v13cats .cnm{flex:1 1 auto;min-width:0;width:0}
+#dlg .v13cats .ccnt{flex:none;font-size:12px;color:var(--muted);min-width:34px;text-align:right}
+#dlg .v13cats .v13del{flex:none;min-height:44px;min-width:56px;border:2px solid var(--ink);border-radius:12px;background:var(--surface);color:#b3412a;font:inherit;font-weight:800;font-size:13px;padding:0 8px;cursor:pointer}
+#dlg .v13cats .v13del.arm{background:#b3412a;color:#fff}
+#dlg .v13cats .hint2{margin:6px 0 0}
+#ledger details.statc{margin-top:14px}
+#ledger .statc .pwrap{justify-content:center}#ledger .statc .plg{min-width:240px}#ledger .statc .plgi{white-space:nowrap}
+</style>
+<script id="v13-script">
+/* v13：勾選完成只更新那一項（不再整頁重畫）、記帳圓餅圖回來、標籤改名／刪除放在「＋ 新增標籤」裡 */
+(function(){
+const $id=id=>document.getElementById(id);
+const esc3=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 1. ticking 完成 ----------
+   Before: every tick rebuilt the whole itinerary page AND the whole spots page (≈2,800 elements, 77 pictures),
+   even the one that was hidden. On a phone that memory spike can make Safari reload the page.
+   Now the same shared record (state.done) is changed and saved exactly as before, then only what is on screen is updated. */
+let dayDue=0;
+const flushDay=()=>{if(!dayDue)return;clearTimeout(dayDue);dayDue=0;try{renderDay()}catch(e){console.error(e)}};
+function patch(id){
+  document.querySelectorAll('[data-done]').forEach(b=>{if(b.dataset.done!==id)return;
+    const dn=!!state.done[id],nm=(b.getAttribute('aria-label')||'').replace(/^[^：]*：/,'');
+    b.setAttribute('aria-pressed',String(dn));if(nm)b.setAttribute('aria-label',(dn?'取消完成':'標記完成')+'：'+nm);
+    const t=b.querySelector('.v12ckt');if(t)t.textContent=dn?'已完成':'完成';
+    const h=b.closest('.v12card,.sp7row');if(h)h.classList.toggle('isdone',dn)})}
+window.__v13done=function(id){
+  state.done[id]=!state.done[id];save();
+  if(state.tab==='spots'){patch(id);clearTimeout(dayDue);dayDue=setTimeout(()=>{dayDue=1;flushDay()},700)}
+  else{dayDue&&clearTimeout(dayDue);dayDue=0;renderDay()}};
+const _st=window.setTab;window.setTab=function(n){if(n==='plan')flushDay();return _st.apply(this,arguments)};
+
+/* ---------- 2. ledger: the 分類統計 pie chart is back, open, under the list ---------- */
+try{LSTAT=true}catch(_){}
+function pie13(){const L=$id('ledger');if(!L)return;const d=L.querySelector('details.statc');if(d&&!d.dataset.v13){d.dataset.v13='1';d.open=true;L.append(d)}}
+
+/* ---------- 3. tags: rename / delete inside 「＋ 新增標籤」 ---------- */
+const dl=$id('dlg');let ARMD=-1,ARMT=0;
+function catsHTML(){const cnt=n=>(M.exp||[]).filter(x=>x.k===n).length;
+  return `<div class="v13cats"><b>已有的標籤（可改名、刪除）</b>${M.cats.map((c,i)=>`<div class="cat-row"><input class="cemo" data-v13e="${i}" value="${esc3(c.e)}" maxlength="4" aria-label="${esc3(c.n)} 的圖示"><input class="cnm" data-v13n="${i}" value="${esc3(c.n)}" aria-label="標籤名稱" autocomplete="off"><small class="ccnt">${cnt(c.n)} 筆</small><button type="button" class="v13del${ARMD===i?' arm':''}" data-v13d="${i}" aria-label="刪除標籤 ${esc3(c.n)}">${ARMD===i?'確定刪除':'刪除'}</button></div>`).join('')}<p class="hint2">改名會一起更新已記的帳；刪除時，用到它的帳會移到「其他」，不會消失。</p></div>`}
+function cats13(){if(!dl||!dl.open)return;const nt=dl.querySelector('.newtag[data-ntk="q2"],.newtag[data-ntk="xk"]'),box=dl.querySelector('.v13cats');
+  if(!nt){if(box)box.remove();return}
+  if(box&&box.previousElementSibling===nt)return;if(box)box.remove();nt.insertAdjacentHTML('afterend',catsHTML())}
+function redraw(){const b=dl&&dl.querySelector('.v13cats');if(b)b.outerHTML=catsHTML()}
+/* keep the form's own chips / dropdown in step with the tag list */
+function relabel(oldN,newN){
+  const kk=dl.querySelector('#q2_kk');if(kk)kk.querySelectorAll('[data-q2k]').forEach(b=>{if(b.dataset.q2k!==oldN)return;
+    if(newN==null){b.remove();return}b.dataset.q2k=newN;b.textContent=(CE[newN]||'')+' '+newN});
+  if(typeof Q2==='object'&&Q2&&Q2.k===oldN){const nk=newN!=null?newN:(CATS.includes('其他')?'其他':CATS[0]);Q2.k=nk;const h=$id('q2_k');if(h)h.value=nk;try{q2chips()}catch(_){}}
+  const s=dl.querySelector('#x_k');if(s)[...s.options].forEach(o=>{if(o.value!==oldN)return;const was=s.value===oldN;
+    if(newN==null){o.remove();if(was){s.value=CATS.includes('其他')?'其他':CATS[0];s.dataset.prev=s.value}return}
+    o.value=newN;o.textContent=(CE[newN]||'')+' '+newN;if(was){s.value=newN;s.dataset.prev=newN}})}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!dl||!dl.contains(t))return;
+  if(t.dataset.v13n!==undefined){const i=+t.dataset.v13n,c=M.cats[i];if(!c)return;const old=c.n,nn=t.value.trim();
+    if(!nn||nn===old){t.value=old;return}
+    if(M.cats.some((x,j)=>j!==i&&x.n.trim().toLowerCase()===nn.toLowerCase())){flash('已有同名標籤');t.value=old;return}
+    catRename(i,nn);if(M.cats[i].n!==nn){t.value=old;return}
+    try{if(LF.k===old)LF.k=nn}catch(_){}relabel(old,nn);redraw()}
+  if(t.dataset.v13e!==undefined){const i=+t.dataset.v13e,c=M.cats[i];if(!c)return;c.e=t.value.trim()||'🏷️';applyCats();sv();
+    if(state.tab==='ledger')rLedger();relabel(c.n,c.n);redraw()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.isComposing&&t&&t.dataset&&(t.dataset.v13n!==undefined||t.dataset.v13e!==undefined)){e.preventDefault();t.blur()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v13d]');if(!b||!dl.contains(b))return;e.preventDefault();e.stopPropagation();
+  const i=+b.dataset.v13d,c=M.cats[i];if(!c)return;
+  if(M.cats.length<=1){flash('至少要保留一個標籤');return}
+  /* deleting needs a second tap within 4 s */
+  if(ARMD!==i||Date.now()-ARMT>4000){ARMD=i;ARMT=Date.now();redraw();const n=dl.querySelector(`[data-v13d="${i}"]`);n&&n.focus();return}
+  ARMD=-1;const old=c.n;catDelete(i);try{if(LF.k===old)LF.k='全部'}catch(_){}relabel(old,null);redraw()},true);
+
+let q=0;const run=()=>{q=0;try{pie13()}catch(e){console.error(e)}try{cats13()}catch(e){console.error(e)}};
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});
 run();
 })();

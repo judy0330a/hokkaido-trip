@@ -168,7 +168,7 @@ async function newSpot(p, name, date, area) {
   const rate = await p.evaluate(() => M.rate);
   const base0 = await p.evaluate(() => { const c = calc(); return Math.round(M.exp.reduce((a, x) => a + c.tw(x), 0)); });
   const L0 = await p.evaluate(() => ({ chips: document.querySelectorAll('#ledger [data-lfd]').length, stat: document.querySelectorAll('#ledger .statc').length, tags: document.querySelectorAll('#ledger .lcat,#ledger [data-lcadd]').length, add: [...document.querySelectorAll('#ledger .bigadd')].filter(e => e.offsetParent).map(e => e.textContent.trim()), pen: [...document.querySelectorAll('#ledger .xr')].filter(e => /✎/.test(e.textContent)).length, cats: (M.cats || []).length }));
-  ok('C0 記帳：只有一個「＋ 記一筆」、沒有底部「記帳標籤／新增標籤」與圓餅圖、沒有日期籤、明細沒有鉛筆；既有分類保留', L0.add.length === 1 && L0.add[0] === '＋ 記一筆' && !L0.chips && !L0.stat && !L0.tags && !L0.pen && L0.cats >= 6, JSON.stringify(L0));
+  ok('C0 記帳：只有一個「＋ 記一筆」、沒有底部「記帳標籤／新增標籤」、圓餅圖保留（v13）、沒有日期籤、明細沒有鉛筆；既有分類保留', L0.add.length === 1 && L0.add[0] === '＋ 記一筆' && !L0.chips && L0.stat === 1 && !L0.tags && !L0.pen && L0.cats >= 6, JSON.stringify(L0));
   async function addExp({ n, a, c, k, p: who, s, d, m }) {
     await p.click('#ledger .bigadd'); await p.waitForTimeout(400);
     if (d) await p.selectOption('#q2_d', d);
