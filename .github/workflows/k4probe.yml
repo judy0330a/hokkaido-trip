@@ -1,0 +1,13 @@
+# one-off WebKit probe (manual): tap an itinerary name on the dev and production sites. Fresh test browser only.
+name: k4 probe (webkit tap)
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps webkit
+      - run: SITE=https://judy0330a.github.io/hokkaido-trip/ node tests/v14/k4probe.js; SITE=https://hokkaido-trip-dev.web.app/ node tests/v14/k4probe.js
