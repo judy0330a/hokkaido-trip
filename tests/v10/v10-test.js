@@ -27,6 +27,8 @@ function commons(route) {
 }
 async function ctxFor(br, w, z = 1, keepState) {
   const c = await br.newContext({ viewport: { width: Math.round(w / z), height: Math.round(844 / z) }, deviceScaleFactor: z, serviceWorkers: 'block', isMobile: ENGINE !== 'firefox', hasTouch: true, storageState: keepState });
+  // v12: the spots page opens in 卡片 mode; these checks use 清單 mode (the cards are checked in tests/v12)
+  await c.addInitScript(() => { try { if (!localStorage.getItem('hk-spot-view')) localStorage.setItem('hk-spot-view', 'rows'); } catch (_) {} });
   await c.route('https://commons.wikimedia.org/**', commons);
   await c.route('https://upload.wikimedia.org/**', r => r.fulfill({ status: 200, contentType: 'image/webp', body: FAKE_IMG }));
   return c;
@@ -61,7 +63,7 @@ async function overflow(p) {
   await p.waitForTimeout(1500);
   let m = await LS(p);
   const ids = Object.keys(JSON.parse(fs.readFileSync('img/spots.json', 'utf8')));
-  await p.click('#tab-spots'); await p.waitForTimeout(800);
+  await p.click('#tab-spots'); await p.waitForTimeout(800); await p.click('[data-v12v="rows"]'); await p.waitForTimeout(300);
   const shown = await p.$$eval('#spotList [data-sprow]', a => a.filter(c => c.querySelector('.sp7ic img')).map(c => c.dataset.sprow));
   ok('A1 已確認的照片依景點 ID 自動顯示（不用打開編輯、不用逐筆搜尋）', ids.every(i => shown.includes(i)), `${ids.filter(i => shown.includes(i)).length}/${ids.length} 個景點`);
   ok('A1b 自動配對不改動使用者的行程資料（不寫入、不同步上傳）', !Object.values(m.ed || {}).some(x => x && x.img), Object.keys(m.ed || {}).join(','));
@@ -121,16 +123,17 @@ async function overflow(p) {
     ok('A13 真實 Wikimedia Commons：新增「札幌市時計台」自動找到並儲存正確照片（含作者、授權、來源）', !!(a3 && a3.img && /時計台|clock.?tower/i.test(a3.img.title) && a3.img.lic && a3.img.author && /commons\.wikimedia\.org/.test(a3.img.src)), a3 && a3.img ? `${a3.img.title}｜${a3.img.author}｜${a3.img.lic}` : '沒有照片');
     await p3.click('#tab-spots'); await p3.waitForTimeout(1500); await shot(p3, 'A13-real-commons'); await c3.close();
   }
-  // ---------- B. tap to edit (v11: one list view only) ----------
+  // ---------- B. tap to edit (清單 mode) ----------
   ok('B1 景點清單沒有獨立的鉛筆按鈕', (await p.$$eval('#spotList .edbtn', a => a.filter(e => e.offsetParent).length)) === 0);
-  ok('B1b 景點只有清單一種檢視（沒有方塊／卡片切換）', (await p.$$eval('[data-spv],#spView', a => a.length)) === 0 && (await p.$eval('#spotGrid', e => !e.offsetParent)));
+  ok('B1b 景點只有卡片／清單兩種檢視（沒有方塊模式）', (await p.$$eval('[data-spv],#spView,.spsq', a => a.length)) === 0 && (await p.$$eval('[data-v12v]', a => a.map(b => b.dataset.v12v).join(','))) === 'card,rows');
   await p.click('#spotList [data-sprow="13"] .sp7n'); await p.waitForTimeout(400);
   const open1 = await p.$eval('#dlg', d => d.open && d.dataset.k === 'ed' && document.getElementById('f_name').value);
   ok('B2 清單：點景點直接開編輯', !!open1, String(open1));
   await shot(p, 'B-view-rows');
   await p.evaluate(() => document.getElementById('dlg').close()); await p.waitForTimeout(200);
-  await p.click('#spotList [data-sprow="13"] .sp7fav'); await p.waitForTimeout(300);
-  ok('B3 清單按收藏不會開編輯', !(await p.$eval('#dlg', d => d.open)) && (await p.evaluate(() => !!state.favorites['13'])));
+  await p.click('#spotList [data-sprow="13"] .v12ck'); await p.waitForTimeout(300);
+  ok('B3 清單按完成勾選不會開編輯（沒有星星收藏）', !(await p.$eval('#dlg', d => d.open)) && (await p.evaluate(() => !!state.done['13'])) && (await p.$$('#spotList .sp7fav')).length === 0);
+  await p.click('#spotList [data-sprow="13"] .v12ck'); await p.waitForTimeout(300);
   const nv = await p.$eval('#spotList [data-sprow="13"] .v11nv', a => a.tagName + ' ' + a.getAttribute('href')).catch(() => '');
   ok('B4 清單保留地圖（導航）按鈕，是連結、不會開編輯', /^A https:\/\/www\.google\.com\/maps\//.test(nv), nv);
   // cancel / unsaved / save
@@ -181,10 +184,10 @@ async function overflow(p) {
   let L = await p.evaluate(() => { const k = calc(); return { n: M.exp.length, paid: k.paid, bear: k.bear, top: M.exp[0] }; });
   ok('C2 新增一筆（¥2,400 豬豬付、平分）並依原本匯率計算', L.n === before.n + 1 && Math.round(L.paid[0]) === 504 && Math.round(L.bear[0]) === 252 && Math.round(L.bear[1]) === 252, JSON.stringify({ paid: L.paid, bear: L.bear }));
   const sum = await p.$eval('#ledger .sumc', e => e.innerText);
-  ok('C3 總覽有總支出、每人應分攤、誰付給誰', /總支出/.test(sum) && /每人應分攤\s*NT\$252/.test(sum) && /山羊\s*要給\s*豬豬/.test(sum) && /NT\$252/.test(sum), sum.replace(/\n/g, ' / '));
+  ok('C3 總覽有總支出、最後結算（誰付給誰、金額）、各自應分攤', /總支出/.test(sum) && /應分攤 NT\$252/.test(sum) && /山羊\s*→ 付給\s*豬豬/.test(sum) && /NT\$252/.test(sum), sum.replace(/\n/g, ' / '));
   ok('C4 明細沒有鉛筆／垃圾桶按鈕', (await p.$$eval('#ledger .x7a', a => a.length)) === 0);
-  const row = await p.$eval('#ledger button.xr', e => e.innerText.replace(/\n/g, ' / '));
-  ok('C5 每筆顯示項目、金額、日期、付款人', /拉麵/.test(row) && /¥2,400/.test(row) && /12\/19/.test(row) && /豬豬 付/.test(row), row);
+  const row = await p.$eval('#ledger button.xr', e => { let h = e.closest('.xrow7').previousElementSibling; while (h && !h.classList.contains('v12dh')) h = h.previousElementSibling; return (h ? h.innerText + ' / ' : '') + e.innerText.replace(/\n/g, ' / '); });
+  ok('C5 每筆顯示項目、金額、日期（當天分組標題）、付款人', /拉麵/.test(row) && /¥2,400/.test(row) && /12\/19/.test(row) && /豬豬 付/.test(row), row);
   await shot(p, 'C-ledger');
   await p.click('#ledger button.xr'); await p.waitForTimeout(400);
   ok('C6 點明細直接開編輯', await p.$eval('#dlg', d => d.open && d.dataset.k === 'xe'));

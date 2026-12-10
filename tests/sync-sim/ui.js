@@ -5,14 +5,14 @@ const { phone, enableSync, quit, until, cloud } = require('./lib');
 const PASS = d => ({ status: 'PASS', detail: d }), FAIL = d => ({ status: 'FAIL', detail: d });
 // a tiny real PNG (red 2x2) written to an ASCII path for the file picker
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDK+mmyAAAAABJRU5ErkJggg==', 'base64');
-const toSpots = async ph => { await ph.p.click('nav button:has-text("景點")'); await ph.p.waitForTimeout(300); };
+const toSpots = async ph => { await ph.p.click('nav button:has-text("景點")'); await ph.p.waitForTimeout(300); await ph.p.click('[data-v12v="rows"]'); await ph.p.waitForTimeout(200); };
 module.exports = [
 {
-  id: 'U-01', issue: '景點畫面', title: 'v11：景點只有一種清單檢視（沒有方塊／卡片切換）；每列都是 ≥44px、點一下開編輯；開關頁面不寫入行程資料',
+  id: 'U-01', issue: '景點畫面', title: 'v12：景點有卡片／清單兩種檢視（沒有方塊）；清單每列 ≥44px、點一下開編輯；切換與開關頁面不寫入行程資料',
   async run(br, S) {
     const A = await phone(br, S, 'A'); await toSpots(A);
     const mBefore = await A.p.evaluate(() => localStorage.getItem('hokkaido-winter-journal-v2'));
-    const d0 = await A.p.evaluate(() => ({ sw: document.querySelectorAll('[data-spv],#spView').length, grid: !!document.getElementById('spotGrid').offsetParent,
+    const d0 = await A.p.evaluate(() => ({ sw: document.querySelectorAll('[data-spv],#spView,.spsq').length, modes: [...document.querySelectorAll('[data-v12v]')].map(b => b.dataset.v12v).join(','), grid: !!document.getElementById('spotGrid').offsetParent,
       rows: [...document.querySelectorAll('#spotList [data-sprow]')].filter(r => r.offsetParent && r.getBoundingClientRect().height >= 44).length,
       thumbs: document.querySelectorAll('#spotList [data-sprow] .sp7ic').length,
       want: ALL().filter(p => !String(p.id).startsWith('x') && p.type !== '交通').length }));
@@ -21,8 +21,8 @@ module.exports = [
     await A.p.evaluate(() => document.getElementById('dlg').close());
     const st = await quit(A); const A2 = await phone(br, S, 'A', st); await toSpots(A2);
     const mAfter = await A2.p.evaluate(() => localStorage.getItem('hokkaido-winter-journal-v2'));
-    const ok = d0.sw === 0 && !d0.grid && d0.rows === d0.want && d0.thumbs === d0.want && opened && mBefore === mAfter;
-    return ok ? PASS(`沒有檢視切換；${d0.rows} 列景點（每列 ≥44px、都有小圖），點一下開編輯；行程資料未改變`) : FAIL(JSON.stringify({ ...d0, opened, same: mBefore === mAfter }));
+    const ok = d0.sw === 0 && d0.modes === 'card,rows' && !d0.grid && d0.rows === d0.want && d0.thumbs === d0.want && opened && mBefore === mAfter;
+    return ok ? PASS(`卡片／清單兩種檢視、沒有方塊；${d0.rows} 列景點（每列 ≥44px、都有小圖），點一下開編輯；行程資料未改變`) : FAIL(JSON.stringify({ ...d0, opened, same: mBefore === mAfter }));
   },
 },
 {
@@ -81,7 +81,7 @@ module.exports = [
       const r = await A.p.evaluate(() => [...document.querySelectorAll('button,a,label,.edt')].filter(b => b.offsetParent && /✎|✏/.test(b.textContent)).map(b => b.outerHTML.slice(0, 80)));
       r.forEach(x => bad.push(t + '：' + x));
     }
-    await A.p.click('nav button:has-text("景點")'); await A.p.click('#spotList [data-sprow] .sp7n'); await A.p.waitForTimeout(300); // v11: tap the row itself
+    await toSpots(A); await A.p.click('#spotList [data-sprow] .sp7n'); await A.p.waitForTimeout(300); // v11: tap the row itself
     const d = await A.p.evaluate(() => [...document.querySelectorAll('#dlg button,#dlg .edt')].filter(b => /✎|✏/.test(b.textContent)).length);
     const ed = await A.p.evaluate(() => [...document.querySelectorAll('.edbtn')].filter(b => b.offsetParent).every(b => b.querySelector('svg.ic6') && /編輯/.test(b.textContent)));
     return !bad.length && !d && ed ? PASS('四個分頁與編輯視窗都沒有鉛筆字元；編輯按鈕都是 SVG 圖示＋文字') : FAIL((bad.slice(0, 4).join(' / ') || '') + ` 視窗內=${d} 圖示+文字=${ed}`);

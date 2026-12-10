@@ -3108,13 +3108,6 @@ try{renderDay()}catch(_){}
 .spth{flex:none;overflow:hidden;border:2px solid var(--ink);border-radius:14px 16px 13px 17px/16px 13px 17px 14px;background:#efe6d6;position:relative}
 .spth>svg,.spth>img{display:block;width:100%;height:100%;object-fit:cover}
 /* list (horizontal detail): picture left, words right, compact */
-#spotGrid.splist{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))!important;gap:12px!important}
-#spotGrid.splist .spot-card{flex-direction:row!important;gap:12px;align-items:flex-start;padding:12px!important}
-#spotGrid.splist .spth{width:84px;height:84px}
-#spotGrid.splist .spbody{flex:1;min-width:0;display:flex;flex-direction:column}
-#spotGrid.splist .spot-top{align-items:center}
-#spotGrid.splist .spot-info{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#spotGrid.splist .spot-card .icon-btn.done{width:44px!important;height:44px!important}
 /* square (picture grid): 2 columns on phones, square picture, name below, edit still visible */
 /* photo block inside the edit dialog */
 .phrow{margin:10px 0 4px}
@@ -3171,11 +3164,10 @@ window.spotArt=art;
 window.spotThumb=thumb;
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('spimg')){const c=t.closest('[data-sid]'),p=c&&ALL().find(x=>x.id===c.dataset.sid);t.outerHTML=art(p||{})}},true);
 /* ---------- 4. spot view switch: 橫條詳細 | 方形圖片 (remembered on this phone only, never synced) ---------- */
-/* v11: the spots page has one view (the list); the card / square switch is gone */
+/* v12: the spots page has two views, 卡片 and 清單 (v7-script); the square view is gone */
 function decorate(){
   const g=document.getElementById('spotGrid');if(!g)return;
   try{const ns=document.querySelector('.nav-shell');if(ns)document.documentElement.style.setProperty('--navh',ns.offsetHeight+'px')}catch(_){}
-  g.classList.add('splist');
   const A=ALL();
   g.querySelectorAll('.spot-card').forEach(c=>{
     if(c.querySelector(':scope>.spth'))return;
@@ -3338,44 +3330,58 @@ html[data-theme="dark"] #memoBox .row.ckr.ckd .g{color:#f7efdc!important}
 (function(){
 const IC=window.IC6||{};
 const $id=id=>document.getElementById(id);
-const STAR=on=>`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3.5l3.2 6.6 7.2 1-5.2 5 1.3 7.2L14 19.9l-6.5 3.4 1.3-7.2-5.2-5 7.2-1Z" fill="${on?'#f4c44e':'#fffdf7'}" stroke="#3b2f2a" stroke-width="2" stroke-linejoin="round"/></svg>`;
 /* =========================================================
-   1. spots: 卡片｜清單 (remembered on this phone only; nothing in the trip data changes)
+   1. spots: 卡片｜清單 (the choice is remembered on this phone only; trip data does not change)
+      完成 uses the same state.done[id] as the day's itinerary, so the two always agree.
    ========================================================= */
-try{localStorage.removeItem('hk-spot-view')}catch(_){}
-const mode=()=>'rows';
-const LS={sort:'date',when:'all'};
-try{const s=JSON.parse(localStorage.getItem('hk-spot-list')||'{}');if(s.sort==='name'||s.sort==='date')LS.sort=s.sort}catch(_){}
+window.__NAVSVG='<svg class="v12pin" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="20.4" rx="5.2" ry="1.7" fill="#9ec7c8" stroke="#2d302b" stroke-width="1.6"/><path d="M12 19C8.2 14.9 5.7 12 5.7 8.9a6.3 6.3 0 0 1 12.6 0c0 3.1-2.5 6-6.3 10.1Z" fill="#d85d3d" stroke="#2d302b" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="8.9" r="2.3" fill="#fffdf7" stroke="#2d302b" stroke-width="1.6"/></svg>';
+const VK='hk-spot-view';
+try{const o=localStorage.getItem(VK);if(o!=='rows'&&o!=='card')localStorage.setItem(VK,'card');localStorage.removeItem('hk-spot-list')}catch(_){}
+const mode=()=>{try{return localStorage.getItem(VK)==='rows'?'rows':'card'}catch(_){return 'card'}};
 const base=()=>{const q=(state.query||'').trim().toLowerCase();
   return ALL().filter(p=>!String(p.id).startsWith('x')&&p.type!=='交通'&&(state.filter==='全部'||p.type===state.filter)&&(state.area==='全部'||p.area===state.area)&&(!q||[p.name,p.area,p.note,p.type].join(' ').toLowerCase().includes(q)))};
 const dayOf=d=>{try{return fmtDate(d)}catch(_){return d}};
+const wkOf=d=>{try{return '（'+weekday(d)+'）'}catch(_){return ''}};
+const nm=(a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant');
+const byDate=(a,b)=>(a.date?0:1)-(b.date?0:1)||String(a.date||'').localeCompare(String(b.date||''))||String(a.tm||'').localeCompare(String(b.tm||''))||nm(a,b);
+/* only a spot that is on the itinerary can be done; a spot with no date never shows as done */
+const isDone=p=>!!p.date&&!!state.done[p.id];
+const ckBtn=(p,label)=>{const dn=isDone(p);return `<button type="button" class="icon-btn done v12ck" data-done="${esc(p.id)}" aria-pressed="${dn}" aria-label="${dn?'取消完成':'標記完成'}：${esc(p.name)}">${label?`<span class="v12ckt">${dn?'已完成':'完成'}</span>`:''}</button>`};
+const navOf=p=>{try{const h=window.__navOf?window.__navOf(p):'';return h?`<a class="v11nv" href="${esc(h)}" target="_blank" rel="noopener" aria-label="導航：${esc(p.name)}">${window.__NAVSVG||''}</a>`:''}catch(_){return ''}};
 function rows(){
   const g=$id('spotGrid');if(!g)return;
   let tools=$id('sp7tools'),list=$id('spotList');
-  if(!tools){g.insertAdjacentHTML('beforebegin','<div class="sp7tools" id="sp7tools"></div><div class="sp7sum" id="sp7sum"></div><div id="spotList" role="list" aria-label="景點清單"></div>');tools=$id('sp7tools');list=$id('spotList')}
-  const on=mode()==='rows';
-  g.style.display=on?'none':'';[tools,list,$id('sp7sum')].forEach(e=>e.style.display=on?'':'none');
-  if(!on){list.innerHTML='';return}
-  const B=base(),days=[...new Set(B.filter(p=>p.date).map(p=>p.date))].sort();
-  if(LS.when!=='all'&&LS.when!=='un'&&LS.when!=='set'&&!days.includes(LS.when))LS.when='all';
-  tools.innerHTML=`<label>日期<select id="sp7when"><option value="all">全部日期</option><option value="set">已安排</option><option value="un">未安排</option>${days.map(d=>`<option value="${d}">${esc(dayOf(d))}</option>`).join('')}</select></label><label>排序<select id="sp7sort"><option value="date">依日期</option><option value="name">依名稱</option></select></label>`;
-  $id('sp7when').value=LS.when;$id('sp7sort').value=LS.sort;
-  let L=B.filter(p=>LS.when==='all'||(LS.when==='un'?!p.date:LS.when==='set'?!!p.date:p.date===LS.when));
-  const nm=(a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant');
-  L.sort(LS.sort==='name'?nm:(a,b)=>(a.date?0:1)-(b.date?0:1)||String(a.date||'').localeCompare(String(b.date||''))||String(a.tm||'').localeCompare(String(b.tm||''))||nm(a,b));
-  const nSet=B.filter(p=>p.date).length;
-  $id('sp7sum').innerHTML=`<span>共 ${B.length} 個</span><span class="on">已安排 ${nSet}</span><span class="un">未安排 ${B.length-nSet}</span>`;
+  if(!tools){g.insertAdjacentHTML('beforebegin','<div class="sp7tools" id="sp7tools"></div><div id="spotList" role="list" aria-label="景點清單"></div>');tools=$id('sp7tools');list=$id('spotList')}
+  const m=mode(),on=m==='rows';
+  tools.innerHTML=`<div class="seg v12view" role="group" aria-label="景點顯示方式"><button type="button" data-v12v="card" class="${on?'':'on'}" aria-pressed="${!on}">卡片</button><button type="button" data-v12v="rows" class="${on?'on':''}" aria-pressed="${on}">清單</button></div>`;
+  g.style.display=on?'none':'';list.style.display=on?'':'none';
+  const L=base().sort(byDate);
   const th=p=>window.spotThumb?window.spotThumb(p):'';
-  list.innerHTML=L.map(p=>{const fv=!!state.favorites[p.id],dn=!!state.done[p.id],tm=p.date&&p.tm?' '+esc(String(p.tm).slice(0,5)):'';
-    return `<div class="sp7row${p.date?'':' un'}${dn?' isdone':''}" role="listitem button" tabindex="0" data-sprow="${esc(p.id)}" aria-label="${esc(p.name)}，${p.date?'已安排 '+esc(dayOf(p.date)):'未安排'}，點一下編輯">
+  const when=p=>p.date?`${esc(dayOf(p.date))}${esc(wkOf(p.date))}${p.tm?' '+esc(String(p.tm).slice(0,5)):''}`:'';
+  const empty='<div class="sp7empty">找不到符合的地點。</div>';
+  if(on){g.innerHTML='';
+    list.innerHTML=L.map(p=>`<div class="sp7row${p.date?'':' un'}${isDone(p)?' isdone':''}" role="listitem button" tabindex="0" data-sprow="${esc(p.id)}" aria-label="${esc(p.name)}，${p.date?'已安排 '+esc(dayOf(p.date)):'未安排'}，點一下編輯">
 <div class="sp7ic">${th(p)}</div>
 <div class="sp7m"><div class="sp7l1"><span class="sp7n">${esc(p.name)}</span></div>
-<div class="sp7l2"><span>${esc(p.area||'未指定地區')}</span><span class="sep">｜</span><span>${esc(p.type||'')}</span><span class="sep">｜</span>${p.date?`<span class="sp7d">📅 ${esc(dayOf(p.date))}${tm}</span>`:'<span class="sp7u">未安排</span>'}</div></div>
-<button type="button" class="sp7fav" data-fav="${esc(p.id)}" aria-pressed="${fv}" aria-label="${fv?'取消收藏':'加入收藏'}：${esc(p.name)}">${STAR(fv)}</button></div>`}).join('')||'<div class="sp7empty">找不到符合的地點。</div>';
+<div class="sp7l2"><span>${esc(p.area||'未指定地區')}</span><span>${esc(p.type||'')}</span>${p.date?`<span class="sp7d">${when(p)}</span>`:'<span class="sp7u">未安排</span>'}</div></div>
+${navOf(p)}${p.date?ckBtn(p,false):'<span class="v12ckx" aria-hidden="true"></span>'}</div>`).join('')||empty;
+    return}
+  list.innerHTML='';
+  g.innerHTML=L.map(p=>`<article class="spot-card v12card${isDone(p)?' isdone':''}${p.date?'':' un'}" data-sid="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)}，點一下編輯">
+<div class="spth">${th(p)}</div>
+<div class="v12cb"><h3 class="v12cn">${esc(p.name)}</h3>
+<div class="v12cm"><span>${esc(p.area||'未指定地區')}</span><span>${esc(p.type||'')}</span></div>
+<div class="v12cd">${p.date?when(p):'<span class="sp7u">未安排</span>'}</div>
+${p.note?`<p class="v12cnote">${esc(p.note)}</p>`:''}
+<div class="v12cf">${p.date?ckBtn(p,true):`<button type="button" class="filter v12plan" data-spplan="${esc(p.id)}">＋ 加入行程</button>`}${navOf(p)}</div></div></article>`).join('')||empty;
+  /* a default illustration is drawn square: widen its sky and snow line so it fills the wide card image */
+  g.querySelectorAll('.v12card .spth>svg').forEach(sv=>{const r=sv.querySelector('rect'),w=[...sv.querySelectorAll('path')].find(x=>x.getAttribute('fill')==='#fffdf7');
+    if(!r||!w)return;sv.setAttribute('viewBox','-70 0 240 100');r.setAttribute('x','-70');r.setAttribute('width','240');
+    w.setAttribute('d','M-75 78 Q-35 64 5 74 T55 72 T105 70 T175 74 V105 H-75Z')});
 }
 function bar(){const b=$id('spView');if(b)b.remove()}
 const _rs=window.renderSpots;window.renderSpots=function(){const r=_rs.apply(this,arguments);try{bar();rows()}catch(e){console.error(e)}return r};
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='sp7when'||t.id==='sp7sort'){if(t.id==='sp7when')LS.when=t.value;else LS.sort=t.value;try{localStorage.setItem('hk-spot-list',JSON.stringify({sort:LS.sort}))}catch(_){}rows()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v12v]');if(!b)return;try{localStorage.setItem(VK,b.dataset.v12v==='rows'?'rows':'card')}catch(_){}rows()});
 /* tap a card or a row = open its edit dialog; buttons and links inside keep their own job */
 const SKIP='button,a,input,select,textarea,label,summary,details,[data-spplan]';
 function openSpot(id){if(id&&ALL().some(p=>p.id===id))openEd(id)}
@@ -3658,7 +3664,6 @@ loadDef().then(()=>{document.querySelectorAll('[data-st9]').forEach(c=>{c.remove
 /* ---- spots: tap a card / row to edit; no separate pencil ---- */
 #spotGrid .edbtn[data-ed]{display:none!important}
 #spotGrid .spot-card h3,.sp7n,.timeline .pname,.stl .sl1 b{overflow-wrap:anywhere;word-break:normal}
-#spotGrid.splist .spot-card .spot-top{flex-wrap:wrap}
 /* ---- day plan: tap an item to edit (the extra 展開 → 編輯 step is gone) ---- */
 .timeline .place.pc{cursor:pointer}
 .timeline .place.pc .pdet{display:none!important}
@@ -4033,14 +4038,10 @@ html[data-theme="dark"] body #memoBox .row.ckd .g{color:#f1e6d0!important}
 #view-spots #filters{order:3}
 #view-spots .spaddrow{order:4}
 #view-spots #sp7tools{order:5}
-#view-spots #sp7sum{display:none!important}
 #view-spots #spotList{order:6}
-#view-spots #spotGrid,#view-spots .spot-grid{display:none!important}
 #view-spots #spMg{order:8}
 #view-spots>*:not(.section-heading):not(.search-wrap):not(#areaFilters):not(#filters):not(.spaddrow):not(#sp7tools):not(#sp7sum):not(#spotList):not(#spMg):not(#spotGrid){order:7}
 #sp7tools{display:flex!important;gap:8px!important}
-#sp7tools label{flex:1 1 0;min-width:0;font-size:0!important;margin:0!important}
-#sp7tools select{width:100%;font-size:15px!important;min-height:44px}
 #spotList .sp7row{border-radius:0!important;border:0!important;border-bottom:1px solid rgba(45,48,43,.14)!important;box-shadow:none!important;margin:0!important;padding:10px 4px!important;gap:12px!important;align-items:center}
 #spotList{border:2px solid var(--ink);border-radius:18px;background:var(--surface);padding:4px 10px;box-shadow:3px 3px 0 var(--ink)}
 #spotList .sp7row:last-child{border-bottom:0!important}
@@ -4054,7 +4055,6 @@ html[data-theme="dark"] body #memoBox .row.ckd .g{color:#f1e6d0!important}
 #spotList .sp7n{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block;overflow-wrap:anywhere}
 #spotList .sp7m{min-width:0;flex:1}
 #spotList .sp7l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-#spotList .sp7fav{border:0!important;background:transparent!important;box-shadow:none!important;width:44px;height:44px;flex:none}
 #spotList .v11nv{width:44px;height:44px}
 
 /* ---------- 記帳：總支出 → 誰付給誰 → 每人分攤 ---------- */
@@ -4090,7 +4090,7 @@ html[data-theme="dark"] body #memoBox .row.ckd .g{color:#f1e6d0!important}
 (function(){
 const $id=id=>document.getElementById(id);
 const esc2=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const NAVSVG='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.8 20 20.6l-8-3.7-8 3.7Z" fill="#d85d3d" stroke="#2d302b"/></svg>';
+const NAVSVG=window.__NAVSVG||'';
 const navOf=p=>{try{return window.__navOf?window.__navOf(p):''}catch(_){return''}};
 const cleanName=n=>String(n||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();
 /* 入住／退房 entries: shown with the stay, not as rows of their own (data stays as it is) */
@@ -4117,16 +4117,200 @@ function timeline(){
     if(host)host.insertAdjacentHTML('beforeend',html);
     else sl.insertAdjacentHTML('beforeend',`<div class="stl v11only">${html}</div>`)});
 }
-function spots(){
-  const L=$id('spotList');if(!L)return;const A=ALL(),by=new Map(A.map(p=>[String(p.id),p]));
-  L.querySelectorAll('[data-sprow]').forEach(r=>{const p=by.get(r.dataset.sprow);if(!p||r.querySelector('.v11nv'))return;const a=navA(p);if(!a)return;
-    const f=r.querySelector('.sp7fav');if(f)f.insertAdjacentHTML('beforebegin',a);else r.insertAdjacentHTML('beforeend',a)});
-}
 function reord(){document.body.classList.toggle('v11reord',!!document.querySelector('[data-reord][aria-pressed="true"]'))}
-let q=0;const run=()=>{q=0;try{timeline()}catch(e){console.error(e)}try{spots()}catch(e){console.error(e)}try{reord()}catch(_){}};
+let q=0;const run=()=>{q=0;try{timeline()}catch(e){console.error(e)}try{reord()}catch(_){}};
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
 run();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ed11]');if(!b)return;e.preventDefault();e.stopPropagation();try{openEd(b.dataset.ed11)}catch(_){}},true);
+})();
+</script>
+<style id="v12-style">
+/* v12：景點卡片／清單、完成勾選、導航圖示、記帳結構、統一新增 */
+/* the page had 105px of bottom padding left over from the old bottom tab bar (the tabs are at the top now) */
+.page{padding-bottom:24px!important}
+
+/* ---------- nav icon: one rounded retro pin everywhere ---------- */
+.v11nv{box-shadow:1.5px 1.5px 0 var(--ink)!important;background:var(--surface)!important}
+.v11nv .v12pin{width:24px;height:24px;display:block}
+.v12pin.v12in{width:18px;height:18px;display:inline-block;vertical-align:-3px;margin-right:4px}
+html[data-theme="dark"] .v12pin path,html[data-theme="dark"] .v12pin circle,html[data-theme="dark"] .v12pin ellipse{stroke:#2d302b}
+
+/* ---------- spots: 卡片｜清單 switch ---------- */
+#view-spots .v12view{display:flex!important;width:100%;margin:0!important}
+#view-spots .v12view button{flex:1 1 0;min-height:44px;font-size:15px!important}
+#view-spots #sp7tools{display:block!important}
+#view-spots #spotGrid{order:6}
+
+/* ---------- spots: cards ---------- */
+#view-spots #spotGrid.grid{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;margin:0!important;height:auto!important;min-height:0!important}
+@media(min-width:600px){#view-spots #spotGrid.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+#spotGrid .spot-card.v12card{display:flex!important;flex-direction:column!important;padding:0!important;gap:0!important;overflow:hidden;border:2px solid var(--ink)!important;border-radius:18px!important;background:var(--surface)!important;box-shadow:none!important;min-height:0!important;height:auto!important;margin:0!important;cursor:pointer;animation:none!important}
+#spotGrid .v12card .spth{width:100%!important;height:148px!important;aspect-ratio:auto!important;border:0!important;border-bottom:2px solid var(--ink)!important;border-radius:0!important;overflow:hidden;margin:0!important;flex:none;background:#dce6f4}
+#spotGrid .v12card .spth img,#spotGrid .v12card .spth svg{width:100%!important;height:100%!important;object-fit:cover;display:block;border:0!important;border-radius:0!important}
+.v12cb{padding:12px 14px 8px;display:flex;flex-direction:column;gap:3px;min-width:0}
+#spotGrid .v12cn{font-size:17px!important;font-weight:800!important;line-height:1.4;margin:0!important;overflow-wrap:anywhere}
+.v12cm{display:flex;flex-wrap:wrap;gap:0 6px;font-size:var(--t-meta,13.5px);color:var(--muted);font-weight:500}
+.v12cm span+span::before{content:"・";margin-right:6px}
+.v12cd{font-size:14.5px;font-weight:700;color:var(--v11-orange,#d85d3d)}
+.v12cd .sp7u{color:var(--muted);font-weight:600}
+.v12cnote{margin:2px 0 0!important;font-size:14px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.v12cf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;min-height:48px}
+.v12unt{font-size:13.5px;color:var(--muted)}
+.v12cf [data-spplan]{min-height:44px}
+#spotGrid .v12card.isdone{background:var(--v11-donebg)!important;box-shadow:inset 5px 0 0 var(--v11-green)!important}
+#spotGrid .v12card.isdone::after,#spotGrid .v12card.isdone::before{display:none!important;content:none!important}
+#spotGrid .v12card.isdone .v12cn::after,#spotList .sp7row.isdone .sp7l1::after{content:"已完成";display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--v11-yellow,#f4c765);color:#2d302b;font-size:12px;font-weight:800;vertical-align:2px}
+html[data-theme="dark"] body #spotGrid .v12card.isdone{background:#33473a!important;box-shadow:inset 5px 0 0 #8dbea4!important}
+
+/* ---------- spots: list rows ---------- */
+#spotList .sp7l2>span+span:not(.sep)::before{content:"・";margin-right:4px;color:var(--muted)}
+#spotList .sp7l2 .sp7d::before,#spotList .sp7l2 .sp7u::before{content:none!important}
+#spotList .v12ckx{width:44px;flex:none}
+
+/* ---------- 完成 checkbox (spots) — same box, same green as the day's itinerary ---------- */
+#view-spots .icon-btn.done.v12ck{display:inline-flex!important;align-items:center;gap:8px;min-height:44px;min-width:44px;width:auto!important;height:auto!important;padding:0 4px!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:15px!important;font-weight:700;color:var(--ink)!important;flex:none;justify-content:center;border-radius:10px!important}
+#view-spots .icon-btn.done.v12ck::before{content:"";display:block;width:26px;height:26px;border:2.5px solid var(--ink);border-radius:8px;background:var(--surface);box-sizing:border-box;flex:none}
+#view-spots .icon-btn.done.v12ck[aria-pressed="true"]::before{background:var(--v11-green,#2f665b) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--v11-green,#2f665b)}
+#view-spots .icon-btn.done.v12ck::after{display:none!important;content:none!important}
+html[data-theme="dark"] body #view-spots .icon-btn.done.v12ck[aria-pressed="true"]::before{border-color:#8dbea4}
+.v12ckt{white-space:nowrap}
+
+/* ---------- ledger: 總支出 → 最後結算 → (secondary) 各自已付／應分攤 ---------- */
+#ledger .sumc.lg7{display:block!important;padding:18px 18px 16px!important;text-align:left!important}
+#ledger .v12k{display:block;font-size:var(--t-meta,13.5px);font-weight:700;color:var(--muted);line-height:1.4}
+#ledger .v12tot{display:block;font-size:36px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+#ledger .v12jp{display:block;font-size:var(--t-meta,13.5px);color:var(--muted);margin-top:2px}
+#ledger .v12div{border-top:2px dashed rgba(45,48,43,.28);margin:14px 0 12px}
+html[data-theme="dark"] #ledger .v12div{border-top-color:rgba(255,255,255,.25)}
+#ledger .v12who{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:18px;font-weight:800;line-height:1.35;margin-top:4px}
+#ledger .v12who img{width:30px;height:30px;flex:none}
+#ledger .v12arr{font-size:15px;font-weight:600;color:var(--muted);padding:0 2px}
+#ledger .v12amt{display:block;font-size:32px;font-weight:900;line-height:1.2;color:var(--v11-orange,#d85d3d);font-variant-numeric:tabular-nums;margin-top:2px}
+#ledger .v12yen{display:block;font-size:var(--t-meta,13.5px);color:var(--muted)}
+#ledger .v12ok{display:block;font-size:20px;font-weight:800;margin-top:4px}
+#ledger .v12pp{margin:12px 0 0;padding:0;display:grid;gap:4px;font-size:14px;color:var(--muted)}
+#ledger .v12pp>div{display:flex;justify-content:space-between;align-items:baseline;gap:2px 10px;flex-wrap:wrap}
+#ledger .v12pp dt{font-weight:700;color:var(--ink)}
+#ledger .v12pp dd{margin:0;font-variant-numeric:tabular-nums}
+#ledger .v12pend{margin:10px 0 0;font-size:var(--t-meta,13.5px);line-height:1.5;color:var(--muted)}
+/* ledger list: a plain book-keeping list, grouped by day */
+#ledger .xlist.side-card{border:0!important;box-shadow:none!important;background:transparent!important;padding:6px 0 0!important;margin-top:6px!important}
+#ledger .xlist .xhead{margin:0 0 6px!important;padding:0 2px}
+#ledger .xlist .xhead h3 small{font-size:var(--t-meta,13.5px);color:var(--muted);font-weight:600;margin-left:6px}
+#ledger .xlist .xfil{display:flex;gap:8px;margin:0 0 4px}
+#ledger .xlist .xfil select{flex:1 1 0;min-width:0;min-height:44px;font-size:15px!important}
+#ledger .v12dh{display:flex;justify-content:space-between;gap:8px;font-size:var(--t-meta,13.5px);font-weight:700;color:var(--muted);padding:14px 4px 6px;border-bottom:2px solid var(--ink);font-variant-numeric:tabular-nums}
+#ledger .xrow7{border-bottom:1px solid rgba(45,48,43,.14)!important;margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+html[data-theme="dark"] #ledger .xrow7{border-bottom-color:rgba(255,255,255,.14)!important}
+#ledger .xrow7 button.xr{display:grid!important;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:10px 4px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:left;min-height:58px;border-radius:0!important}
+#ledger .xr .xm{min-width:0;display:flex;flex-direction:column}
+#ledger .xr .xm b{overflow-wrap:anywhere}
+#ledger .xr .xa{display:flex!important;flex-direction:column;align-items:flex-end;text-align:right}
+#ledger .xr .xa small{font-size:12.5px;color:var(--muted);font-weight:600}
+#ledger .xrow7.v12new,#memoBox .row.v12new{animation:v12hit 1.6s ease-out}
+@keyframes v12hit{0%,40%{background:#f4c765}100%{background:transparent}}
+
+/* ---------- 統一新增：＋ 新增項目 opens the same sheet as ＋ 記一筆 ---------- */
+#memoBox .v12add{width:100%;margin:0 0 12px!important}
+#memoBox .v12hide{display:none!important}
+#dlg[data-v12a] .v12ah{margin:8px 0 0;font-size:14px;color:var(--muted)}
+#dlg[data-v12a] #v12ai{width:100%;min-height:52px;font-size:18px!important}
+/* 減少動態效果: falling snow and other looping animations stop (the scene itself stays) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+#dlg[data-v12a] .v12alast{min-height:22px;margin-top:8px;font-size:14px;font-weight:700;color:var(--v11-green,#2f665b)}
+</style>
+<script id="v12-script">
+/* v12：導航圖示、記帳結構（總支出 → 最後結算 → 帳本式明細）、清單「＋ 新增項目」 */
+(function(){
+const $id=id=>document.getElementById(id);
+const esc2=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'NT$'+Math.round(n).toLocaleString();
+
+/* ---------- 1. nav links that still say 🧭 get the same pin icon ---------- */
+function pins(){const S=window.__NAVSVG;if(!S)return;
+  document.querySelectorAll('a').forEach(a=>{const t=a.firstChild;if(!t||t.nodeType!==3||!/^\s*🧭\s*/.test(t.nodeValue))return;
+    t.nodeValue=t.nodeValue.replace(/^\s*🧭\s*/,'');a.insertAdjacentHTML('afterbegin',S.replace('class="v12pin"','class="v12pin v12in"'))})}
+
+/* ---------- 2. ledger (display only: every number comes from the existing calc()) ---------- */
+function led12(){
+  const L=$id('ledger');if(!L)return;const s=L.querySelector('.sumc.lg7');if(!s||!s.dataset.v10||s.dataset.v12)return;s.dataset.v12='1';
+  const c=calc(),N=M.names||['豬豬','山羊'],E=M.exp||[];
+  const tot=(s.querySelector('.lg7tot')||{}).textContent||money(E.reduce((a,x)=>a+c.tw(x),0));
+  const jp=E.filter(x=>x.c==='¥').reduce((a,x)=>a+(+x.a||0),0);
+  const b=Math.round(c.net[0]),av=i=>(typeof AVS!=='undefined'&&AVS[i])||'';
+  let set;
+  if(b===0)set=`<span class="v12ok">目前互不相欠 🎉</span>`;
+  else{const f=b>0?1:0,t=b>0?0:1;
+    set=`<div class="v12who">${av(f)}<b>${esc2(N[f])}</b><span class="v12arr">→ 付給</span>${av(t)}<b>${esc2(N[t])}</b></div><b class="v12amt">NT$${Math.abs(b).toLocaleString()}</b><span class="v12yen">約 ¥${Math.round(Math.abs(b)/(M.rate||0.21)).toLocaleString()}</span>`}
+  const pp=`<dl class="v12pp">${[0,1].map(i=>`<div><dt>${esc2(N[i])}</dt><dd>已付 ${money(c.paid[i])}・應分攤 ${money(c.bear[i])}</dd></div>`).join('')}</dl>`;
+  const pend=c.pendN?`<p class="v12pend">⏳ ${c.pendN} 筆（${money(c.pend)}）還沒選付款人，尚未算進結算。點那一筆就能選。</p>`:'';
+  s.innerHTML=`<span class="v12k">總支出</span><b class="v12tot lg7tot">${esc2(tot)}</b>${jp?`<span class="v12jp">含日圓 ¥${jp.toLocaleString()}（匯率 ${esc2(String(M.rate))}）</span>`:''}<div class="v12div"></div><span class="v12k">最後結算</span>${set}${pp}${pend}`;
+  /* the 分類統計 chart and the 記帳標籤 block repeat what the add form already does (分類 + ＋ 新增標籤) */
+  L.querySelectorAll('.statc,.lcat').forEach(d=>d.remove());
+  const xl=L.querySelector('.xlist');if(!xl)return;
+  xl.querySelectorAll('.dchips').forEach(d=>d.remove());
+  const rows=[...xl.querySelectorAll('.xrow7')],h=xl.querySelector('.xhead h3');
+  if(h)h.innerHTML=`消費明細<small>${rows.length} 筆</small>`;
+  const by=new Map(E.map(x=>[String(x.id),x])),sum={};
+  rows.forEach(r=>{const x=by.get((r.querySelector('[data-xe]')||{}).dataset?.xe);if(x)sum[x.d]=(sum[x.d]||0)+c.tw(x)});
+  let last=null;
+  rows.forEach(r=>{const btn=r.querySelector('[data-xe]'),x=btn&&by.get(btn.dataset.xe);if(!x)return;
+    if(x.d!==last){last=x.d;let d=x.d||'未填日期';try{d=fmtDate(x.d)+'（'+weekday(x.d)+'）'}catch(_){}
+      r.insertAdjacentHTML('beforebegin',`<div class="v12dh"><span>${esc2(d)}</span><span>${money(sum[x.d]||0)}</span></div>`)}
+    const sm=btn.querySelector('.xm small');
+    if(sm){let who='付款人未定';if(x.p!=null){const bo=bearOf(x);who=esc2(N[x.p||0])+' 付'+(bo==='both'?'・平分':String(bo)===String(x.p||0)?'・個人':'・'+esc2(N[+bo])+' 負擔')}
+      let ref='';try{const n=refName(x.ref);if(n)ref='📍'+esc2(n)}catch(_){}
+      sm.innerHTML=[who,x.k?esc2(x.k):'',ref].filter(Boolean).join('・')}
+    const xa=btn.querySelector('.xa');if(xa&&x.c==='¥'&&!xa.querySelector('small'))xa.insertAdjacentHTML('beforeend',`<small>≈${money(c.tw(x))}</small>`);
+    if(window.__v12newx&&String(x.id)===window.__v12newx){r.classList.add('v12new');window.__v12newx=null}});
+}
+/* the date chips are gone, so the list always covers every date */
+try{if(typeof LF==='object'&&LF)LF.d='all'}catch(_){}
+const _rl=window.rLedger;window.rLedger=function(){try{if(typeof LF==='object'&&LF)LF.d='all'}catch(_){}const r=_rl.apply(this,arguments);try{led12()}catch(e){console.error(e)}return r};
+/* mark the expense just added so its row flashes once */
+const _q2=window.q2save;if(typeof _q2==='function'){window.q2save=function(){const n=(M.exp||[]).length;const r=_q2.apply(this,arguments);try{if(M.exp.length>n)window.__v12newx=String(M.exp[0].id);led12()}catch(_){}return r}}
+
+/* ---------- 3. checklists: one ＋ 新增項目 button that opens the same sheet as ＋ 記一筆 ---------- */
+const dl=$id('dlg');
+function srcInput(){const box=$id('memoBox');if(!box)return null;const ex=box.querySelector('.side-card .ex');return ex&&ex.querySelector('input:not([type=hidden])')}
+function memo12(){const box=$id('memoBox');if(!box)return;const inp=srcInput();if(!inp)return;
+  const ex=inp.closest('.ex');ex.classList.add('v12hide');
+  if(!box.querySelector('.v12add')){const card=ex.closest('.side-card');card.insertAdjacentHTML('beforebegin','<button type="button" class="bigadd v12add" data-v12add="1">＋ 新增項目</button>')}}
+function where(){const box=$id('memoBox'),list=box&&box.querySelector('[data-mt].on'),own=box&&box.querySelector('.ownbar .on span:not(.pair)'),cat=box&&box.querySelector('.pkc .on');
+  const c=cat&&cat.dataset.pkc&&cat.dataset.pkc!=='全部'?cat.dataset.pkc:'自動分類';
+  return [(list?list.textContent.replace(/^\W+/,'').trim():'清單'),own?own.textContent.trim():'',list&&list.dataset.mt==='pk'?c:''].filter(Boolean).join('・')}
+function openAdd(){const inp=srcInput();if(!inp||!dl)return;
+  dl.dataset.k='q';dl.dataset.v12a='1';
+  dl.innerHTML=`<div class="qh"><b>＋ 新增項目</b><button type="button" class="dlx" data-close="1" aria-label="關閉">✕</button></div><div class="qlab">項目名稱</div><input id="v12ai" placeholder="${esc2(inp.placeholder||'例如：暖暖包')}" autocomplete="off" enterkeyhint="done" maxlength="80"><p class="v12ah">加到：${esc2(where())}</p><div class="v12alast" id="v12alast" aria-live="polite"></div><div class="qfoot"><button type="button" class="pri" data-v12as="close">儲存並關閉</button><button type="button" class="filter" data-v12as="more">儲存，再加一項</button></div>`;
+  if(!dl.open)dl.showModal();setTimeout(()=>{const i=$id('v12ai');if(i)i.focus()},60)}
+function addOne(close){const ai=$id('v12ai'),t=ai&&ai.value.trim();if(!t){if(ai){ai.focus();ai.classList.remove('shake');void ai.offsetWidth;ai.classList.add('shake')}return}
+  const inp=srcInput();if(!inp)return;const btn=inp.closest('.ex').querySelector('button');
+  inp.value=t;btn.click();
+  setTimeout(()=>{try{memo12();const g=[...document.querySelectorAll('#memoBox .row .g')].find(e=>e.textContent.trim()===t);const r=g&&g.closest('.row');if(r){r.classList.add('v12new');r.scrollIntoView({block:'nearest'})}}catch(_){}},60);
+  if(close){dl.close();try{flash(`已新增「${t}」`)}catch(_){}}
+  else{ai.value='';const l=$id('v12alast');if(l)l.textContent=`✓ 已新增「${t}」`;ai.focus()}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest('[data-v12add]')){e.preventDefault();openAdd();return}
+  const s=t.closest('[data-v12as]');if(s&&dl&&dl.contains(s)){e.preventDefault();addOne(s.dataset.v12as==='close')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target&&e.target.id==='v12ai'){e.preventDefault();addOne(true)}});
+if(dl){dl.addEventListener('close',()=>{delete dl.dataset.v12a});
+  new MutationObserver(()=>{if(dl.dataset.v12a&&!$id('v12ai'))delete dl.dataset.v12a}).observe(dl,{childList:true})}
+
+/* ---------- 4. map: the pig and goat stand where the day really is ----------
+   Same rule as before (last ticked item, else the first one), but an item with no area of its own
+   (e.g. 退房、行李寄放札幌站置物櫃 before leaving for 洞爺湖) no longer jumps to the day's destination:
+   a place named in it wins, otherwise the day starts where the day before ended. */
+const _ca=window.curArea;
+window.curArea=function(){const r=_ca.apply(this,arguments);
+  try{const di=Math.max(0,DAYS.indexOf(state.day)),it=daySpots(state.day);let li=-1;it.forEach((p,i)=>{if(state.done[p.id])li=i});const p=it[Math.max(li,0)];
+    if(!p||r!==DA[di]||(p.area&&NODES[p.area]))return r;
+    const k=Object.keys(NODES).filter(n=>String(p.name).includes(n)).sort((a,b)=>b.length-a.length)[0];if(k)return k;
+    if(li<0&&di>0){const prev=daySpots(DAYS[di-1]).filter(x=>x.area&&NODES[x.area]).pop();return prev?prev.area:DA[di-1]}
+  }catch(_){}
+  return r};
+let q=0;const run=()=>{q=0;try{pins()}catch(_){}try{led12()}catch(e){console.error(e)}try{memo12()}catch(e){console.error(e)}};
+new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});
+run();
 })();
 </script>
 <style id="sync-v2-style">
