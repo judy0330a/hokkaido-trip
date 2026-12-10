@@ -34,9 +34,11 @@ const ready = p => p.waitForFunction(() => typeof M === 'object' && document.que
   ok('K2 重新整理後三筆都是完成', await p.evaluate(ids => ids.every(i => !!state.done[i] && document.querySelector(`#dayMain .timeline .place[data-pid="${i}"]`).classList.contains('isdone')), ids));
   const s2 = await finger(ids[0]);
   ok('K3 重新整理後還能取消', !s2.st && !s2.row && !s2.dlg, JSON.stringify(s2));
-  const pl = await p.evaluate(id => { const e = document.querySelector(`#dayMain .timeline .place[data-pid="${id}"] .pname`); const b = e.getBoundingClientRect(); return { x: b.left + 10, y: b.top + b.height / 2 }; }, ids[1]);
+  const pl = await p.evaluate(id => { const e = document.querySelector(`#dayMain .timeline .place[data-pid="${id}"] .pname`); window.scrollTo({ top: scrollY + e.getBoundingClientRect().top - 300, behavior: 'instant' }); const b = e.getBoundingClientRect(); const x = b.left + Math.min(10, b.width / 2), y = b.top + b.height / 2, t = document.elementFromPoint(x, y); return { x, y, at: t && t.tagName + '.' + t.className }; }, ids[1]);
+  await p.waitForTimeout(200);
   await p.touchscreen.tap(pl.x, pl.y); await p.waitForTimeout(400);
-  ok('K4 點行程名稱仍然是打開編輯（沒有被改成勾選）', await p.evaluate(id => document.getElementById('dlg').open && !!state.done[id], ids[1]));
+  const k4 = await p.evaluate(id => ({ dlg: document.getElementById('dlg').open, k: document.getElementById('dlg').dataset.k, st: !!state.done[id] }), ids[1]);
+  ok('K4 點行程名稱仍然是打開編輯（沒有被改成勾選）', k4.dlg && k4.st, JSON.stringify({ ...k4, pl }));
   await p.evaluate(() => document.getElementById('dlg').close());
 
   // ================= D. 記帳日期籤 =================
