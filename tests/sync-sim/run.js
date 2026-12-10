@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { createServer } = require('./server');
 const { launch } = require('./lib');
-const TESTS = [...require('./tests'), ...require('./v2'), ...require('./ui'), ...require('./r0b'), ...require('./r1')];
+const TESTS = [...require('./tests'), ...require('./v2'), ...require('./ui'), ...require('./r0b'), ...require('./r1'), ...require('./v14')];
 
 (async () => {
   const label = process.argv[2] || 'run';

@@ -96,7 +96,7 @@ const card = (p, id) => p.evaluate(id => { const e = document.querySelector(`#sp
   // ================= P. 圓餅圖 =================
   await p.click('#tab-ledger'); await p.waitForTimeout(500);
   const P = await p.evaluate(() => { const d = document.querySelector('#ledger details.statc'); return d ? { open: d.open, svg: !!d.querySelector('svg.piesvg'), legend: d.querySelectorAll('.plgi').length, lcat: document.querySelectorAll('#ledger .lcat,#ledger [data-lcadd]').length, chips: document.querySelectorAll('#ledger .dchips').length } : null; });
-  ok('P1 記帳：「分類統計」圓餅圖回來了（預設打開，在明細下方）；底部「記帳標籤」與日期籤仍不顯示', !!P && P.open && P.svg && P.legend >= 1 && !P.lcat && !P.chips, JSON.stringify(P));
+  ok('P1 記帳：「分類統計」圓餅圖回來了（預設打開，在明細下方）；底部「記帳標籤」不顯示、日期籤保留（v14）', !!P && P.open && P.svg && P.legend >= 1 && !P.lcat && P.chips === 1, JSON.stringify(P));
   await p.click('#ledger .bigadd'); await p.waitForTimeout(400);
   await p.fill('#q2_n', '測試甜點'); await p.click('[data-q2k="飲食"]'); await p.fill('#q2_a', '1000'); await p.click('[data-q2c="NT$"]'); await p.click('[data-q2p="0"]'); await p.click('[data-q2s="both"]');
   await p.click('[data-q2sc]'); await p.waitForTimeout(600);

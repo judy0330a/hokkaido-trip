@@ -4236,7 +4236,8 @@ function led12(){
   const L=$id('ledger');if(!L)return;const s=L.querySelector('.sumc.lg7');if(!s||!s.dataset.v10||s.dataset.v12)return;s.dataset.v12='1';
   const c=calc(),N=M.names||['豬豬','山羊'],E=M.exp||[];
   const tot=(s.querySelector('.lg7tot')||{}).textContent||money(E.reduce((a,x)=>a+c.tw(x),0));
-  const jp=E.filter(x=>x.c==='¥').reduce((a,x)=>a+(+x.a||0),0);
+  let LD='all';try{LD=(LF&&LF.d)||'all'}catch(_){}
+  const jp=E.filter(x=>x.c==='¥'&&(LD==='all'||x.d===LD)).reduce((a,x)=>a+(+x.a||0),0);
   const b=Math.round(c.net[0]),av=i=>(typeof AVS!=='undefined'&&AVS[i])||'';
   let set;
   if(b===0)set=`<span class="v12ok">目前互不相欠 🎉</span>`;
@@ -4244,11 +4245,11 @@ function led12(){
     set=`<div class="v12who">${av(f)}<b>${esc2(N[f])}</b><span class="v12arr">→ 付給</span>${av(t)}<b>${esc2(N[t])}</b></div><b class="v12amt">NT$${Math.abs(b).toLocaleString()}</b><span class="v12yen">約 ¥${Math.round(Math.abs(b)/(M.rate||0.21)).toLocaleString()}</span>`}
   const pp=`<dl class="v12pp">${[0,1].map(i=>`<div><dt>${esc2(N[i])}</dt><dd>已付 ${money(c.paid[i])}・應分攤 ${money(c.bear[i])}</dd></div>`).join('')}</dl>`;
   const pend=c.pendN?`<p class="v12pend">⏳ ${c.pendN} 筆（${money(c.pend)}）還沒選付款人，尚未算進結算。點那一筆就能選。</p>`:'';
-  s.innerHTML=`<span class="v12k">總支出</span><b class="v12tot lg7tot">${esc2(tot)}</b>${jp?`<span class="v12jp">含日圓 ¥${jp.toLocaleString()}（匯率 ${esc2(String(M.rate))}）</span>`:''}<div class="v12div"></div><span class="v12k">最後結算</span>${set}${pp}${pend}`;
+  let sd='';try{if(LF&&LF.d&&LF.d!=='all')sd=fmtDate(LF.d)}catch(_){}
+  s.innerHTML=`<span class="v12k">${sd?`總支出（${esc2(sd)}）`:'總支出'}</span><b class="v12tot lg7tot">${esc2(tot)}</b>${jp?`<span class="v12jp">含日圓 ¥${jp.toLocaleString()}（匯率 ${esc2(String(M.rate))}）</span>`:''}<div class="v12div"></div><span class="v12k">${sd?'最後結算（全部日期）':'最後結算'}</span>${set}${pp}${pend}`;
   /* the 記帳標籤 block: rename / delete now live inside 「＋ 新增標籤」 of the add form (v13); the pie chart stays */
   L.querySelectorAll('.lcat').forEach(d=>d.remove());
   const xl=L.querySelector('.xlist');if(!xl)return;
-  xl.querySelectorAll('.dchips').forEach(d=>d.remove());
   const rows=[...xl.querySelectorAll('.xrow7')],h=xl.querySelector('.xhead h3');
   if(h)h.innerHTML=`消費明細<small>${rows.length} 筆</small>`;
   const by=new Map(E.map(x=>[String(x.id),x])),sum={};
@@ -4264,9 +4265,8 @@ function led12(){
     const xa=btn.querySelector('.xa');if(xa&&x.c==='¥'&&!xa.querySelector('small'))xa.insertAdjacentHTML('beforeend',`<small>≈${money(c.tw(x))}</small>`);
     if(window.__v12newx&&String(x.id)===window.__v12newx){r.classList.add('v12new');window.__v12newx=null}});
 }
-/* the date chips are gone, so the list always covers every date */
-try{if(typeof LF==='object'&&LF)LF.d='all'}catch(_){}
-const _rl=window.rLedger;window.rLedger=function(){try{if(typeof LF==='object'&&LF)LF.d='all'}catch(_){}const r=_rl.apply(this,arguments);try{led12()}catch(e){console.error(e)}return r};
+/* v14: the date chips are back (the user asked to keep them) */
+const _rl=window.rLedger;window.rLedger=function(){const r=_rl.apply(this,arguments);try{led12()}catch(e){console.error(e)}return r};
 /* mark the expense just added so its row flashes once */
 const _q2=window.q2save;if(typeof _q2==='function'){window.q2save=function(){const n=(M.exp||[]).length;const r=_q2.apply(this,arguments);try{if(M.exp.length>n)window.__v12newx=String(M.exp[0].id);led12()}catch(_){}return r}}
 
@@ -4325,6 +4325,7 @@ html #dlg[open] .v13cats input{border:2px solid var(--ink);border-radius:12px;ba
 #dlg .v13cats .v13del.arm{background:#b3412a;color:#fff}
 #dlg .v13cats .hint2{margin:6px 0 0}
 #ledger details.statc{margin-top:14px}
+#ledger .dchips button{min-height:40px!important;padding:0 14px!important;font-size:14px!important}
 #ledger .statc .pwrap{justify-content:center}#ledger .statc .plg{min-width:240px}#ledger .statc .plgi{white-space:nowrap}
 </style>
 <script id="v13-script">
@@ -4346,10 +4347,35 @@ function patch(id){
     const t=b.querySelector('.v12ckt');if(t)t.textContent=dn?'已完成':'完成';
     const h=b.closest('.v12card,.sp7row');if(h)h.classList.toggle('isdone',dn)})}
 window.__v13done=function(id){
-  state.done[id]=!state.done[id];save();
+  state.done[id]=!state.done[id];
+  /* v14: with sync on, un-ticking deletes the cloud record dnx/<id>, and the sync layer refuses to bring back a deleted
+     record on its own ("已刪除的資料不會被自動加回"), so ticking the same item again was silently undone.
+     A tick is a deliberate action by the person: allow that one record back, through the sync layer's own allow-list
+     (the same one its 復原 uses). Nothing else in the sync layer changes. */
+  if(state.done[id]){try{const v=window.__v2;if(v&&v.allow)v.allow.add('dnx/'+id)}catch(_){}}
+  save();
   if(state.tab==='spots'){patch(id);clearTimeout(dayDue);dayDue=setTimeout(()=>{dayDue=1;flushDay()},700)}
-  else{dayDue&&clearTimeout(dayDue);dayDue=0;renderDay()}};
+  else{dayDue&&clearTimeout(dayDue);dayDue=0;inTick=true;try{renderDay()}finally{inTick=false}}};
 const _st=window.setTab;window.setTab=function(n){if(n==='plan')flushDay();return _st.apply(this,arguments)};
+/* v14: a finger on a 完成 box must not lose its tap.
+   With sync on, a change from the other phone redraws the itinerary; if that lands between finger-down and finger-up,
+   the box under the finger is replaced, and the tap either does nothing or falls on the row (= opens the editor).
+   1) while a finger is on a 完成 box, redraws wait until the tap is over (the data is already updated; only the picture waits);
+   2) if a tap still ends up on the row, but the point tapped is a 完成 box, it ticks that box instead of opening the editor. */
+let HOLD=0,HOLDT=0,inTick=false;const due=new Set();
+const release=()=>{clearTimeout(HOLDT);HOLD=0;const f=[...due];due.clear();f.forEach(n=>{try{window[n]()}catch(e){console.error(e)}})};
+['renderDay','renderSpots'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;
+  window[n]=function(){if(HOLD&&!inTick){due.add(n);return}return f.apply(this,arguments)}});
+addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('[data-done]')){HOLD=1;clearTimeout(HOLDT);HOLDT=setTimeout(release,1500)}},true);
+addEventListener('pointercancel',()=>{if(HOLD)setTimeout(release,0)},true);
+addEventListener('click',e=>{if(HOLD)setTimeout(release,0)},false);
+addEventListener('pointerup',()=>{if(HOLD){clearTimeout(HOLDT);HOLDT=setTimeout(release,700)}},true);
+addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||t.closest('[data-done]')||!e.isTrusted||(!e.clientX&&!e.clientY))return;
+  const u=document.elementFromPoint(e.clientX,e.clientY),b=u&&u.closest&&u.closest('[data-done]');
+  if(!b||!b.closest('.timeline,#spotGrid,#spotList'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  window.__v13done(b.dataset.done);try{syncOut()}catch(_){}if(HOLD)setTimeout(release,0)},true);
+
 
 /* ---------- 2. ledger: the 分類統計 pie chart is back, open, under the list ---------- */
 try{LSTAT=true}catch(_){}
