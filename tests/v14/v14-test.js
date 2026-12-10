@@ -36,7 +36,10 @@ const ready = p => p.waitForFunction(() => typeof M === 'object' && document.que
   ok('K3 重新整理後還能取消', !s2.st && !s2.row && !s2.dlg, JSON.stringify(s2));
   const pl = await p.evaluate(id => { const e = document.querySelector(`#dayMain .timeline .place[data-pid="${id}"] .pname`); window.scrollTo({ top: scrollY + e.getBoundingClientRect().top - 300, behavior: 'instant' }); const b = e.getBoundingClientRect(); const x = b.left + Math.min(10, b.width / 2), y = b.top + b.height / 2, t = document.elementFromPoint(x, y); return { x, y, at: t && t.tagName + '.' + t.className }; }, ids[1]);
   await p.waitForTimeout(200);
-  await p.touchscreen.tap(pl.x, pl.y); await p.waitForTimeout(400);
+  // Playwright's WebKit on Linux sends no click for a finger tap on plain text (checked on the released v13 and on v14 alike:
+  // touchstart/touchend only), so the row tap is checked with a pointer click there
+  if (ENGINE === 'webkit') await p.mouse.click(pl.x, pl.y); else await p.touchscreen.tap(pl.x, pl.y);
+  await p.waitForTimeout(400);
   const k4 = await p.evaluate(id => ({ dlg: document.getElementById('dlg').open, k: document.getElementById('dlg').dataset.k, st: !!state.done[id] }), ids[1]);
   ok('K4 點行程名稱仍然是打開編輯（沒有被改成勾選）', k4.dlg && k4.st, JSON.stringify({ ...k4, pl }));
   await p.evaluate(() => document.getElementById('dlg').close());
