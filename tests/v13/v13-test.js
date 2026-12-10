@@ -74,17 +74,24 @@ const card = (p, id) => p.evaluate(id => { const e = document.querySelector(`#sp
   await p.reload(); await ready(p); await p.waitForTimeout(1200);
   await spots(p);
   ok('T13 重新整理後保留', (await card(p, S.id)).done);
+  // real finger taps at the button's position (no automatic scrolling by the test tool), then see if the page moved
+  const fingerTap = async sel => {
+    const r = await p.evaluate(sel => { const e = document.querySelector(sel); const b = e.getBoundingClientRect(); window.scrollTo({ top: scrollY + b.top - innerHeight / 2, behavior: 'instant' }); const c = e.getBoundingClientRect(); return { x: c.left + c.width / 2, y: c.top + c.height / 2, y0: scrollY }; }, sel);
+    await p.waitForTimeout(400); const y0 = await p.evaluate(() => scrollY);
+    await p.touchscreen.tap(r.x, r.y); await p.waitForTimeout(300); const y1 = await p.evaluate(() => scrollY);
+    await p.waitForTimeout(900); const y2 = await p.evaluate(() => scrollY);
+    return { y0, y1, y2 };
+  };
   await day(p, S.date);
-  const sc0 = await p.evaluate(() => scrollY);
-  await p.evaluate(() => window.scrollTo(0, 400)); await p.waitForTimeout(100);
-  await p.click(`.timeline .place[data-pid="${S.id}"] [data-done]`); await p.waitForTimeout(300);
-  ok('T14 行程頁勾選後畫面位置不跳動', Math.abs((await p.evaluate(() => scrollY)) - 400) < 40 && !(await tl(p, S.id)).done, String(await p.evaluate(() => scrollY)));
-  await spots(p); await p.evaluate(() => window.scrollTo(0, 1200)); await p.waitForTimeout(100);
-  const y0 = await p.evaluate(() => scrollY);
-  const vis = await p.evaluate(() => { const b = [...document.querySelectorAll('#spotGrid [data-done]')].find(e => { const r = e.getBoundingClientRect(); return r.top > 80 && r.bottom < innerHeight - 20; }); return b && b.dataset.done; });
-  await p.tap(`#spotGrid [data-done="${vis}"]`); await p.waitForTimeout(300);
-  ok('T15 景點頁捲到中間勾選，畫面位置不跳動', Math.abs((await p.evaluate(() => scrollY)) - y0) < 4, JSON.stringify({ y0, y1: await p.evaluate(() => scrollY) }));
-  await p.tap(`#spotGrid [data-done="${vis}"]`);
+  const w14 = await fingerTap(`.timeline .place[data-pid="${S.id}"] [data-done]`);
+  ok('T14 行程頁用手指點勾選，畫面位置不跳動', Math.abs(w14.y1 - w14.y0) < 4 && Math.abs(w14.y2 - w14.y0) < 4 && !(await tl(p, S.id)).done, JSON.stringify(w14));
+  await spots(p, 'card');
+  const mid = await p.evaluate(() => { const a = [...document.querySelectorAll('#spotGrid [data-done]')]; return a[Math.floor(a.length / 2)].dataset.done; });
+  const w15 = await fingerTap(`#spotGrid [data-done="${mid}"]`);
+  ok('T15 景點頁捲到中間、用手指點勾選，畫面位置不跳動（含背景更新之後）', Math.abs(w15.y1 - w15.y0) < 4 && Math.abs(w15.y2 - w15.y0) < 4 && (await card(p, mid)).done, JSON.stringify(w15));
+  await spots(p, 'rows');
+  const w16 = await fingerTap(`#spotList [data-done="${mid}"]`);
+  ok('T16 清單模式用手指點勾選，畫面位置不跳動', Math.abs(w16.y1 - w16.y0) < 4 && Math.abs(w16.y2 - w16.y0) < 4 && !(await card(p, mid)).done, JSON.stringify(w16));
 
   // ================= P. 圓餅圖 =================
   await p.click('#tab-ledger'); await p.waitForTimeout(500);
