@@ -4485,6 +4485,62 @@ html[data-theme="dark"] body button.trash.armed:not(#v16x):not(#v16y){background
 const run=()=>{q=0;document.querySelectorAll('button.trash.armed').forEach(b=>{if(/^\s*確定？\s*$/.test(b.textContent))b.textContent='確定刪除';b.setAttribute('aria-label','確定刪除')})};
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run()})();
 </script>
+<style id="v17-style">
+/* v17-1: delete = the same round trash icon button as 「修改這一筆」, in the 儲存／取消 row (no extra row) */
+html body #dlg .ex3.v17ex{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;align-items:center}
+html body #dlg .ex3.v17ex>[data-save]{flex:1.4 1 0!important;margin:0!important}
+html body #dlg .ex3.v17ex>[data-close]{flex:1 1 0!important;margin:0!important}
+html body #dlg .ex3.v17ex>button.v17pdel{flex:none!important;width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:0!important;margin:0!important;display:inline-flex!important;align-items:center;justify-content:center}
+html body #dlg .ex3.v17ex>button.v17pdel svg{width:26px;height:26px}
+html body #dlg .v10del.v17rest{margin:8px 0 0!important;padding:0!important;border-top:0!important;justify-content:center!important;min-height:0!important}
+/* v17-3: day memo inside the scene card */
+#homeCard .time-scene-copy .v17ml{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 2px}
+#homeCard .time-scene-copy b.v17mt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
+/* v17-4: each day of the ledger list sits on the site's own white card (same colours/border as the 總支出 card); rows keep the thin lines */
+#ledger .v12dh.v17g,#ledger .xrow7.v17g{background:var(--surface,#fffdf7)!important;border-left:2px solid var(--ink)!important;border-right:2px solid var(--ink)!important;padding-left:8px!important;padding-right:8px!important}
+#ledger .xrow7.v17g button.xr{gap:8px!important;padding:8px 2px!important;min-height:54px!important}
+#ledger .v12dh.v17g{margin-top:14px!important;border-top:2px solid var(--ink)!important;border-radius:16px 16px 0 0;padding-top:10px!important}
+#ledger .xrow7.v17g.v17end{border-bottom:2px solid var(--ink)!important;border-radius:0 0 16px 16px!important;box-shadow:3px 3px 0 var(--ink)!important}
+#ledger .xrow7.v17g.v17end:not(:last-child){margin-bottom:4px!important}
+</style>
+<script id="v17-script">
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---- 1. delete button into the 儲存／取消 row ---- */
+function dock(){const dl=$('dlg');if(!dl||!dl.open)return;const ex=dl.querySelector('.ex3');if(!ex||!ex.querySelector('[data-save]'))return;
+  const old=dl.querySelector('.v10del .v10pdel, .v10del [data-pdel]');
+  if(old&&!ex.querySelector('.v17pdel')){const id=old.dataset.pdel;const box=old.closest('.v10del');old.remove();
+    ex.insertAdjacentHTML('beforeend',`<button type="button" class="filter dl trash trash-i v17pdel" data-pdel="${esc(id)}" aria-label="刪除這個行程" title="刪除">${window.__SV||'🗑'}</button>`);
+    if(box){box.classList.add('v17rest')}}
+  if(ex.querySelector('.v17pdel'))ex.classList.add('v17ex')}
+const _oe=window.openEd;
+if(typeof _oe==='function')window.openEd=function(){const r=_oe.apply(this,arguments);try{dock()}catch(e){console.error(e)}return r};
+/* ---- 3. day memo shown inside the scene card ---- */
+function memo(){try{return((M.dn&&M.dn[state.day])||'').trim()}catch(_){return''}}
+function scene(){const hc=document.querySelector('#homeCard .hcard');if(!hc)return;
+  hc.querySelectorAll('.hmemo').forEach(x=>x.remove());
+  const cp=hc.querySelector('.time-scene-copy');if(!cp)return;const m=memo();
+  const want=m?(m.length>80?m.slice(0,80)+'…':m):'';
+  const cur=cp.querySelector('b.v17mt');
+  if(want){if(cur&&cur.textContent===want)return;if(!cp.dataset.v17o)cp.dataset.v17o=cp.innerHTML;
+    cp.innerHTML=`<small class="v17ml">📝 今日備註</small><b class="v17mt">${esc(want)}</b>`}
+  else if(cp.dataset.v17o){cp.innerHTML=cp.dataset.v17o;delete cp.dataset.v17o}}
+let sq=0;const sch=()=>{if(sq)return;sq=requestAnimationFrame(()=>{sq=0;try{scene()}catch(e){console.error(e)}})};
+const hcEl=$('homeCard');if(hcEl)new MutationObserver(sch).observe(hcEl,{childList:true,subtree:true});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='dmemo')sch()});
+sch();
+/* ---- 4. day colours in the ledger list ---- */
+function tint(){const l=$('ledger');if(!l)return;
+  l.querySelectorAll('.v12dh').forEach((h,gi)=>{const c='v17g';
+    const grp=[h];let n=h.nextElementSibling;while(n&&n.classList.contains('xrow7')){grp.push(n);n=n.nextElementSibling}
+    grp.forEach((el,i)=>{if(!el.classList.contains(c))el.classList.add(c);
+      el.classList.toggle('v17end',i===grp.length-1&&i>0)})})}
+let tq=0;const tch=()=>{if(tq)return;tq=requestAnimationFrame(()=>{tq=0;try{tint()}catch(e){console.error(e)}})};
+const lg=$('ledger');if(lg)new MutationObserver(tch).observe(lg,{childList:true,subtree:true});
+tch();
+})();
+</script>
 <style id="sync-v2-style">
 .v2dlg{border:none;border-radius:18px;max-width:440px;width:92vw;padding:18px}
 .v2dlg::backdrop{background:rgba(40,30,20,.4)}

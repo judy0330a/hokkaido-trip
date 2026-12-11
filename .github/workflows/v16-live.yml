@@ -2,9 +2,6 @@
 # 只寫入這支測試瀏覽器自己的儲存空間（不開同步，不碰任何資料庫）；Wikimedia Commons 以假資料取代。
 name: v16 端對端測試 (v16 live E2E - v16, v15, v14, v13, v12, v11, v10 suites)
 on:
-  push:
-    branches: ['claude/v16-**']
-    paths: ['tests/**', '.github/workflows/v16-live.yml']
   workflow_dispatch:
     inputs:
       site: { description: 'dev / staging / prod', required: true, default: 'dev' }
