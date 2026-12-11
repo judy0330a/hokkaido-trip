@@ -4527,7 +4527,7 @@ function scene(){const hc=document.querySelector('#homeCard .hcard');if(!hc)retu
   if(want){if(cur&&cur.textContent===want)return;if(!cp.dataset.v17o)cp.dataset.v17o=cp.innerHTML;
     cp.innerHTML=`<small class="v17ml">📝 今日備註</small><b class="v17mt">${esc(want)}</b>`}
   else if(cp.dataset.v17o){cp.innerHTML=cp.dataset.v17o;delete cp.dataset.v17o}}
-let sq=0;const sch=()=>{if(sq)return;sq=requestAnimationFrame(()=>{sq=0;try{scene()}catch(e){console.error(e)}})};
+let busy=0;const sch=()=>{if(busy)return;busy=1;try{scene()}catch(e){console.error(e)}finally{busy=0}};
 const hcEl=$('homeCard');if(hcEl)new MutationObserver(sch).observe(hcEl,{childList:true,subtree:true});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='dmemo')sch()});
 sch();
