@@ -1,0 +1,49 @@
+# v16 端對端測試：在已部署的開發／測試／正式網站上，用 iPhone Safari（WebKit）與 Android Chrome（Chromium）實際操作。
+# 只寫入這支測試瀏覽器自己的儲存空間（不開同步，不碰任何資料庫）；Wikimedia Commons 以假資料取代。
+name: v16 端對端測試 (v16 live E2E - v16, v15, v14, v13, v12, v11, v10 suites)
+on:
+  push:
+    branches: ['claude/v16-**']
+    paths: ['tests/**', '.github/workflows/v16-live.yml']
+  workflow_dispatch:
+    inputs:
+      site: { description: 'dev / staging / prod', required: true, default: 'dev' }
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { engine: [webkit, chromium] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps ${{ matrix.engine }}
+      - run: python3 -m pip install --user --break-system-packages openpyxl==3.1.5
+      - name: 等網站換成 v16（最多 10 分鐘）
+        run: |
+          T='${{ github.event.inputs.site }}'; [ -n "$T" ] || T=$(cat tests/v16/site.txt 2>/dev/null || echo dev)
+          case "$T" in prod) SITE=https://judy0330a.github.io/hokkaido-trip/;; staging) SITE=https://hokkaido-trip-staging.web.app/;; *) SITE=https://hokkaido-trip-dev.web.app/;; esac
+          echo "SITE=$SITE" >> "$GITHUB_ENV"; echo "目標網站：$SITE"
+          for i in $(seq 1 60); do curl -fsS -H 'Cache-Control: no-cache' "$SITE?t=$(date +%s)" | grep -q 'id="v16-style"' && exit 0; sleep 10; done; echo "::error::網站還不是 v16"; exit 1
+      - name: 實際操作（${{ matrix.engine }}）
+        env:
+          ENGINE: ${{ matrix.engine }}
+          REAL_COMMONS: '1'
+        run: |
+          set +e; fail=0
+          for t in v16 v15 v14 v13 v12 v11 v10; do
+            node tests/$t/$t-test.js shots-$t-${{ matrix.engine }} > out-$t.txt 2>&1
+            grep -E '^(PASS|FAIL)' out-$t.txt | while read -r l; do case "$l" in FAIL*) echo "::error title=$t ${{ matrix.engine }}::$l";; esac; done
+            echo "### $t（${{ matrix.engine }}）" >> "$GITHUB_STEP_SUMMARY"; grep -E '^(PASS|FAIL)|PASS, |^ALL PASS' out-$t.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+            tail -1 out-$t.txt; grep -qE ' PASS, 0 FAIL|^ALL PASS' out-$t.txt || { fail=1; tail -30 out-$t.txt; }
+          done
+          exit $fail
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v16-${{ matrix.engine }}
+          path: |
+            shots-*
+            out-*.txt

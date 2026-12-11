@@ -4443,8 +4443,10 @@ const esc4=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;'
 const flagOnly=it=>{if(!it||!it.a)return false;const ks=Object.keys(it.a);return ks.length>0&&ks.every(k=>/^(dnx|fv)\//.test(k))};
 function hideToast(t){const v=V();if(v){clearTimeout(v.toastT);clearInterval(v.toastI)}t.classList.remove('on')}
 let mine=false;
-function check(t){if(!t.classList.contains('on')||mine)return;const v=V();
-  if(/^已刪除 \d+ 筆/.test(t.textContent||'')&&v&&flagOnly(v.undo[v.undo.length-1]))hideToast(t)}
+function check(t){if(!t.classList.contains('on')||mine)return;const v=V(),x=t.textContent||'';
+  if(/^已刪除 \d+ 筆/.test(x)&&v&&flagOnly(v.undo[v.undo.length-1]))hideToast(t);
+  /* v16: after 復原 the sync layer offers 「已復原・重做」; not wanted (the item coming back is the feedback) */
+  else if(/^已(復原|重做)/.test(x))hideToast(t)}
 function watch(t){if(t.dataset.v15)return;t.dataset.v15='1';
   new MutationObserver(()=>check(t)).observe(t,{attributes:true,attributeFilter:['class'],childList:true});check(t)}
 const t0=document.getElementById('v2toast');if(t0)watch(t0);
@@ -4468,6 +4470,20 @@ if(typeof _od==='function')window.openDel=function(id){const r=_od.apply(this,ar
       dl.scrollTop=0;}}}catch(err){console.error(err)}
   return r};
 })();
+</script>
+<style id="v16-style">
+/* v16: an armed checklist / ledger trash button was white text on a transparent background (invisible), so only 取消 showed */
+html body button.trash.armed:not(#v16x):not(#v16y){background:#d85d3d!important;color:#fff!important;border:2px solid var(--ink)!important;width:auto!important;min-width:96px!important;height:44px!important;min-height:44px!important;padding:0 12px!important;font:inherit;font-weight:800!important;font-size:15px!important;white-space:nowrap;border-radius:14px!important;opacity:1!important;visibility:visible!important}
+html[data-theme="dark"] body button.trash.armed:not(#v16x):not(#v16y){background:#d4664a!important;color:#fff8e8!important;border-color:#f3e7c0!important}
+#memoBox .row:has(>.dcancel){flex-wrap:nowrap!important;align-items:center}
+#memoBox .row:has(>.dcancel)>.ownb{display:none!important}
+#memoBox .row>.dcancel{min-height:44px!important;margin-left:6px!important;align-self:center;white-space:nowrap}
+</style>
+<script id="v16-script">
+/* v16：清單等處的「確定？」改成看得見的紅色「確定刪除」 */
+(function(){let q=0;
+const run=()=>{q=0;document.querySelectorAll('button.trash.armed').forEach(b=>{if(/^\s*確定？\s*$/.test(b.textContent))b.textContent='確定刪除';b.setAttribute('aria-label','確定刪除')})};
+new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run()})();
 </script>
 <style id="sync-v2-style">
 .v2dlg{border:none;border-radius:18px;max-width:440px;width:92vw;padding:18px}
