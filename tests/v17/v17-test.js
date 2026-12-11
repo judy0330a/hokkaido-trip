@@ -29,7 +29,8 @@ const row = p => p.evaluate(() => {
   return { btns: ex.children.length, save: look(ex.querySelector('[data-save]')), cancel: look(ex.querySelector('[data-close]')), del: look(del), stray: d.querySelectorAll('[data-pdel]').length, rest: !!d.querySelector('.v10del [data-pdel]'), over: d.scrollWidth > d.clientWidth + 1 };
 });
 // wait until the element stops moving (a photo loading above it pushes it down), then tap its centre
-const tapEl = async (p, sel) => { let r = null; for (let i = 0; i < 15; i++) { const n = await p.evaluate(s => { const e = document.querySelector(s); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; }, sel); if (r && Math.abs(r.x - n.x) < 1 && Math.abs(r.y - n.y) < 1) break; r = n; await p.waitForTimeout(150); } await p.touchscreen.tap(r.x, r.y); await p.waitForTimeout(450); };
+// txt=true: tapping plain text. Playwright WebKit sends no click for a finger tap on plain text (same on every version, see v14 K4), so WebKit uses a mouse click there.
+const tapEl = async (p, sel, txt = false) => { let r = null; for (let i = 0; i < 15; i++) { const n = await p.evaluate(s => { const e = document.querySelector(s); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; }, sel); if (r && Math.abs(r.x - n.x) < 1 && Math.abs(r.y - n.y) < 1) break; r = n; await p.waitForTimeout(150); } if (txt && ENGINE === 'webkit') await p.mouse.click(r.x, r.y); else await p.touchscreen.tap(r.x, r.y); await p.waitForTimeout(450); };
 const SPOT = '2'; // 12/19 Yabuhan Soba (test browser's own copy of the default data)
 (async () => {
   const br = await pw[ENGINE].launch();
@@ -38,7 +39,7 @@ const SPOT = '2'; // 12/19 Yabuhan Soba (test browser's own copy of the default 
   await p.evaluate(() => { state.day = '2026-12-19'; renderDay(); });  await p.waitForTimeout(400);
 
   // ================= E. 編輯視窗的刪除 =================
-  await tapEl(p, `.timeline .place[data-pid="${SPOT}"] .pname`);
+  await tapEl(p, `.timeline .place[data-pid="${SPOT}"] .pname`, true);
   const r1 = await row(p);
   ok('E1 編輯視窗：「儲存｜取消｜🗑」在同一列，三顆都在畫面內、點得到、高度 ≥44，刪除不再自己佔一行', !!r1 && !!r1.del && /刪除/.test(r1.del.t) && r1.del.w >= 44 && Math.abs(r1.del.top - r1.save.top) < 6 && Math.abs(r1.cancel.top - r1.save.top) < 6 && [r1.save, r1.cancel, r1.del].every(x => x.inView && x.hit && x.h >= 44) && r1.stray === 1 && !r1.rest && !r1.over, JSON.stringify(r1));
   await p.screenshot({ path: path.join(OUT, 'E-row.png') });
@@ -49,7 +50,7 @@ const SPOT = '2'; // 12/19 Yabuhan Soba (test browser's own copy of the default 
   ok('E3 按「刪除」：先跳出確認視窗（確定刪除／取消），還沒刪', cf.open && cf.k === 'del' && cf.ok && cf.still, JSON.stringify(cf));
   await tapEl(p, '#dlg [data-close]');
   ok('E4 確認視窗按「取消」：沒有刪除', await p.evaluate(id => ALL().some(x => x.id === id) && !document.getElementById('dlg').open, SPOT));
-  await tapEl(p, `.timeline .place[data-pid="${SPOT}"] .pname`); await row(p); await tapEl(p, '#dlg .ex3 [data-pdel]'); await tapEl(p, '#dlg [data-pdelok]'); await p.waitForTimeout(400);
+  await tapEl(p, `.timeline .place[data-pid="${SPOT}"] .pname`, true); await row(p); await tapEl(p, '#dlg .ex3 [data-pdel]'); await tapEl(p, '#dlg [data-pdelok]'); await p.waitForTimeout(400);
   const t1 = await toast(p);
   ok('E5 按「確定刪除」：行程刪掉，下方出現「復原」', await p.evaluate(id => !ALL().some(x => x.id === id), SPOT) && t1.shown && /復原/.test(t1.txt), JSON.stringify(t1));
   await p.click('#v2toast [data-v2t]'); await p.waitForTimeout(600);
@@ -100,7 +101,7 @@ const SPOT = '2'; // 12/19 Yabuhan Soba (test browser's own copy of the default 
     const c2 = await ctxFor(br, w, z, cs), q = await c2.newPage(); q.errs = []; q.on('pageerror', e => q.errs.push(e.message));
     await q.goto(URL0); await ready(q); await q.waitForTimeout(1000);
     await q.evaluate(() => { state.day = '2026-12-19'; renderDay(); }); await q.waitForTimeout(300);
-    await tapEl(q, `.timeline .place[data-pid="${SPOT}"] .pname`); const s = await row(q);
+    await tapEl(q, `.timeline .place[data-pid="${SPOT}"] .pname`, true); const s = await row(q);
     await q.screenshot({ path: path.join(OUT, `L-ed-${w}-${z}-${cs}.png`) });
     await q.evaluate(() => document.getElementById('dlg').close());
     await q.click('#tab-ledger'); await q.waitForTimeout(600);
