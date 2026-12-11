@@ -2,9 +2,7 @@
 # 只寫入這支測試瀏覽器自己的儲存空間（不開同步，不碰任何資料庫）；Wikimedia Commons 以假資料取代。
 name: v14 端對端測試 (v14 live E2E - v14, v13, v12, v11, v10 suites)
 on:
-  push:
-    branches: ['claude/v13-**', 'claude/v14-**']
-    paths: ['tests/**', '.github/workflows/v14-live.yml']
+  # v15 and later run this suite inside v15-live.yml; keep this one for manual runs only
   workflow_dispatch:
     inputs:
       site: { description: 'dev / staging / prod', required: true, default: 'dev' }

@@ -4418,6 +4418,57 @@ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.
 run();
 })();
 </script>
+<style id="v15-style">
+/* the undo notice slides fully out of sight (on an iPhone with a home bar it used to stay half visible) */
+#v2toast:not(.on){visibility:hidden;pointer-events:none;transform:translate(-50%,calc(100% + 40px + env(safe-area-inset-bottom,0px)))!important;transition:transform .25s,visibility 0s linear .25s}
+#v2toast.on{visibility:visible}
+#v2toast{box-sizing:border-box;width:max-content;max-width:min(92vw,440px)!important}
+#v2toast>span{white-space:normal!important;min-width:0;flex:1 1 auto;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+#v2toast>button{flex:none;white-space:nowrap}
+/* delete confirm: one clear red 「確定刪除」, 取消 under it */
+#dlg[data-k="del"] .v15delx{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+#dlg[data-k="del"] .v15delx button{width:100%;min-height:52px!important;height:auto!important;font-size:17px!important;font-weight:800;border-radius:14px!important}
+#dlg[data-k="del"] .v15delx [data-pdelok]{display:flex;align-items:center;justify-content:center;gap:8px}
+#dlg[data-k="del"] .v15delx [data-pdelok] svg{width:22px;height:22px}
+#dlg[data-k="del"] .v15delx [data-pdelok] svg *{stroke:currentColor!important}
+#dlg[data-k="del"] .v15hint{font-size:14px;color:var(--muted);margin:2px 0 0;line-height:1.5}
+</style>
+<script id="v15-script">
+/* v15：復原提示只在按垃圾桶刪除時出現（取消勾選不再跳）、提示會完全收起、行程刪除確認改成「確定刪除／取消」上下兩顆 */
+(function(){
+const V=()=>window.__v2;
+const esc4=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- 1. the sync layer's 「已刪除 n 筆・復原」 also fired when a 完成 tick was taken off
+   (an un-tick removes its record). Keep the notice only for real deletions. The undo history itself is untouched. ---------- */
+const flagOnly=it=>{if(!it||!it.a)return false;const ks=Object.keys(it.a);return ks.length>0&&ks.every(k=>/^(dnx|fv)\//.test(k))};
+function hideToast(t){const v=V();if(v){clearTimeout(v.toastT);clearInterval(v.toastI)}t.classList.remove('on')}
+let mine=false;
+function check(t){if(!t.classList.contains('on')||mine)return;const v=V();
+  if(/^已刪除 \d+ 筆/.test(t.textContent||'')&&v&&flagOnly(v.undo[v.undo.length-1]))hideToast(t)}
+function watch(t){if(t.dataset.v15)return;t.dataset.v15='1';
+  new MutationObserver(()=>check(t)).observe(t,{attributes:true,attributeFilter:['class'],childList:true});check(t)}
+const t0=document.getElementById('v2toast');if(t0)watch(t0);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.id==='v2toast')watch(n)}).observe(document.body,{childList:true});
+
+/* ---------- 2. deleting an itinerary stop (trash → 確定刪除) now offers 復原, like the other deletions ---------- */
+function undoToast(msg,since,want){let n=0;const go=()=>{const v=V();if(!v||!v.toast||!v.undoFn)return;const it=v.undo[v.undo.length-1];
+  if(!it||it.t<since||!Object.keys(it.a||{}).some(want)){if(++n<15)setTimeout(go,60);return}
+  mine=true;try{v.toast(msg,'復原',v.undoFn,5)}finally{setTimeout(()=>{mine=false},0)}};setTimeout(go,60)}
+/* window, capture: the delete handler itself stops the click at document level */
+addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('[data-pdelok]');if(!k)return;
+  const id=k.dataset.pdelok,p=ALL().find(x=>x.id===id);if(!p)return;
+  const nm=String(p.name);undoToast(`已刪除「${esc4(nm.length>16?nm.slice(0,15)+'…':nm)}」`,Date.now()-5,key=>key==='del/'+id||key==='add/'+id)},true);
+
+/* ---------- 3. the delete confirm: say what happens, one red 「確定刪除」, 取消 under it ---------- */
+const dl=document.getElementById('dlg');const _od=window.openDel;
+if(typeof _od==='function')window.openDel=function(id){const r=_od.apply(this,arguments);
+  try{if(dl&&dl.open&&dl.dataset.k==='del'){const ok=dl.querySelector('[data-pdelok]'),row=ok&&ok.closest('.ex3');
+    if(row){row.className='v15delx';ok.innerHTML=`${window.__SV||''}<span>確定刪除</span>`;ok.setAttribute('aria-label','確定刪除這個行程');
+      const q=dl.querySelector('.delq');if(q&&!dl.querySelector('.v15hint'))q.insertAdjacentHTML('afterend','<p class="v15hint">會從每日行程和景點一起移除。刪除後畫面下方會出現「復原」，5 秒內可以按。</p>');
+      dl.scrollTop=0;}}}catch(err){console.error(err)}
+  return r};
+})();
+</script>
 <style id="sync-v2-style">
 .v2dlg{border:none;border-radius:18px;max-width:440px;width:92vw;padding:18px}
 .v2dlg::backdrop{background:rgba(40,30,20,.4)}
