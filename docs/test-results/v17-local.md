@@ -13,6 +13,7 @@
 | v11 | 55 PASS / 0 FAIL |
 | v10 | 57 PASS / 0 FAIL |
 | env | 25/25 PASS |
+| sync-sim（同步模擬，兩到三支模擬手機） | 46 PASS / 0 FAIL，見 v17-sync-sim.md |
 
 ## v17 明細
 
