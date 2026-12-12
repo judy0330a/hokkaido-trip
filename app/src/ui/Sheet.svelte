@@ -32,16 +32,16 @@
   }
   dialog::backdrop { background: rgba(31, 26, 23, .45); }
   .sh {
-    background: var(--card); border-radius: 20px 20px 0 0; border-top: 2px solid var(--ink);
+    background: var(--card); border-radius: 20px 20px 0 0; border: var(--bw) solid var(--edge); border-bottom: 0;
     max-height: calc(100dvh - var(--kb) - 16px); display: flex; flex-direction: column; animation: up .22s ease-out;
     padding-bottom: env(safe-area-inset-bottom);
   }
   .hd { display: flex; align-items: center; justify-content: space-between; padding: var(--s2) var(--s2) 0 var(--s4); }
   .bd { overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s4) var(--s4); }
-  .ft { padding: var(--s3) var(--s4) var(--s4); border-top: 1px solid var(--line); display: flex; gap: var(--s2); align-items: center; }
+  .ft { padding: var(--s3) var(--s4) var(--s4); border-top: 1.5px dashed var(--line); display: flex; gap: var(--s2); align-items: center; }
   @media (min-width: 700px) {
     dialog { inset: 0; margin: auto; width: 560px; height: fit-content; }
-    .sh { border-radius: 20px; border: 2px solid var(--ink); max-height: 86vh; }
+    .sh { border-radius: 20px; border: var(--bw) solid var(--edge); box-shadow: 5px 5px 0 var(--sh); max-height: 86vh; }
   }
   @keyframes up { from { transform: translateY(24px); opacity: .6; } }
 </style>

@@ -1,7 +1,7 @@
 # 新版測試結果：next-local
 
-- 測試時間：2026-12-12T15:25:53.791Z
-- 程式版本：commit dfa16cc（加上工作區未提交的修改，如有）
+- 測試時間：2026-12-12T15:40:46.483Z
+- 程式版本：commit 7d4c0c8（加上工作區未提交的修改，如有）
 - 環境：本機模擬 Firebase（`tests/sync-sim/server.js`）＋ 獨立瀏覽器（Chromium、WebKit），**不是真實 Firebase、不是真手機**
 
 | 結果 | 編號 | 測試 | 說明 |

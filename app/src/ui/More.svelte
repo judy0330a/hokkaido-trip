@@ -1,5 +1,6 @@
 <script>
-  import { app, ui, sync, act, ask, toast, setTheme } from '../lib/store.svelte.js';
+  import { app, ui, sync, act, ask, toast, setTheme, setPalette } from '../lib/store.svelte.js';
+  import { PALETTES } from '../lib/palettes.js';
   import * as Mo from '../lib/model.js';
   import { recsFromBackup } from '../lib/legacy.js';
   import { download, today, pickFile, copy, inviteLink } from '../lib/files.js';
@@ -102,10 +103,20 @@
       <label class="field"><span>名字 2</span><input bind:value={n1} onchange={() => act.setNames(n0, n1)}></label>
     </div>
     <label class="field"><span>匯率（¥1 ＝ NT$）</span><input type="number" step="0.001" inputmode="decimal" bind:value={rateV} onchange={() => act.setRate(rateV)}></label>
-    <span class="field"><span>外觀</span></span>
+    <span class="field"><span>深淺</span></span>
     <div class="seg">
       {#each [['auto', '跟手機'], ['light', '淺色'], ['dark', '深色']] as [k, l]}<button aria-pressed={ui.theme === k} onclick={() => setTheme(k)}>{l}</button>{/each}
     </div>
+  </div>
+
+  <div class="sec"><h2>🎨 配色</h2><span class="xs muted">只改這支手機</span></div>
+  <div class="pals">
+    {#each PALETTES as p}
+      <button class="pal" aria-pressed={ui.palette === p.k} onclick={() => setPalette(p.k)} data-pal={p.k}>
+        <span class="sw" aria-hidden="true">{#each p.sw as c}<i style="background:{c}"></i>{/each}</span>
+        <b>{p.name}</b><span class="xs muted">{p.desc}</span>
+      </button>
+    {/each}
   </div>
 
   <div class="card flat xs muted">
@@ -129,5 +140,11 @@
   .wrap { flex-wrap: wrap; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
   .full { grid-column: 1 / -1; }
+  .pals { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+  .pal { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: var(--s3); border-radius: 18px; border: var(--bw) solid var(--edge); background: var(--card); box-shadow: var(--sticker-s); }
+  .pal[aria-pressed='true'] { background: var(--mustard); color: var(--on-hi); box-shadow: var(--sticker); }
+  .pal[aria-pressed='true'] .muted { color: var(--on-hi); opacity: .8; }
+  .sw { display: flex; height: 26px; border-radius: 999px; overflow: hidden; border: 1.5px solid var(--edge); margin-bottom: 4px; }
+  .sw i { flex: 1; }
   .log { padding-left: 18px; } .log li { margin: 8px 0; }
 </style>

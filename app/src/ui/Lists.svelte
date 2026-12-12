@@ -78,6 +78,6 @@
 <style>
   .it { border: 0; background: none; text-align: left; font: inherit; color: inherit; min-height: 48px; padding: 0; word-break: break-word; }
   .li { padding: 0 var(--s3) 0 0; }
-  .bar { height: 8px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+  .bar { height: 12px; border-radius: 999px; background: var(--card); border: var(--bw) solid var(--edge); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--green); }
 </style>

@@ -8,6 +8,7 @@
   import Toast from './ui/Toast.svelte';
   import AskDialog from './ui/AskDialog.svelte';
   import Welcome from './ui/Welcome.svelte';
+  import Landscape from './ui/Landscape.svelte';
 
   const TABS = [
     ['today', '今天', 'headpig'], ['plan', '行程', 'navplan'], ['ledger', '記帳', 'navledger'], ['lists', '清單', 'navmemo'], ['more', '更多', ''],
@@ -20,7 +21,8 @@
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><span class="xs muted">冬日北海道 2026</span><h1 class="l">{TITLES[ui.tab]}</h1></div>
+    <Landscape />
+    <div class="brand"><span class="kick">冬日北海道 2026</span><h1 class="l">{TITLES[ui.tab]}</h1></div>
     <button class="pill {ui.syncState}" onclick={() => go('more')} aria-label="同步狀態：{ui.syncText}">{pill}</button>
   </div>
   {#if ui.syncState === 'offline' || ui.syncState === 'error' || (ui.syncState === 'pending' && sync.pending() > 0 && !ui.online)}
@@ -49,23 +51,29 @@
 <AskDialog />
 
 <style>
-  .top { position: sticky; top: var(--envh, 0px); z-index: 30; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  .top-in { max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--s2) + env(safe-area-inset-top)) var(--s4) var(--s2); }
-  .brand { display: flex; flex-direction: column; line-height: 1.2; }
-  .pill { min-height: 40px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font-size: var(--f-xs); font-weight: 800; padding: 0 var(--s3); }
-  .pill.ok { color: var(--green); }
-  .pill.error { color: var(--accent); border-color: var(--accent); }
-  .pill.offline { background: var(--mustard-soft); }
-  .banner { max-width: 640px; margin: 0 auto; padding: var(--s2) var(--s4); font-size: var(--f-xs); font-weight: 700; }
-  .banner.offline { background: var(--mustard-soft); }
-  .banner.error { background: var(--accent-soft); color: var(--accent); }
-  .tabs {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center;
-    background: var(--card); border-top: 2px solid var(--ink); padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  .top { position: sticky; top: var(--envh, 0px); z-index: 30; padding: 0 var(--s2); }
+  .top-in {
+    position: relative; isolation: isolate; overflow: hidden; max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between;
+    padding: calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s5); min-height: 84px;
+    border: var(--bw) solid var(--edge); border-top: 0; border-radius: 0 0 28px 28px; box-shadow: var(--sticker); color: var(--hero-ink);
   }
-  .tabs button { flex: 1; max-width: 128px; min-height: 60px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: var(--f-xs); font-weight: 700; color: var(--muted); border-radius: 12px; }
-  .tabs img { width: 30px; height: 30px; object-fit: contain; opacity: .7; filter: saturate(.6); transition: transform .15s; }
-  .tabs button[aria-current='page'] { color: var(--ink); background: var(--mustard-soft); }
-  .tabs button[aria-current='page'] img { opacity: 1; filter: none; transform: scale(1.1); }
+  .brand { display: flex; flex-direction: column; line-height: 1.15; }
+  .kick { font-size: 12px; font-weight: 800; letter-spacing: .08em; opacity: .85; }
+  .brand h1 { font-size: 26px; text-shadow: 2px 2px 0 color-mix(in srgb, var(--sky2) 70%, transparent); }
+  .pill { min-height: 40px; border-radius: 999px; border: var(--bw) solid var(--edge); background: var(--card); color: var(--ink); box-shadow: var(--sticker-s); font-size: var(--f-xs); font-weight: 800; padding: 0 var(--s3); }
+  .pill.ok { color: var(--green); }
+  .pill.error { color: var(--accent); }
+  .pill.offline { background: var(--mustard); color: var(--on-hi); }
+  .banner { max-width: 600px; margin: 6px auto 0; border: var(--bw) solid var(--edge); border-radius: 999px; background: var(--card); padding: var(--s2) var(--s4); font-size: var(--f-xs); font-weight: 700; }
+  .banner.offline { background: var(--mustard); color: var(--on-hi); }
+  .banner.error { background: var(--accent); color: var(--on-accent); }
+  .tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; gap: 4px;
+    background: var(--card); border-top: var(--bw) solid var(--edge); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+  .tabs button { flex: 1; max-width: 120px; min-height: 60px; border: var(--bw) solid transparent; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: var(--f-xs); font-weight: 800; color: var(--muted); border-radius: 18px; }
+  .tabs img { width: 30px; height: 30px; object-fit: contain; opacity: .75; filter: saturate(.7); transition: transform .15s; }
+  .tabs button[aria-current='page'] { color: var(--on-hi); background: var(--mustard); border-color: var(--edge); box-shadow: var(--sticker-s); }
+  .tabs button[aria-current='page'] img { opacity: 1; filter: none; transform: scale(1.12) rotate(-4deg); }
   .dots { height: 30px; display: flex; align-items: center; font-weight: 900; letter-spacing: 1px; }
 </style>

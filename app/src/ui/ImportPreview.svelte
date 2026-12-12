@@ -52,7 +52,7 @@
   .st th, .st td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: center; }
   .st td:first-child, .st th:first-child { text-align: left; }
   .bad { color: var(--accent); font-weight: 800; }
-  .errbox { background: var(--accent-soft); border-color: transparent; color: var(--ink); margin: var(--s2) 0; }
+  .errbox { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); margin: var(--s2) 0; }
   .errbox ul { padding-left: 18px; margin: 6px 0 0; font-size: var(--f-xs); }
   .dup { padding: 6px 0; align-items: flex-start; } .dup input { width: 22px; height: 22px; margin-top: 2px; }
   details { margin: 4px 0; }

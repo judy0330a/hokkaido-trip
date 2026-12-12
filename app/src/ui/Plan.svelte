@@ -68,6 +68,6 @@
   .day { flex-direction: column; min-height: 56px; min-width: 76px; gap: 0; line-height: 1.2; justify-content: center; }
   .day span { font-weight: 500; font-size: 11px; opacity: .85; }
   .dayhead { display: flex; align-items: center; gap: var(--s3); margin: var(--s4) 0 var(--s3); }
-  .fn { margin-bottom: var(--s3); background: var(--mustard-soft); border-color: transparent; }
+  .fn { margin-bottom: var(--s3); background: var(--mustard-soft); border-style: dashed; box-shadow: none; }
   .stay { display: flex; flex-direction: column; gap: 2px; margin-top: var(--s3); text-decoration: none; }
 </style>

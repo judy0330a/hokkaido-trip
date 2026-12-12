@@ -1,4 +1,5 @@
 /* 畫面用的資料中心：同步核心 + 每個動作（記帳、改行程…）。畫面只讀 app.R，所有修改都經過這裡。 */
+import { PALETTES, DEFAULT_PALETTE } from './palettes.js';
 import { createSync, LS } from './sync.js';
 import { cj, parse, rnd } from './records.js';
 import SEED from './seed-recs.json';
@@ -12,6 +13,7 @@ export const ui = $state({
   tab: 'today', planView: 'plan', day: null, listTab: 'pk', owner: 'all',
   toast: null, dialog: null, syncText: '', syncState: 'off', online: true,
   theme: storage.getItem('hk3-theme') || 'auto',
+  palette: storage.getItem('hk3-palette') || DEFAULT_PALETTE,
 });
 export const app = $state({ R: {}, conflicts: 0 });
 
@@ -192,13 +194,20 @@ export const act = {
   writeRaw(changes) { return commit(changes, { pos: true }); },
 };
 
+export function setPalette(p) {
+  ui.palette = p; try { storage.setItem('hk3-palette', p); } catch (_) {}
+  applyTheme();
+}
 export function setTheme(t) {
   ui.theme = t; try { storage.setItem('hk3-theme', t); } catch (_) {}
   applyTheme();
 }
 export function applyTheme() {
   const dark = ui.theme === 'dark' || (ui.theme === 'auto' && typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#1f1a17' : '#fffaf0';
+  const el = document.documentElement;
+  el.dataset.theme = dark ? 'dark' : 'light';
+  el.dataset.palette = PALETTES.some((x) => x.k === ui.palette) ? ui.palette : DEFAULT_PALETTE;
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.content = getComputedStyle(el).getPropertyValue('--paper').trim() || '#fffaf0';
 }
 export { LS };

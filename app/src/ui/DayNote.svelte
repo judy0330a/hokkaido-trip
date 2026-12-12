@@ -8,7 +8,7 @@
   function input() { st = '…'; clearTimeout(t); t = setTimeout(save, 600); }
   function save() { clearTimeout(t); if (text !== Mo.dayNote(app.R, date)) act.setDayNote(date, text.trim() ? text : ''); st = '已儲存'; setTimeout(() => { if (st === '已儲存') st = ''; }, 1500); }
 </script>
-<label class="card note">
+<label class="card dash note">
   <span class="row"><span class="label grow">📝 今日備註</span><small class="xs muted" aria-live="polite">{st}</small></span>
   <textarea class="input" rows="2" placeholder="今天要記得的事…（自動儲存）" bind:value={text} oninput={input}
     onfocus={() => (focused = true)} onblur={() => { focused = false; save(); }} data-testid="daynote"></textarea>

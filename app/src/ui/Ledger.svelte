@@ -75,12 +75,12 @@
 
 <style>
   .sum { display: flex; flex-direction: column; gap: 4px; }
-  .settle { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; background: var(--mustard-soft); border-radius: var(--r-ctl); padding: var(--s3); margin: var(--s2) 0; }
-  .pend { background: var(--mustard-soft); border-color: transparent; }
+  .settle { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; background: var(--mustard); color: var(--on-hi); border: var(--bw) solid var(--edge); border-radius: 16px; padding: var(--s3); margin: var(--s2) 0; }
+  .pend { background: var(--mustard-soft); border-style: dashed; box-shadow: none; }
   .cats { text-align: left; width: 100%; font: inherit; color: inherit; }
-  .stackbar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin-top: var(--s2); gap: 2px; }
+  .stackbar { display: flex; height: 16px; border-radius: 999px; overflow: hidden; margin-top: var(--s2); gap: 2px; border: var(--bw) solid var(--edge); background: var(--edge); }
   .crow { padding: 6px 0; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 1.5px solid var(--edge); }
   .dh { margin: var(--s4) 0 var(--s2); }
   .ex { width: 100%; border: 0; background: none; text-align: left; font: inherit; color: inherit; padding: 6px var(--s3); min-height: 54px; }
   .em { font-size: 20px; width: 28px; text-align: center; }

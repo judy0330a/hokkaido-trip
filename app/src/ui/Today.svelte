@@ -136,7 +136,7 @@
 </section>
 
 <style>
-  .scene { display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); overflow: hidden; background: linear-gradient(160deg, var(--card), var(--mustard-soft)); }
+  .scene { display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); overflow: hidden; background: linear-gradient(165deg, color-mix(in srgb, var(--sky1) 38%, var(--card)), var(--card) 85%); }
   .sc-txt { flex: 1; min-width: 0; }
   .sc-txt p { margin: var(--s1) 0 0; }
   .sc-art { display: flex; justify-content: center; margin-bottom: -6px; }
@@ -150,6 +150,6 @@
   .tile.wide { width: 100%; }
   .lnk { cursor: pointer; }
   .ell2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .bar { height: 10px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+  .bar { height: 14px; border-radius: 999px; background: var(--card); border: var(--bw) solid var(--edge); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--green); border-radius: 999px; }
 </style>
