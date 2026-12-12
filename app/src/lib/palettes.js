@@ -1,9 +1,10 @@
-// 配色清單（實際顏色在 app.css）。sw = 色票預覽：底色、框線、主色、亮色、風景。
+// 配色清單（實際顏色在 app.css）。底色都是暖米白紙張，每組只換主色／點綴／標頭天空。
+// sw = 色票預覽：紙張、主色、點綴、天空、字。
 export const PALETTES = [
-  { k: 'melon', name: '夕張哈密瓜', desc: '薄荷綠底＋哈密瓜橘，清爽又甜', sw: ['#edf5e4', '#1f3a2c', '#f0743c', '#ffd25e', '#a8dcb9'] },
-  { k: 'driftice', name: '流冰藍莓', desc: '深夜藍天空＋莓果紅＋檸檬黃', sw: ['#e7edf8', '#1b2340', '#d23a6e', '#ffe066', '#1f2b55'] },
-  { k: 'lavender', name: '富良野薰衣草', desc: '薰衣草紫＋奶油黃＋蜜桃夕陽', sw: ['#f1ecf8', '#2b1f3f', '#7650c4', '#ffc95c', '#ffe0cf'] },
-  { k: 'riso', name: '藍色印刷', desc: '框線和字都是鈷藍，配螢光粉紅', sw: ['#fbf4e8', '#2443a6', '#e8295f', '#ffe14a', '#ffc7d5'] },
-  { k: 'classic', name: '原本的顏色', desc: '米色紙張＋朱紅，和舊版一樣', sw: ['#f4ecdc', '#2d302b', '#d85d3d', '#f4c765', '#8fb3c9'] },
+  { k: 'hearth', name: '暖爐', desc: '陶土紅＋蜂蜜黃，像窩在暖爐旁', sw: ['#f7f0e4', '#c65d3b', '#f0c46e', '#ecc9a8', '#3a2e28'] },
+  { k: 'cedar', name: '雪松', desc: '深松綠＋琥珀，安靜的森林', sw: ['#f5f0e5', '#3f6b5a', '#edc36a', '#cbd9cf', '#33302a'] },
+  { k: 'berry', name: '草莓牛奶', desc: '豬豬的粉紅加深一點，甜但不膩', sw: ['#f8efe8', '#b9536a', '#f3c06b', '#f0cfc8', '#3d2c2c'] },
+  { k: 'otaru', name: '小樽夜燈', desc: '靛藍夜空＋瓦斯燈的橘光', sw: ['#f5efe4', '#34507a', '#e9a75a', '#3b4f70', '#2f2d33'] },
+  { k: 'classic', name: '原本的顏色', desc: '和舊版一樣', sw: ['#f4ecdc', '#d85d3d', '#f4c765', '#8fb3c9', '#2d302b'] },
 ];
-export const DEFAULT_PALETTE = 'melon';
+export const DEFAULT_PALETTE = 'hearth';
