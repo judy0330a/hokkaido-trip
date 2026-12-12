@@ -1,10 +1,34 @@
 {
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "database.rules.json", "**/.*", "**/node_modules/**", "docs/**", "tests/**", "backup/**", "scripts/**", "img/_review/**", "img/_review2/**", "img/_review3/**", "img/picks.json"],
+    "ignore": [
+      "firebase.json",
+      "database.rules.json",
+      "**/.*",
+      "**/node_modules/**",
+      "docs/**",
+      "tests/**",
+      "backup/**",
+      "scripts/**",
+      "img/_review/**",
+      "img/_review2/**",
+      "img/_review3/**",
+      "img/picks.json",
+      "app/**"
+    ],
     "headers": [
-      { "source": "**/*.@(html|js|webmanifest)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+      {
+        "source": "**/*.@(html|js|webmanifest)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
     ]
   },
-  "database": { "rules": "database.rules.json" }
+  "database": {
+    "rules": "database.rules.json"
+  }
 }
