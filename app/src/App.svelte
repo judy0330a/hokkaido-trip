@@ -54,7 +54,7 @@
   .top { position: sticky; top: var(--envh, 0px); z-index: 30; padding: 0 var(--s2); }
   .top-in {
     position: relative; isolation: isolate; overflow: hidden; max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between;
-    padding: calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s5); min-height: 84px;
+    padding: calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s6); min-height: 96px;
     border: var(--bw) solid var(--edge); border-top: 0; border-radius: 0 0 28px 28px; box-shadow: var(--sticker); color: var(--hero-ink);
   }
   .brand { display: flex; flex-direction: column; line-height: 1.15; }

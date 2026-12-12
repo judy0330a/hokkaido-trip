@@ -39,7 +39,7 @@
   .body { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
   .nm { font-weight: 700; font-size: var(--f-s); word-break: break-word; }
   .ic { margin-right: 6px; }
-  .fav { color: var(--mustard); margin-left: 4px; }
+  .fav { color: var(--star, var(--mustard)); margin-left: 4px; }
   .note { font-size: var(--f-xs); color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .open .note { -webkit-line-clamp: unset; display: block; }
   .warn { font-size: var(--f-xs); color: var(--accent); font-weight: 700; }

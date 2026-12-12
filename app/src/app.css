@@ -19,8 +19,14 @@
   --sticker: 3px 3px 0 var(--sh);
   --sticker-s: 2px 2px 0 var(--sh);
 }
-:root[data-palette="hearth"], :root:not([data-palette]) { --paper: #f7f0e4; --card: #fffbf4; --ink: #3a2e28; --muted: #6e6157; --accent: #c65d3b; --on-accent: #ffffff; --mustard: #f0c46e; --green: #4f7a5e; --sky1: #ecc9a8; --sky2: #faefe0; --mtn: #c0927a; --snow: #fffbf4; --hero-ink: #3a2e28; --edge: var(--ink); --sh: var(--ink); color-scheme: light; }
-:root[data-palette="hearth"][data-theme="dark"], :root:not([data-palette])[data-theme="dark"] { --paper: #25201b; --card: #2f2822; --ink: #f3e9da; --muted: #b9aa96; --accent: #e58660; --on-accent: #25201b; --mustard: #e8bb62; --green: #8fbf9c; --sky1: #3a2a22; --sky2: #6b4a3a; --mtn: #7d5d4c; --snow: #e9dccb; --hero-ink: #f3e9da; --edge: color-mix(in srgb, var(--ink) 62%, var(--paper)); --sh: rgba(0,0,0,.6); color-scheme: dark; }
+:root[data-palette="snow"], :root:not([data-palette]) { --paper: #fbf4ee; --card: #fffaf6; --ink: #3b4252; --muted: #6a7182; --accent: #e47b71; --on-accent: #ffffff; --mustard: #fad0c0; --on-hi: #3b4252; --green: #5f9c8a; --sky1: #7aa6dc; --sky2: #e4eef8; --mtn: #9db9dd; --snow: #ffffff; --hero-ink: #3b4252;
+  --edge: rgba(150, 120, 110, .22); --sh: rgba(150, 110, 95, .14); --input-edge: rgba(59, 66, 82, .55); --bw: 1.5px; --star: #eeb049;
+  --sticker: 0 6px 18px rgba(150, 110, 95, .12); --sticker-s: 0 2px 8px rgba(150, 110, 95, .12); color-scheme: light; }
+:root[data-palette="snow"][data-theme="dark"], :root:not([data-palette])[data-theme="dark"] { --paper: #1d2230; --card: #262c3c; --ink: #e9edf5; --muted: #a9b1c3; --accent: #f0948a; --on-accent: #1d2230; --mustard: #6b4a48; --on-hi: #ffe9e2; --green: #7cc3ae; --sky1: #1b2a4a; --sky2: #3d5683; --mtn: #5a77a6; --snow: #e6eefb; --hero-ink: #e9edf5;
+  --edge: rgba(233, 237, 245, .14); --sh: rgba(0, 0, 0, .35); --input-edge: rgba(233, 237, 245, .4); --bw: 1.5px;
+  --sticker: 0 6px 18px rgba(0, 0, 0, .3); --sticker-s: 0 2px 8px rgba(0, 0, 0, .3); color-scheme: dark; }
+:root[data-palette="hearth"] { --paper: #f7f0e4; --card: #fffbf4; --ink: #3a2e28; --muted: #6e6157; --accent: #c65d3b; --on-accent: #ffffff; --mustard: #f0c46e; --green: #4f7a5e; --sky1: #ecc9a8; --sky2: #faefe0; --mtn: #c0927a; --snow: #fffbf4; --hero-ink: #3a2e28; --edge: var(--ink); --sh: var(--ink); color-scheme: light; }
+:root[data-palette="hearth"][data-theme="dark"] { --paper: #25201b; --card: #2f2822; --ink: #f3e9da; --muted: #b9aa96; --accent: #e58660; --on-accent: #25201b; --mustard: #e8bb62; --green: #8fbf9c; --sky1: #3a2a22; --sky2: #6b4a3a; --mtn: #7d5d4c; --snow: #e9dccb; --hero-ink: #f3e9da; --edge: color-mix(in srgb, var(--ink) 62%, var(--paper)); --sh: rgba(0,0,0,.6); color-scheme: dark; }
 :root[data-palette="cedar"] { --paper: #f5f0e5; --card: #fffbf3; --ink: #33302a; --muted: #67645a; --accent: #3f6b5a; --on-accent: #ffffff; --mustard: #edc36a; --green: #3f6b5a; --sky1: #cbd9cf; --sky2: #f4f1e7; --mtn: #86a597; --snow: #fffbf3; --hero-ink: #33302a; --edge: var(--ink); --sh: var(--ink); color-scheme: light; }
 :root[data-palette="cedar"][data-theme="dark"] { --paper: #25201b; --card: #2f2822; --ink: #f3e9da; --muted: #b9aa96; --accent: #7fb59f; --on-accent: #25201b; --mustard: #e5bb62; --green: #7fb59f; --sky1: #1f2c27; --sky2: #3c5a4e; --mtn: #4b6b5d; --snow: #e3e6dc; --hero-ink: #f3e9da; --edge: color-mix(in srgb, var(--ink) 62%, var(--paper)); --sh: rgba(0,0,0,.6); color-scheme: dark; }
 :root[data-palette="berry"] { --paper: #f8efe8; --card: #fffaf6; --ink: #3d2c2c; --muted: #725f5d; --accent: #b9536a; --on-accent: #ffffff; --mustard: #f3c06b; --green: #5c8a6a; --sky1: #f0cfc8; --sky2: #fbf1ea; --mtn: #c8968f; --snow: #fffaf6; --hero-ink: #3d2c2c; --edge: var(--ink); --sh: var(--ink); color-scheme: light; }
@@ -87,7 +93,7 @@ h1, h2, h3 { margin: 0; line-height: 1.3; }
 }
 .icon-btn.ghost { border-color: transparent; background: transparent; box-shadow: none; }
 .check {
-  width: 30px; height: 30px; border-radius: 9px; border: var(--bw) solid var(--edge); background: var(--card); flex: none;
+  width: 30px; height: 30px; border-radius: 9px; border: var(--bw) solid var(--input-edge, var(--edge)); background: var(--card); flex: none;
   display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: transparent; padding: 0;
 }
 .check.on { background: var(--green); color: var(--card); box-shadow: inset 0 0 0 1px var(--card); }
@@ -114,7 +120,7 @@ h1, h2, h3 { margin: 0; line-height: 1.3; }
 .field { display: block; }
 .field > span { display: block; font-size: var(--f-xs); font-weight: 700; color: var(--muted); margin: var(--s3) 0 var(--s1); }
 .input, .field input, .field select, .field textarea {
-  width: 100%; min-height: var(--tap); padding: var(--s2) var(--s3); border-radius: var(--r-ctl); border: var(--bw) solid var(--edge);
+  width: 100%; min-height: var(--tap); padding: var(--s2) var(--s3); border-radius: var(--r-ctl); border: var(--bw) solid var(--input-edge, var(--edge));
   background: var(--card); font-size: 16px; /* 16px keeps iOS from zooming in */
 }
 .field textarea, textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }

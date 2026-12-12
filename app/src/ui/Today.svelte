@@ -136,7 +136,7 @@
 </section>
 
 <style>
-  .scene { display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); overflow: hidden; background: linear-gradient(165deg, color-mix(in srgb, var(--sky1) 24%, var(--card)), var(--card) 85%); }
+  .scene { display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); overflow: hidden; background: linear-gradient(165deg, color-mix(in srgb, var(--sky2) 70%, var(--card)), var(--card) 85%); }
   .sc-txt { flex: 1; min-width: 0; }
   .sc-txt p { margin: var(--s1) 0 0; }
   .sc-art { display: flex; justify-content: center; margin-bottom: -6px; }

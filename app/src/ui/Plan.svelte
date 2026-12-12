@@ -22,7 +22,7 @@
 </script>
 
 <div class="seg" role="group" aria-label="切換">
-  {#each [['plan', '每日行程'], ['spots', '景點收藏'], ['stays', '住宿']] as [k, l]}
+  {#each [['plan', '📅 每日行程'], ['spots', '⭐ 景點收藏'], ['stays', '🛏️ 住宿']] as [k, l]}
     <button aria-pressed={ui.planView === k} onclick={() => (ui.planView = k)}>{l}</button>
   {/each}
 </div>
