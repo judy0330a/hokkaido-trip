@@ -50,7 +50,7 @@
   .note { font-size: var(--f-xs); color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .open .note { -webkit-line-clamp: unset; display: block; }
   .warn { font-size: var(--f-xs); color: var(--accent); font-weight: 700; }
-  .done .nm { text-decoration: line-through; color: var(--muted); }
+  .done .tm { color: var(--done-ink); }
   .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s2); padding: 0 0 var(--s3) calc(46px + var(--s3) * 2); }
   .acts .btn { min-height: 44px; }
 </style>
