@@ -6,5 +6,5 @@
 </script>
 <span class="sprite" style="height:{height}px;width:{(height * m[0] / m[1]).toFixed(1)}px" aria-hidden="true">
   <img src="./img/{name}.webp" alt="" decoding="async" draggable="false"
-    style="animation:spr {m[3]}s steps({m[2]}) infinite">
+    style="width:{m[2] * 100}%;animation:spr {m[3]}s steps({m[2]}) infinite">
 </span>

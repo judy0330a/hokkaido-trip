@@ -14,6 +14,7 @@
   <div class="label"><Icon name="map" size={18} /> 豬豬和山羊在哪裡</div>
   <div class="map">
     <img src="./img/map.webp" alt="北海道手繪地圖" width="768" height="512" loading="lazy">
+    <span class="pulse" style="left:{(p[0] / 300) * 100}%; top:{(p[1] / 200) * 100}%"></span>
     <span class="who" style="left:{(p[0] / 300) * 100}%; top:{(p[1] / 200) * 100}%">
       <img src="./img/headpig.webp" alt="" width="30"><img src="./img/headgoat.webp" alt="" width="29">
     </span>
@@ -27,6 +28,8 @@
   .who { position: absolute; transform: translate(-50%, -88%); display: flex; transition: left .8s ease, top .8s ease; animation: bob .9s ease-in-out infinite; }
   .who img { height: 26px; width: auto; filter: drop-shadow(0 2px 0 rgba(0,0,0,.18)); }
   .who img + img { margin-left: -6px; }
+  .pulse { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--accent); opacity: .35; transition: left .8s ease, top .8s ease; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.9); opacity: .15; } }
   @keyframes bob { 50% { transform: translate(-50%, -96%); } }
-  @media (prefers-reduced-motion: reduce) { .who { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .who, .pulse { animation: none; } }
 </style>

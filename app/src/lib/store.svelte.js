@@ -10,7 +10,7 @@ const storage = typeof localStorage !== 'undefined' ? localStorage : { getItem: 
 const env = typeof window !== 'undefined' ? window.HK_ENV : null;
 
 export const ui = $state({
-  tab: 'plan', planView: 'spots', day: null, listTab: 'pk', owner: 'all',
+  tab: 'plan', planView: 'spots', flash: null, day: null, listTab: 'pk', owner: 'all',
   toast: null, dialog: null, syncText: '', syncState: 'off', online: true,
   theme: storage.getItem('hk3-theme') || 'auto',
   palette: storage.getItem('hk3-palette') || DEFAULT_PALETTE,
@@ -90,8 +90,10 @@ function removeWithUndo(keys, label) {
   });
 }
 
+let flashT = 0;
 export const act = {
   /* ---- itinerary ---- */
+  flash(id) { ui.flash = String(id); clearTimeout(flashT); flashT = setTimeout(() => { ui.flash = null; }, 1700); },
   toggleDone(id) { const k = 'dnx/' + id; commit([[k, R()[k] === 'true' ? null : true]]); },
   toggleFav(id) { const k = 'fv/' + id; commit([[k, R()[k] === 'true' ? null : true]]); },
   savePlace(id, fields, before) {
@@ -105,7 +107,7 @@ export const act = {
         day.splice(Mo.slotFor(all.filter(x => x.date === p.date), p.tm), 0, nid);
         ch.push(['pos/' + p.date, day]);
       }
-      commit(ch, { pos: true });
+      commit(ch, { pos: true }); act.flash(nid);
       return nid;
     }
     // only the fields changed in the dialog are written, so an edit on the other phone to other fields is kept
@@ -120,7 +122,7 @@ export const act = {
       day.splice(Mo.slotFor(others, 'tm' in diff ? diff.tm : cur.tm), 0, String(id));
       ch.push(['pos/' + nd, day]);
     }
-    commit(ch, { pos: true });
+    commit(ch, { pos: true }); act.flash(id);
     return id;
   },
   deletePlace(id) {
@@ -143,7 +145,7 @@ export const act = {
 
   /* ---- ledger ---- */
   saveExpense(id, fields, before) {
-    if (!id) { const nid = Mo.newExpId(); commit([['exp/' + nid, { id: nid, ...fields }]]); return nid; }
+    if (!id) { const nid = Mo.newExpId(); commit([['exp/' + nid, { id: nid, ...fields }]]); act.flash(nid); return nid; }
     const cur = parse(R()['exp/' + id]); if (!cur) return id;
     const diff = {}; for (const f in fields) if (cj(fields[f]) !== cj(before ? before[f] : cur[f])) diff[f] = fields[f];
     const nx = { ...cur, ...diff };
@@ -182,7 +184,7 @@ export const act = {
     const items = Mo.list(R(), k), id = Mo.newListId();
     const x = { id, t, d: false, w, o: Mo.nextOrder(items) };
     if (k === 'pk') x.c = Mo.pkCat(t);
-    commit([[k + '/' + id, x]]);
+    commit([[k + '/' + id, x]]); act.flash(id);
   },
   saveItem(k, id, fields) { const cur = parse(R()[k + '/' + id]); if (cur) commit([[k + '/' + id, { ...cur, ...fields }]]); },
   toggleItem(k, id) { const cur = parse(R()[k + '/' + id]); if (cur) commit([[k + '/' + id, { ...cur, d: !cur.d }]]); },

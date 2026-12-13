@@ -143,9 +143,16 @@ h1, h2, h3 { margin: 0; line-height: 1.3; }
 .li-t { font-weight: 700; }
 .empty { text-align: center; color: var(--muted); padding: var(--s6) var(--s4); }
 .sprite { display: block; overflow: hidden; position: relative; }
-.sprite img { position: absolute; left: 0; top: 0; height: 100%; width: auto; image-rendering: auto; }
+.sprite img { position: absolute; left: 0; top: 0; height: 100%; max-width: none; image-rendering: auto; }
 @media (prefers-reduced-motion: reduce) { .sprite img { animation: none !important; } }
 @keyframes spr { to { transform: translateX(-100%); } }
 
 /* ---- 紙張質感：背景淡淡的雪點 ---- */
 body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 5%, transparent) 1.2px, transparent 1.4px); background-size: 22px 22px; background-attachment: fixed; }
+
+/* ---- 小動畫（沿用原本網站）：剛新增／移動的那一列閃一下、打勾彈一下 ---- */
+.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 40% { background: color-mix(in srgb, var(--mustard) 85%, var(--card)); } 100% { background: transparent; } }
+.check.pop { animation: ckpop .32s ease-out; }
+@keyframes ckpop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .flash, .check.pop { animation: none; } }

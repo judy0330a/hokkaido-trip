@@ -23,6 +23,7 @@
   let memo = $state(''), mf = false, mt = 0, mst = $state('');
   $effect(() => { const v = Mo.memo(app.R); if (!mf) memo = v; });
   function msave() { clearTimeout(mt); if (memo !== Mo.memo(app.R)) act.setMemo(memo); mst = '已儲存'; setTimeout(() => (mst = ''), 1500); }
+  let pop = $state(null); function popIt(id) { pop = id; setTimeout(() => { if (pop === id) pop = null; }, 400); }
 </script>
 <h2 class="l pt">行李・購物清單</h2>
 
@@ -53,9 +54,9 @@
       {#if g}<div class="label" style="margin-top:12px">{g}</div>{/if}
       <div class="list">
         {#each L as x (x.id)}
-          <div class="li" class:done={x.d}>
-            <button class="tapwrap" onclick={() => act.toggleItem(ui.listTab, x.id)} aria-label="{x.d ? '取消完成' : '完成'}：{x.t}" aria-pressed={!!x.d} data-item={x.t}>
-              <span class="check {x.d ? 'on' : ''}"><Icon name="check" size={18} /></span>
+          <div class="li" class:done={x.d} class:flash={ui.flash === String(x.id)}>
+            <button class="tapwrap" onclick={() => { if (!x.d) popIt(x.id); act.toggleItem(ui.listTab, x.id); }} aria-label="{x.d ? '取消完成' : '完成'}：{x.t}" aria-pressed={!!x.d} data-item={x.t}>
+              <span class="check {x.d ? 'on' : ''} {pop === x.id ? 'pop' : ''}"><Icon name="check" size={18} /></span>
             </button>
             <button class="grow it" onclick={() => edit(x)}><span class="li-t">{x.t}</span></button>
             <span class="tag {x.w === 0 || x.w === 1 ? 'mustard' : ''}">{own(x)}</span>

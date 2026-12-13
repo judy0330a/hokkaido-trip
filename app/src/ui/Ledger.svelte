@@ -1,6 +1,6 @@
 <script>
   import Icon from './Icon.svelte';
-  import { app } from '../lib/store.svelte.js';
+  import { app, ui } from '../lib/store.svelte.js';
   import * as Mo from '../lib/model.js';
   import { DAYS } from '../lib/base.js';
   import ExpenseEditor from './ExpenseEditor.svelte';
@@ -62,7 +62,7 @@
     <div class="dh row"><b class="grow s">{d ? Mo.fmtDate(d) + '（' + Mo.weekday(d) + '）' : '未填日期'}</b><span class="xs muted num">NT${Math.round(sum).toLocaleString()}</span></div>
     <div class="list">
       {#each L as x (x.id)}
-        <button class="li ex" onclick={() => (edit = { id: x.id })} data-exp={x.id}>
+        <button class="li ex" class:flash={ui.flash === String(x.id)} onclick={() => (edit = { id: x.id })} data-exp={x.id}>
           <span class="em" aria-hidden="true">{Mo.catEmoji(app.R, x.k)}</span>
           <span class="grow txt"><span class="li-t">{x.n}</span><span class="xs muted">{x.k} · {who(x)}{how(x) ? ' · ' + how(x) : ''}</span></span>
           <span class="amt num"><b>{money(x)}</b>{#if x.c === '¥'}<span class="xs muted">≈NT${Math.round(Mo.twd(x, c.r)).toLocaleString()}</span>{/if}{#if Mo.isPend(x)}<span class="tag mustard">待指定</span>{/if}</span>

@@ -1,17 +1,17 @@
 <script>
-  import { app, act } from '../lib/store.svelte.js';
+  import { app, act, ui } from '../lib/store.svelte.js';
   import * as Mo from '../lib/model.js';
   import { navOf } from '../lib/base.js';
   import Icon from './Icon.svelte';
   let { p, warn = false, first = false, last = false, onedit, showDate = false } = $props();
-  let open = $state(false);
+  let open = $state(false), pop = $state(false);
   const done = $derived(Mo.isDone(app.R, p.id));
   const fav = $derived(Mo.isFav(app.R, p.id));
   const nav = $derived(navOf(p));
   const ICON = { 景點: 'mountain', 美食: 'bowl', 購物: 'bag', 溫泉: 'onsen', 交通: 'train', 其他: 'pin' };
   const custom = $derived(ICON[p.type] ? '' : (Mo.stags(app.R).find(t => t.n === p.type) || {}).e || '');
 </script>
-<div class="pr" class:done class:open data-pid={p.id}>
+<div class="pr" class:done class:open class:flash={ui.flash === String(p.id)} data-pid={p.id}>
   <button class="main" onclick={() => (open = !open)} aria-expanded={open}>
     <span class="tm num">{showDate ? (p.date ? Mo.fmtDate(p.date) : '收藏') : (Mo.tk(p.tm) || '--:--')}</span>
     <span class="body">
@@ -22,7 +22,7 @@
   </button>
   <span class="side">
   {#if nav && !showDate}<a class="pinbtn" href={nav} target="_blank" rel="noopener" aria-label="導航到 {p.name}"><Icon name="pin" size={22} /></a>{/if}
-  <button class="tapwrap" aria-pressed={done} aria-label="{done ? '取消完成' : '標記完成'}：{p.name}" onclick={() => act.toggleDone(p.id)}><span class="check {done ? 'on' : ''}"><Icon name="check" size={18} /></span></button>
+  <button class="tapwrap" aria-pressed={done} aria-label="{done ? '取消完成' : '標記完成'}：{p.name}" onclick={() => { if (!done) { pop = true; setTimeout(() => (pop = false), 400); } act.toggleDone(p.id); }}><span class="check {done ? 'on' : ''} {pop ? 'pop' : ''}"><Icon name="check" size={18} /></span></button>
   </span>
   {#if open}
     <div class="acts">
