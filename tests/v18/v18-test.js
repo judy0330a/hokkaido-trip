@@ -19,7 +19,7 @@ const sorted = a => a.every((x, i) => i === 0 || a[i - 1].slice(0, 5) <= x.slice
   ok('fresh 12/24 no 定山溪/租車', !L['2026-12-24'].some(x => /定山|豐平|取車|還車/.test(x)));
   ok('fresh 12/24 sorted', sorted(L['2026-12-24']));
   ok('fresh 12/25 sorted + 補買', sorted(L['2026-12-25']) && L['2026-12-25'].some(x => x.includes('補買')));
-  await p.evaluate(() => { state.day = '2026-12-24'; renderDay(); }); await p.waitForTimeout(500); ok('fresh label', await p.evaluate(() => document.body.innerText.includes('手稻滑雪')));
+  await p.evaluate(() => { state.day = '2026-12-24'; renderDay(); }); await p.waitForTimeout(500); ok('fresh label', await p.evaluate(() => document.body.innerText.includes('平安夜・美食')));
   ok('fresh no page errors', !errs.length, errs.join(' / '));
   await c.close();
   // 2. phone with v17 data: open the old site, edit one thing on 12/24 by hand, copy its storage, open the new site with it
