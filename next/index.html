@@ -11,9 +11,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>冬日北海道｜新版</title>
 <script>try{var t=localStorage.getItem('hk3-theme')||'auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';var p=localStorage.getItem('hk3-palette');document.documentElement.dataset.palette=['snow','hearth','cedar','berry','otaru','classic'].indexOf(p)<0?'snow':p}catch(e){}</script>
+<!-- 開不起來時的保險：顯示原因，並提供「清除快取重新載入」（只清新版自己的快取） -->
+<script>
+(function(){var errs=[];window.addEventListener('error',function(e){errs.push((e.message||'載入失敗')+(e.filename?' @ '+e.filename.split('/').pop():''))},true);
+window.addEventListener('unhandledrejection',function(e){errs.push(String(e.reason&&e.reason.message||e.reason))});
+window.__hkFix=function(){var done=function(){location.replace(location.pathname+'?r='+Date.now()+location.hash)};try{Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.filter(function(r){return /\/next\/$/.test(r.scope)}).map(function(r){return r.unregister()}))}):0,window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('hk-next-')===0}).map(function(x){return caches.delete(x)}))}):0]).then(done,done)}catch(e){done()}};
+setTimeout(function(){if(window.__hkBooted)return;var a=document.getElementById('app');if(!a)return;a.innerHTML='<div style="max-width:420px;margin:15vh auto;padding:24px;font:16px/1.6 system-ui,sans-serif;color:#3b4252;text-align:center"><div style="font-size:20px;font-weight:700;margin-bottom:8px">新版沒有順利打開</div><p>請按下面的按鈕再試一次。資料都存在手機和雲端，不會不見。</p><button onclick="__hkFix()" style="min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#e47b71;color:#fff;font:inherit;font-weight:700">清除快取並重新載入</button><p style="margin-top:16px"><a href="../" style="color:#3b4252">先回原本的網站 ›</a></p><p style="font-size:12px;color:#6a7182;word-break:break-all">'+(errs.length?errs.slice(0,3).join('<br>'):'沒有收到錯誤訊息（可能是網路太慢）')+'<br>'+navigator.userAgent+'</p></div>'},8000)})();
+</script>
 <!-- 環境設定（正式／測試／開發網站各自只能連自己的資料庫），和舊版共用同一個檔案 -->
 <script src="../env.js"></script>
-  <script type="module" crossorigin src="./assets/index-DkZAO6ky.js"></script>
+  <script type="module" crossorigin src="./assets/index-oWMT0aI3.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DzgQ4nVk.css">
 </head>
 <body>
