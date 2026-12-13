@@ -1,4 +1,4 @@
-/* 原始行程資料（和舊版相同的 69 個項目、4 間住宿；v18 起由 index.html 產生，見 docs/17-v18-release.md），以及導航網址的產生方式 */
+/* 原始行程資料（和舊版相同的 70 個項目、4 間住宿；v18 起由 index.html 產生，見 docs/17-v18-release.md），以及導航網址的產生方式 */
 import B from './base-data.json';
 
 export const BASE = B.base;              // [{id:'0'|'x0', name, area, type, date, tm, tr, note, cost}]
@@ -28,7 +28,7 @@ export const TRANSPORT_DEST = {
   x16: 'ヴィアインプライム札幌大通', x18: '宮の沢駅', x21: '札幌駅',
   x22: '札幌駅 北口', x23: '札幌駅 北口', x25: 'ソラリア西鉄ホテル札幌',
   x27: '新千歳空港', x28: '新千歳空港 国際線ターミナル',
-  x20: '大通駅', 25: '狸小路商店街', x36: 'ヴィアインプライム札幌大通', x37: 'ヴィアインプライム札幌大通',
+  x20: '大通駅', x36: 'ヴィアインプライム札幌大通', x37: '藻岩山ロープウェイ', x38: '狸小路商店街',
 };
 const mapsDir = q => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q);
 

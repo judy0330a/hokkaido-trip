@@ -1,5 +1,4 @@
 // v18 check: fresh phone + phone that already had v17 data (migration)
-//   python3 -m http.server 8765 (this version) and the previous version on 8766, then: node tests/v18/v18-test.js
 const pw = require('playwright');
 const ENGINE = process.env.ENGINE || 'chromium';
 let bad = 0; const ok = (n, c, i = '') => { if (!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + n + (i ? '｜' + i : '')); };
@@ -36,7 +35,7 @@ const sorted = a => a.every((x, i) => i === 0 || a[i - 1].slice(0, 5) <= x.slice
   ok('migr 12/21 JINS 14:00 before 大丸', L['2026-12-21'].findIndex(x => x.includes('JINS')) >= 0 && L['2026-12-21'].findIndex(x => x.includes('JINS')) < L['2026-12-21'].findIndex(x => x.includes('大丸')));
   ok('migr 12/21 sorted', sorted(L['2026-12-21']));
   ok('migr 12/24 sorted', sorted(L['2026-12-24']), L['2026-12-24'].join(' | '));
-  ok('migr keeps hand edit 19:30', L['2026-12-24'].some(x => x.startsWith('19:30') && x.includes('走回市中心')));
+  ok('migr keeps hand edit 19:30', L['2026-12-24'].some(x => x.startsWith('19:30') && x.includes('藻岩山')));
   ok('migr 12/25 sorted', sorted(L['2026-12-25']));
   ok('migr backup kept', await p.evaluate(() => !!localStorage.getItem('hk-backup-pre-v18')));
   ok('migr no page errors', !errs.length, errs.join(' / '));
@@ -44,6 +43,6 @@ const sorted = a => a.every((x, i) => i === 0 || a[i - 1].slice(0, 5) <= x.slice
   await p.evaluate(() => { M.ed['23'] = { ...(M.ed['23'] || {}), tm: '12:00' }; sv(); });
   await p.reload(); await ready(p); await p.waitForTimeout(1200);
   ok('once only', await p.evaluate(() => String(ALL().find(x => x.id === '23').tm).startsWith('12:00')));
-  await p.screenshot({ path: 'v18-' + ENGINE + '.png' });
+  await p.screenshot({ path: '/tmp/v18-' + ENGINE + '.png' });
   await br.close(); console.log(bad ? 'FAILED ' + bad : 'ALL PASS'); process.exit(bad ? 1 : 0);
 })();
