@@ -32,7 +32,7 @@ async function newPhone(br, S, tag, { width = 390, height = 844, storageState, q
   await p.waitForTimeout(200);
   return { tag, ctx, p, errors, S };
 }
-const tab = (ph, k) => ph.p.click(`nav.tabs [data-tab="${k}"]`);
+const tab = (ph, k) => ph.p.click(`[data-tab="${k}"]`);
 const answer = async (ph, v = 'ok') => { await ph.p.waitForSelector(`dialog[open] [data-ask="${v}"]`, { timeout: 5000 }); await ph.p.click(`dialog[open] [data-ask="${v}"]`); await ph.p.waitForTimeout(150); };
 async function joinNew(ph, a = 'ok') {
   await tab(ph, 'more');
@@ -65,7 +65,7 @@ async function editRow(ph, pid) {
       for (const w of [375, 390, 430]) {
         S.reset();
         const ph = await newPhone(br, S, 'a', { width: w, query: '?now=2026-12-20T14:30' });
-        for (const k of ['today', 'plan', 'ledger', 'lists', 'more']) {
+        for (const k of ['plan', 'spots', 'ledger', 'lists', 'more']) {
           await tab(ph, k); await ph.p.waitForTimeout(150);
           const ov = await ph.p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
           if (ov > 1) bad.push(`${w}px ${k} 超出 ${ov}px`);

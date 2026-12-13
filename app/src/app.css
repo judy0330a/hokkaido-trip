@@ -7,7 +7,7 @@
   --r-card: 22px; --r-ctl: 14px; --tap: 48px;
   --bw: 2px;                                  /* 框線粗細 */
   --on-hi: #24201b;                           /* 黃色底上的字（永遠深色） */
-  --font: "Hiragino Maru Gothic ProN", "Yuanti TC", "Yuanti SC", "Chiron GoRound TC", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font: "Huninn", "Hiragino Maru Gothic ProN", "Yuanti TC", "Yuanti SC", "Chiron GoRound TC", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
 }
 :root {
   --line: color-mix(in srgb, var(--ink) 18%, transparent);
@@ -18,6 +18,10 @@
   --shadow: 3px 3px 0 var(--sh);
   --sticker: 3px 3px 0 var(--sh);
   --sticker-s: 2px 2px 0 var(--sh);
+  --ic-a: color-mix(in srgb, var(--accent) 45%, var(--card));
+  --ic-b: color-mix(in srgb, var(--sky1) 50%, var(--card));
+  --ic-c: #f6d27a;
+  --ic-g: color-mix(in srgb, var(--green) 45%, var(--card));
 }
 :root[data-palette="snow"], :root:not([data-palette]) { --paper: #fbf4ee; --card: #fffaf6; --ink: #3b4252; --muted: #6a7182; --accent: #e47b71; --on-accent: #ffffff; --mustard: #fad0c0; --on-hi: #3b4252; --green: #5f9c8a; --sky1: #7aa6dc; --sky2: #e4eef8; --mtn: #9db9dd; --snow: #ffffff; --hero-ink: #3b4252;
   --edge: rgba(150, 120, 110, .22); --sh: rgba(150, 110, 95, .14); --input-edge: rgba(59, 66, 82, .55); --bw: 1.5px; --star: #eeb049;
@@ -49,7 +53,7 @@ h1, h2, h3 { margin: 0; line-height: 1.3; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 
 /* ---- layout ---- */
-.page { max-width: 640px; margin: 0 auto; padding: var(--s4) var(--s4) calc(96px + env(safe-area-inset-bottom)); }
+.page { max-width: 640px; margin: 0 auto; padding: var(--s4) var(--s4) calc(40px + env(safe-area-inset-bottom)); }
 .stack > * + * { margin-top: var(--s3); }
 .row { display: flex; align-items: center; gap: var(--s2); }
 .grow { flex: 1; min-width: 0; }
@@ -70,10 +74,11 @@ h1, h2, h3 { margin: 0; line-height: 1.3; }
 .label { font-size: var(--f-xs); font-weight: 700; color: var(--muted); letter-spacing: .04em; }
 .sec { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); margin: var(--s6) 0 var(--s2); }
 .sec h2 { font-size: var(--f-m); font-weight: 800; }
-.sec h2::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); border: 1.5px solid var(--edge); margin-right: 8px; transform: rotate(12deg); vertical-align: 1px; }
+.sec h2 { display: inline-flex; align-items: center; gap: 6px; }
 
 /* ---- buttons ---- */
 .btn {
+  gap: 6px;
   min-height: var(--tap); padding: 0 var(--s4); border-radius: 999px; border: var(--bw) solid var(--edge);
   background: var(--card); font-weight: 800; box-shadow: var(--sticker-s); display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
   text-decoration: none; white-space: nowrap;

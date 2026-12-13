@@ -1,4 +1,5 @@
 <script>
+  import Icon from './Icon.svelte';
   import { app, act, toast } from '../lib/store.svelte.js';
   import { applyPlan } from '../lib/excel.js';
   import Sheet from './Sheet.svelte';
@@ -26,7 +27,7 @@
       <tbody>{#each P.sheets as s}<tr><td>{s.name}</td><td>{s.add}</td><td>{s.upd}</td><td>{s.same}</td><td class:bad={s.err}>{s.err}</td></tr>{/each}</tbody>
     </table>
     {#if P.err.length}
-      <div class="card flat errbox"><b>⚠️ 有 {P.err.length} 個錯誤，這份檔案不會匯入。</b>
+      <div class="card flat errbox"><b><Icon name="warn" size={18} /> 有 {P.err.length} 個錯誤，這份檔案不會匯入。</b>
         <ul>{#each P.err.slice(0, 30) as e}<li>{e}</li>{/each}</ul>{#if P.err.length > 30}<small>還有 {P.err.length - 30} 個…</small>{/if}</div>
     {/if}
     {#if P.dups.length && !P.err.length}

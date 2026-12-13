@@ -1,4 +1,5 @@
 <script>
+  import Icon from './Icon.svelte';
   import { app, ui, sync, act, ask, toast, setTheme, setPalette } from '../lib/store.svelte.js';
   import { PALETTES } from '../lib/palettes.js';
   import * as Mo from '../lib/model.js';
@@ -65,15 +66,15 @@
 </script>
 
 <section class="stack">
-  <div class="sec" style="margin-top:0"><h2>☁️ 同步</h2><span class="xs muted">{ui.syncText}</span></div>
+  <div class="sec" style="margin-top:0"><h2><Icon name="cloud" size={20} /> 同步</h2><span class="xs muted">{ui.syncText}</span></div>
   <div class="card">
-    {#if env && env.label}<p class="xs tag accent" style="margin:0 0 8px">🧪 {env.label}：只能連{env.label}專用的資料庫</p>{/if}
+    {#if env && env.label}<p class="xs tag accent" style="margin:0 0 8px"><Icon name="flask" size={16} /> {env.label}：只能連{env.label}專用的資料庫</p>{/if}
     {#if joined}
       <p class="s" style="margin:0">房間：<b>{sync.S.cfg.code}</b></p>
       <p class="xs muted" style="margin:4px 0 12px">待上傳 {sync.pending()} 筆 · 這支手機 {sync.S.dev}</p>
       <div class="row wrap">
         {#if sync.S.on}<button class="btn" onclick={stop}>暫停同步</button>{:else}<button class="btn pri" onclick={start} disabled={busy}>繼續同步</button>{/if}
-        <button class="btn" onclick={shareInvite}>📨 邀請連結</button>
+        <button class="btn" onclick={shareInvite}><Icon name="mail" size={20} />邀請連結</button>
         <button class="btn ghost danger" onclick={leave}>離開房間</button>
       </div>
     {:else}
@@ -86,17 +87,17 @@
     <button class="btn ghost sm" style="margin-top:8px" onclick={() => (logOpen = true)}>同步紀錄（衝突 {app.conflicts} 筆）</button>
   </div>
 
-  <div class="sec"><h2>💾 資料</h2><span class="xs muted">{lastBk ? '上次備份 ' + new Date(lastBk).toLocaleDateString('zh-TW') : '還沒備份過'}</span></div>
+  <div class="sec"><h2><Icon name="box" size={20} /> 資料</h2><span class="xs muted">{lastBk ? '上次備份 ' + new Date(lastBk).toLocaleDateString('zh-TW') : '還沒備份過'}</span></div>
   <div class="card grid2">
     <button class="btn" onclick={backup}>⬇️ 下載備份</button>
     <button class="btn" onclick={restore}>↩️ 還原備份</button>
-    <button class="btn" onclick={() => exportX(false)} data-testid="xlsx-export">📊 匯出 Excel</button>
-    <button class="btn" onclick={importX} data-testid="xlsx-import">📥 上傳 Excel</button>
+    <button class="btn" onclick={() => exportX(false)} data-testid="xlsx-export"><Icon name="sheet" size={20} />匯出 Excel</button>
+    <button class="btn" onclick={importX} data-testid="xlsx-import"><Icon name="upload" size={20} />上傳 Excel</button>
     <button class="btn ghost sm full" onclick={() => exportX(true)}>下載空白範本</button>
   </div>
   <p class="xs muted">備份檔和 Excel 都可以在新舊版之間互相使用。</p>
 
-  <div class="sec"><h2>⚙️ 設定</h2></div>
+  <div class="sec"><h2><Icon name="gear" size={20} /> 設定</h2></div>
   <div class="card">
     <div class="two">
       <label class="field"><span>名字 1</span><input bind:value={n0} onchange={() => act.setNames(n0, n1)}></label>
@@ -109,7 +110,7 @@
     </div>
   </div>
 
-  <div class="sec"><h2>🎨 配色</h2><span class="xs muted">只改這支手機</span></div>
+  <div class="sec"><h2><Icon name="palette" size={20} /> 配色</h2><span class="xs muted">只改這支手機</span></div>
   <div class="pals">
     {#each PALETTES as p}
       <button class="pal" aria-pressed={ui.palette === p.k} onclick={() => setPalette(p.k)} data-pal={p.k}>

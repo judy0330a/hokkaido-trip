@@ -15,6 +15,7 @@
     "vitest": "^3.2.7"
   },
   "dependencies": {
+    "@fontsource/huninn": "^5.3.2",
     "xlsx": "^0.18.5"
   }
 }

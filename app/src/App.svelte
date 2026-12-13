@@ -1,79 +1,74 @@
 <script>
-  import { ui, app, sync } from './lib/store.svelte.js';
-  import Today from './ui/Today.svelte';
+  // 版面沿用原本網站：上方雪景標頭（豬豬山羊在山下跑）＋上排四個分頁；設定從齒輪進去。
+  import { ui, sync, setTheme } from './lib/store.svelte.js';
   import Plan from './ui/Plan.svelte';
+  import SpotsTab from './ui/SpotsTab.svelte';
   import Ledger from './ui/Ledger.svelte';
   import Lists from './ui/Lists.svelte';
   import More from './ui/More.svelte';
   import Toast from './ui/Toast.svelte';
   import AskDialog from './ui/AskDialog.svelte';
   import Welcome from './ui/Welcome.svelte';
-  import Landscape from './ui/Landscape.svelte';
+  import Hero from './ui/Hero.svelte';
+  import Icon from './ui/Icon.svelte';
 
-  const TABS = [
-    ['today', '今天', 'headpig'], ['plan', '行程', 'navplan'], ['ledger', '記帳', 'navledger'], ['lists', '清單', 'navmemo'], ['more', '更多', ''],
-  ];
-  const TITLES = { today: '今天', plan: '行程', ledger: '記帳', lists: '清單', more: '更多' };
-  function go(t) { ui.tab = t; window.scrollTo({ top: 0 }); history.replaceState(null, '', '#' + t); }
-  $effect(() => { const f = () => { const h = location.hash.slice(1); if (TITLES[h]) ui.tab = h; }; f(); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); });
-  const pill = $derived({ ok: '☁️ 已同步', pending: '⏳ 上傳中', offline: '📴 離線', error: '⚠️ 同步失敗', off: '📱 本機' }[ui.syncState] || '');
+  const TABS = [['plan', '行程', 'navplan'], ['spots', '景點', 'navspots'], ['ledger', '記帳', 'navledger'], ['lists', '清單', 'navmemo']];
+  const OK = { plan: 1, spots: 1, ledger: 1, lists: 1, more: 1 };
+  const ALIAS = { today: 'plan' };
+  let tabsEl = $state();
+  function go(t) {
+    ui.tab = t; history.replaceState(null, '', '#' + t);
+    const y = tabsEl ? tabsEl.offsetTop - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--envh')) || 0) : 0;
+    if (window.scrollY > y) window.scrollTo({ top: y });
+  }
+  $effect(() => {
+    const f = () => { let h = location.hash.slice(1); h = ALIAS[h] || h; if (OK[h]) ui.tab = h; };
+    f(); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f);
+  });
+  const dark = $derived(ui.theme === 'dark' || (ui.theme === 'auto' && typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches));
 </script>
 
-<header class="top">
-  <div class="top-in">
-    <Landscape />
-    <div class="brand"><span class="kick">冬日北海道 2026</span><h1 class="l">{TITLES[ui.tab]}</h1></div>
-    <button class="pill {ui.syncState}" onclick={() => go('more')} aria-label="同步狀態：{ui.syncText}">{pill}</button>
+<Hero onsync={() => go('more')} onsettings={() => go(ui.tab === 'more' ? 'plan' : 'more')} ontheme={() => setTheme(dark ? 'light' : 'dark')} {dark} />
+{#if ui.syncState === 'offline' || ui.syncState === 'error' || (ui.syncState === 'pending' && sync.pending() > 0 && !ui.online)}
+  <div class="banner {ui.syncState}" role="status"><Icon name={ui.syncState === 'error' ? 'warn' : 'offline'} size={18} /> {ui.syncText}</div>
+{/if}
+
+<nav class="tabs" aria-label="主要分頁" bind:this={tabsEl}>
+  <div class="tabs-in">
+    {#each TABS as [k, l, ic]}
+      <button aria-current={ui.tab === k ? 'page' : undefined} onclick={() => go(k)} data-tab={k}>
+        <img src="./img/{ic}.webp" alt="" width="34" height="34"><span>{l}</span>
+      </button>
+    {/each}
   </div>
-  {#if ui.syncState === 'offline' || ui.syncState === 'error' || (ui.syncState === 'pending' && sync.pending() > 0 && !ui.online)}
-    <div class="banner {ui.syncState}" role="status">{ui.syncText}</div>
-  {/if}
-</header>
+</nav>
 
 <main class="page">
   <Welcome />
-  {#if ui.tab === 'today'}<Today />
-  {:else if ui.tab === 'plan'}<Plan />
+  {#if ui.tab === 'plan'}<Plan />
+  {:else if ui.tab === 'spots'}<SpotsTab />
   {:else if ui.tab === 'ledger'}<Ledger />
   {:else if ui.tab === 'lists'}<Lists />
-  {:else}<More />{/if}
+  {:else}
+    <button class="btn ghost sm backbtn" onclick={() => go('plan')}><Icon name="back" size={18} />回到行程</button>
+    <More />
+  {/if}
+  <footer class="foot xs muted">北海道冬日旅行 · 2026 年 12 月<br>行程內容可依天候與營業時間彈性調整</footer>
 </main>
-
-<nav class="tabs" aria-label="主要分頁">
-  {#each TABS as [k, l, ic]}
-    <button aria-current={ui.tab === k ? 'page' : undefined} onclick={() => go(k)} data-tab={k}>
-      {#if ic}<img src="./img/{ic}.webp" alt="" width="30" height="30">{:else}<span class="dots" aria-hidden="true">•••</span>{/if}
-      <span>{l}</span>
-    </button>
-  {/each}
-</nav>
 <Toast />
 <AskDialog />
 
 <style>
-  .top { position: sticky; top: var(--envh, 0px); z-index: 30; padding: 0 var(--s2); }
-  .top-in {
-    position: relative; isolation: isolate; overflow: hidden; max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between;
-    padding: calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s6); min-height: 96px;
-    border: var(--bw) solid var(--edge); border-top: 0; border-radius: 0 0 28px 28px; box-shadow: var(--sticker); color: var(--hero-ink);
-  }
-  .brand { display: flex; flex-direction: column; line-height: 1.15; }
-  .kick { font-size: 12px; font-weight: 800; letter-spacing: .08em; opacity: .85; }
-  .brand h1 { font-size: 26px; text-shadow: 2px 2px 0 color-mix(in srgb, var(--sky2) 70%, transparent); }
-  .pill { min-height: 40px; border-radius: 999px; border: var(--bw) solid var(--edge); background: var(--card); color: var(--ink); box-shadow: var(--sticker-s); font-size: var(--f-xs); font-weight: 800; padding: 0 var(--s3); }
-  .pill.ok { color: var(--green); }
-  .pill.error { color: var(--accent); }
-  .pill.offline { background: var(--mustard); color: var(--on-hi); }
-  .banner { max-width: 600px; margin: 6px auto 0; border: var(--bw) solid var(--edge); border-radius: 999px; background: var(--card); padding: var(--s2) var(--s4); font-size: var(--f-xs); font-weight: 700; }
+  .banner { max-width: 600px; margin: 8px auto 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: var(--s2) var(--s4); font-size: var(--f-xs); font-weight: 700; border-radius: 999px; border: var(--bw) solid var(--edge); background: var(--card); }
   .banner.offline { background: var(--mustard); color: var(--on-hi); }
   .banner.error { background: var(--accent); color: var(--on-accent); }
-  .tabs {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; gap: 4px;
-    background: var(--card); border-top: var(--bw) solid var(--edge); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-  }
-  .tabs button { flex: 1; max-width: 120px; min-height: 60px; border: var(--bw) solid transparent; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: var(--f-xs); font-weight: 800; color: var(--muted); border-radius: 18px; }
-  .tabs img { width: 30px; height: 30px; object-fit: contain; opacity: .75; filter: saturate(.7); transition: transform .15s; }
-  .tabs button[aria-current='page'] { color: var(--on-hi); background: var(--mustard); border-color: var(--edge); box-shadow: var(--sticker-s); }
-  .tabs button[aria-current='page'] img { opacity: 1; filter: none; transform: scale(1.12) rotate(-4deg); }
-  .dots { height: 30px; display: flex; align-items: center; font-weight: 900; letter-spacing: 1px; }
+  .tabs { position: sticky; top: var(--envh, 0px); z-index: 30; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: 2px var(--s4) 0; }
+  .tabs-in { max-width: 640px; margin: 0 auto; display: flex; border-bottom: var(--bw) solid var(--edge); }
+  .tabs button { flex: 1; min-height: 64px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; font-size: var(--f-s); font-weight: 700; color: var(--muted); position: relative; padding: 4px 0 6px; }
+  .tabs img { width: 34px; height: 34px; object-fit: contain; opacity: .7; filter: saturate(.6); transition: transform .18s; }
+  .tabs button[aria-current='page'] { color: var(--ink); }
+  .tabs button[aria-current='page'] img { opacity: 1; filter: none; transform: translateY(-1px) scale(1.1) rotate(-4deg); }
+  .tabs button[aria-current='page']::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -2px; height: 4px; border-radius: 4px; background: var(--accent); }
+  .backbtn { margin-bottom: var(--s2); padding-left: 4px; }
+  .foot { margin-top: var(--s8); padding-top: var(--s4); border-top: 1.5px dashed var(--line); line-height: 2; }
 </style>

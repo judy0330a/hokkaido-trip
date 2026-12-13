@@ -10,7 +10,7 @@ const storage = typeof localStorage !== 'undefined' ? localStorage : { getItem: 
 const env = typeof window !== 'undefined' ? window.HK_ENV : null;
 
 export const ui = $state({
-  tab: 'today', planView: 'plan', day: null, listTab: 'pk', owner: 'all',
+  tab: 'plan', planView: 'spots', day: null, listTab: 'pk', owner: 'all',
   toast: null, dialog: null, syncText: '', syncState: 'off', online: true,
   theme: storage.getItem('hk3-theme') || 'auto',
   palette: storage.getItem('hk3-palette') || DEFAULT_PALETTE,

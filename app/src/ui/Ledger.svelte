@@ -1,4 +1,5 @@
 <script>
+  import Icon from './Icon.svelte';
   import { app } from '../lib/store.svelte.js';
   import * as Mo from '../lib/model.js';
   import { DAYS } from '../lib/base.js';
@@ -19,6 +20,7 @@
   const how = x => { if (x.p == null) return ''; const b = Mo.bearOf(x); return b === 'both' ? '平分' : N[+b] + ' 負擔'; };
   const money = x => (x.c === '¥' ? '¥' : 'NT$') + (Number(x.a) || 0).toLocaleString();
 </script>
+<h2 class="l pt">旅費記帳</h2>
 
 <section class="stack">
   <div class="card hero sum">
@@ -26,7 +28,7 @@
     <div class="xl num">NT${Math.round(c.total).toLocaleString()}</div>
     <div class="xs muted num">日圓 ¥{c.jpy.toLocaleString()} · 台幣 NT${c.ntd.toLocaleString()}</div>
     <div class="settle" data-testid="settle">
-      {#if st.zero}<b class="m">{c.pendN ? '已指定的部分互不相欠' : '目前互不相欠 🎉'}</b>
+      {#if st.zero}<b class="m">{c.pendN ? '已指定的部分互不相欠' : '目前互不相欠'}</b>
       {:else}<span class="s"><b>{st.from}</b> 要給 <b>{st.to}</b></span><b class="l num">NT${st.amount.toLocaleString()}</b>{/if}
     </div>
     <div class="xs muted">
@@ -34,7 +36,7 @@
     </div>
   </div>
   {#if c.pendN}
-    <div class="card flat pend s">⏳ 有 <b>{c.pendN}</b> 筆（NT${Math.round(c.pend).toLocaleString()}）還沒選「誰付、怎麼分」，<b>尚未列入結算</b>。點那一筆選好就會算進去。</div>
+    <div class="card flat pend s"><Icon name="hourglass" size={18} /> 有 <b>{c.pendN}</b> 筆（NT${Math.round(c.pend).toLocaleString()}）還沒選「誰付、怎麼分」，<b>尚未列入結算</b>。點那一筆選好就會算進去。</div>
   {/if}
   <button class="btn pri block" onclick={() => (edit = { new: true })} data-addexp>＋ 記一筆</button>
 
@@ -50,7 +52,7 @@
     </button>
   {/if}
 
-  <div class="sec"><h2>明細</h2><span class="xs muted">{c.E.length} 筆</span></div>
+  <div class="sec"><h2><Icon name="list" size={20} /> 消費明細</h2><span class="xs muted">{c.E.length} 筆</span></div>
   <div class="chips">
     <button class="chip" aria-pressed={day === 'all'} onclick={() => (day = 'all')}>全部</button>
     {#each days as d}<button class="chip" aria-pressed={day === d} onclick={() => (day = d)}>{Mo.fmtDate(d)}</button>{/each}
@@ -74,6 +76,7 @@
 <ExpenseEditor bind:target={edit} />
 
 <style>
+  .pt { margin: var(--s2) 0 var(--s3); font-weight: 700; }
   .sum { display: flex; flex-direction: column; gap: 4px; }
   .settle { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; background: var(--mustard); color: var(--on-hi); border: var(--bw) solid var(--edge); border-radius: 16px; padding: var(--s3); margin: var(--s2) 0; }
   .pend { background: var(--mustard-soft); border-style: dashed; box-shadow: none; }

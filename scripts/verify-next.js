@@ -1,5 +1,5 @@
 // Opens the deployed NEW version (/next/) like a phone would (iPhone Safari = WebKit, Android Chrome = Chromium),
-// read-only: fresh browser, empty storage, no sync. Checks HTTP 200, the app starts with its five tabs,
+// read-only: fresh browser, empty storage, no sync. Checks HTTP 200, the app starts with its four tabs (+ settings),
 // no script errors, no request to any Firebase database, and the environment strip. Saves screenshots.
 //   node scripts/verify-next.js <url ending in /next/> <development|staging|production> <outdir>
 'use strict';
@@ -20,15 +20,15 @@ fs.mkdirSync(out, { recursive: true });
     try {
       const res = await p.goto(url, { waitUntil: 'load', timeout: 45000 });
       status = res ? res.status() : 0;
-      await p.waitForFunction(() => window.__next && document.querySelectorAll('nav.tabs button').length === 5, null, { timeout: 20000 });
+      await p.waitForFunction(() => window.__next && document.querySelectorAll('nav.tabs button').length === 4, null, { timeout: 20000 });
       await p.waitForTimeout(1000);
       tabs = await p.$$eval('nav.tabs button', a => a.length);
       env = await p.evaluate(() => (window.HK_ENV && HK_ENV.name) || '');
-      for (const k of ['today', 'plan', 'ledger', 'lists', 'more']) {
-        await p.click(`nav.tabs [data-tab="${k}"]`); await p.waitForTimeout(300);
+      for (const k of ['plan', 'spots', 'ledger', 'lists', 'more']) {
+        await p.click(`[data-tab="${k}"]`); await p.waitForTimeout(300);
         await p.screenshot({ path: path.join(out, `${want}-${name.replace(/\s/g, '-')}-${k}.png`) });
       }
-      ok = status === 200 && tabs === 5 && !errs.length && !db.length && env === want;
+      ok = status === 200 && tabs === 4 && !errs.length && !db.length && env === want;
       if (!ok) why = `status=${status} tabs=${tabs} env=${env} errors=${errs.join(' / ')} dbRequests=${db.length}`;
     } catch (e) { why = String(e.message || e).split('\n')[0]; }
     await br.close();

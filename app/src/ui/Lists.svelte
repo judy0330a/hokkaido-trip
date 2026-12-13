@@ -1,4 +1,5 @@
 <script>
+  import Icon from './Icon.svelte';
   import { app, ui, act, ask, toast } from '../lib/store.svelte.js';
   import * as Mo from '../lib/model.js';
   import { PKT } from '../lib/base.js';
@@ -23,10 +24,11 @@
   $effect(() => { const v = Mo.memo(app.R); if (!mf) memo = v; });
   function msave() { clearTimeout(mt); if (memo !== Mo.memo(app.R)) act.setMemo(memo); mst = '已儲存'; setTimeout(() => (mst = ''), 1500); }
 </script>
+<h2 class="l pt">行李・購物清單</h2>
 
 <div class="seg" role="group" aria-label="清單">
-  {#each [['pk', '🧳 行李'], ['sh', '🛍️ 購物'], ['todo', '✅ 待辦'], ['memo', '📝 備忘']] as [k, l]}
-    <button aria-pressed={ui.listTab === k} onclick={() => (ui.listTab = k)} data-lt={k}>{l}</button>
+  {#each [['pk', '行李', 'suitcase'], ['sh', '購物', 'bag'], ['todo', '待辦', 'checklist'], ['memo', '備忘', 'note']] as [k, l, ic]}
+    <button aria-pressed={ui.listTab === k} onclick={() => (ui.listTab = k)} data-lt={k}><Icon name={ic} size={18} /> {l}</button>
   {/each}
 </div>
 
@@ -43,7 +45,7 @@
       <button class="btn pri" type="submit">新增</button>
     </form>
     <div class="chips">
-      {#each [['all', '全部'], ['2', '共用'], ['0', N[0]], ['1', N[1]]] as [k, l]}<button class="chip" aria-pressed={ui.owner === k} onclick={() => (ui.owner = k)}>{l}</button>{/each}
+      {#each [['all', '全部'], ['2', '共用'], ['0', N[0]], ['1', N[1]]] as [k, l]}<button class="chip" aria-pressed={ui.owner === k} onclick={() => (ui.owner = k)}>{#if k === '0' || k === '2'}<img class="av" src="./img/headpig.webp" alt="">{/if}{#if k === '1' || k === '2'}<img class="av" src="./img/headgoat.webp" alt="">{/if}{l}</button>{/each}
       <button class="chip" aria-pressed={hideDone} onclick={() => (hideDone = !hideDone)}>隱藏已完成</button>
     </div>
     <div class="row"><div class="bar grow"><i style="width:{items.length ? (done / items.length) * 100 : 0}%"></i></div><span class="xs muted num">{done} / {items.length} 完成</span></div>
@@ -53,7 +55,7 @@
         {#each L as x (x.id)}
           <div class="li" class:done={x.d}>
             <button class="tapwrap" onclick={() => act.toggleItem(ui.listTab, x.id)} aria-label="{x.d ? '取消完成' : '完成'}：{x.t}" aria-pressed={!!x.d} data-item={x.t}>
-              <span class="check {x.d ? 'on' : ''}">✓</span>
+              <span class="check {x.d ? 'on' : ''}"><Icon name="check" size={18} /></span>
             </button>
             <button class="grow it" onclick={() => edit(x)}><span class="li-t">{x.t}</span></button>
             <span class="tag {x.w === 0 || x.w === 1 ? 'mustard' : ''}">{own(x)}</span>
@@ -72,10 +74,13 @@
   <div class="seg">{#each [[2, '共用'], [0, N[0]], [1, N[1]]] as [w, l]}<button type="button" aria-pressed={f.w === w} onclick={() => (f.w = w)}>{l}</button>{/each}</div>
   {#snippet footer()}
     <button class="btn pri grow" onclick={save}>儲存</button><button class="btn" onclick={() => (open = false)}>取消</button>
-    <button class="icon-btn danger" aria-label="刪除這個項目" onclick={del}>🗑</button>
+    <button class="icon-btn danger" aria-label="刪除這個項目" onclick={del}><Icon name="trash" size={22} /></button>
   {/snippet}
 </Sheet>
 <style>
+  .av { height: 20px; width: auto; margin-right: -2px; }
+  .seg button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; }
+  .pt { margin: var(--s2) 0 var(--s3); font-weight: 700; }
   .it { border: 0; background: none; text-align: left; font: inherit; color: inherit; min-height: 48px; padding: 0; word-break: break-word; }
   .li { padding: 0 var(--s3) 0 0; }
   .bar { height: 12px; border-radius: 999px; background: var(--card); border: var(--bw) solid var(--edge); overflow: hidden; }

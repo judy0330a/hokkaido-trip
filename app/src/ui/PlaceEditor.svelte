@@ -1,4 +1,5 @@
 <script>
+  import Icon from './Icon.svelte';
   import { app, act, ask, toast } from '../lib/store.svelte.js';
   import * as Mo from '../lib/model.js';
   import { DAYS } from '../lib/base.js';
@@ -56,6 +57,6 @@
   {#snippet footer()}
     <button class="btn pri grow" onclick={save} data-save>儲存</button>
     <button class="btn" onclick={() => (target = null)}>取消</button>
-    {#if target?.id}<button class="icon-btn danger" aria-label="刪除這個項目" onclick={del} data-del>🗑</button>{/if}
+    {#if target?.id}<button class="icon-btn danger" aria-label="刪除這個項目" onclick={del} data-del><Icon name="trash" size={22} /></button>{/if}
   {/snippet}
 </Sheet>

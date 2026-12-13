@@ -1,4 +1,5 @@
 <script>
+  import Icon from './Icon.svelte';
   // bottom sheet on phones, centred dialog on wide screens; follows the on-screen keyboard
   let { open = $bindable(false), title = '', onclose, children, footer } = $props();
   let dlg = $state();
@@ -20,7 +21,7 @@
 <dialog bind:this={dlg} onclose={closed} onfocusin={focusin} style="--kb:{kb}px" aria-label={title}
   onclick={e => { if (e.target === dlg) open = false; }}>
   <div class="sh">
-    <div class="hd"><h2 class="m">{title}</h2><button class="icon-btn ghost" aria-label="關閉" onclick={() => (open = false)}>✕</button></div>
+    <div class="hd"><h2 class="m">{title}</h2><button class="icon-btn ghost" aria-label="關閉" onclick={() => (open = false)}><Icon name="close" size={22} /></button></div>
     <div class="bd">{@render children?.()}</div>
     {#if footer}<div class="ft">{@render footer()}</div>{/if}
   </div>

@@ -1,13 +1,15 @@
 <script>
+  // 行程頁（版面沿用原本網站）：下一個 → 日期 → 當天卡片（進度、新增、時間軸）→ 今日備忘 → 地圖。
   import { app, ui } from '../lib/store.svelte.js';
   import * as Mo from '../lib/model.js';
   import { DAYS, DAYLABEL, FLIGHT_NOTES, stayNav } from '../lib/base.js';
   import { jpNow, sunFor, hm } from '../lib/time.js';
   import PlaceRow from './PlaceRow.svelte';
   import PlaceEditor from './PlaceEditor.svelte';
-  import Spots from './Spots.svelte';
-  import Stays from './Stays.svelte';
   import DayNote from './DayNote.svelte';
+  import NextCard from './NextCard.svelte';
+  import MapCard from './MapCard.svelte';
+  import Icon from './Icon.svelte';
 
   if (!ui.day) { const t = jpNow().date; ui.day = DAYS.includes(t) ? t : DAYS[0]; }
   let edit = $state(null);
@@ -21,53 +23,65 @@
   $effect(() => { const b = strip?.querySelector('[aria-pressed=true]'); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' }); });
 </script>
 
-<div class="seg" role="group" aria-label="切換">
-  {#each [['plan', '📅 每日行程'], ['spots', '⭐ 景點收藏'], ['stays', '🛏️ 住宿']] as [k, l]}
-    <button aria-pressed={ui.planView === k} onclick={() => (ui.planView = k)}>{l}</button>
-  {/each}
-</div>
+<section class="stack">
+  <NextCard />
 
-{#if ui.planView === 'plan'}
-  <div class="chips days" bind:this={strip} style="margin-top:12px">
+  <div class="chips days" bind:this={strip}>
     {#each DAYS as d, i}
       <button class="chip day" aria-pressed={ui.day === d} onclick={() => (ui.day = d)}>
-        <b>{Mo.fmtDate(d)}</b><span>{DAYLABEL[i]}</span>
+        <span class="dn">D{i + 1}</span><b>{Mo.fmtDate(d)} · {Mo.weekday(d)}</b>
       </button>
     {/each}
   </div>
-  <div class="dayhead">
-    <div class="grow">
-      <h2 class="l">{Mo.fmtDate(ui.day)}（{Mo.weekday(ui.day)}）{DAYLABEL[di]}</h2>
-      <p class="xs muted">{doneN} / {items.length} 完成 · 🌇 日落 {hm(sun?.set)}</p>
+
+  <div class="card daycard">
+    <div class="dayhead">
+      <h2 class="dt">{Mo.fmtDate(ui.day)}（週{Mo.weekday(ui.day)}）｜{DAYLABEL[di]}</h2>
     </div>
-    <button class="btn pri" onclick={() => (edit = { preset: { date: ui.day } })} data-add>＋ 新增</button>
+    <div class="prog row">
+      <span class="xs"><b>今日 {doneN}/{items.length}</b></span>
+      <div class="bar grow"><i style="width:{items.length ? (doneN / items.length) * 100 : 0}%"></i></div>
+    </div>
+    <div class="row meta xs muted"><Icon name="sunset" size={18} /> 日落 {hm(sun?.set)}</div>
+    <div class="row">
+      <button class="btn pri sm" onclick={() => (edit = { preset: { date: ui.day } })} data-add><Icon name="plus" size={18} />新增行程</button>
+    </div>
+    {#if FLIGHT_NOTES[ui.day]}<div class="fn s">{#if !/^[^\p{L}\p{N}]/u.test(FLIGHT_NOTES[ui.day])}<Icon name="plane" size={20} />{/if}<span>{FLIGHT_NOTES[ui.day]}</span></div>{/if}
+    {#if stay}
+      <a class="stay" href={stayNav(stay)} target="_blank" rel="noopener">
+        <Icon name="bed" size={22} />
+        <span class="grow"><span class="xs muted">今晚住</span><br><b class="s">{stay.name}</b>{#if stay.meal}<span class="xs muted"> · {stay.meal}</span>{/if}</span>
+        <span class="pinb"><Icon name="pin" size={20} /></span>
+      </a>
+    {/if}
+    <div class="tl">
+      {#each items as p, i (p.id)}
+        <PlaceRow {p} warn={Mo.timeWarn(items, i)} first={i === 0} last={i === items.length - 1} onedit={x => (edit = { id: x.id })} />
+      {:else}
+        <div class="empty">今天先留白，享受旅程的節奏。</div>
+      {/each}
+    </div>
   </div>
-  {#if FLIGHT_NOTES[ui.day]}<div class="card flat fn s">{FLIGHT_NOTES[ui.day]}</div>{/if}
+
   <DayNote date={ui.day} />
-  <div class="list" style="margin-top:12px">
-    {#each items as p, i (p.id)}
-      <PlaceRow {p} warn={Mo.timeWarn(items, i)} first={i === 0} last={i === items.length - 1} onedit={x => (edit = { id: x.id })} />
-    {:else}
-      <div class="empty">今天先留白，享受旅程的節奏。</div>
-    {/each}
-  </div>
-  {#if stay}
-    <a class="card stay" href={stayNav(stay)} target="_blank" rel="noopener">
-      <span class="label">🏨 今晚住</span><b class="s">{stay.name}</b><span class="xs muted">{stay.meal || ''} · 導航 ›</span>
-    </a>
-  {/if}
-{:else if ui.planView === 'spots'}
-  <Spots onedit={x => (edit = x)} />
-{:else}
-  <Stays />
-{/if}
+  <MapCard day={ui.day} />
+</section>
 <PlaceEditor bind:target={edit} />
 
 <style>
-  .days { margin: 0 -16px; padding: 0 16px 4px; }
-  .day { flex-direction: column; min-height: 56px; min-width: 76px; gap: 0; line-height: 1.2; justify-content: center; }
-  .day span { font-weight: 500; font-size: 11px; opacity: .85; }
-  .dayhead { display: flex; align-items: center; gap: var(--s3); margin: var(--s4) 0 var(--s3); }
-  .fn { margin-bottom: var(--s3); background: var(--mustard-soft); border-style: dashed; box-shadow: none; }
-  .stay { display: flex; flex-direction: column; gap: 2px; margin-top: var(--s3); text-decoration: none; }
+  .days { margin: 0 -16px; padding: 2px 16px 6px; }
+  .day { min-height: 46px; gap: 6px; padding: 0 14px 0 6px; }
+  .dn { background: var(--ink); color: var(--card); border-radius: 999px; font-size: 11px; padding: 1px 7px; font-weight: 700; }
+  .day[aria-pressed='true'] .dn { background: var(--on-hi); color: var(--mustard); }
+  .daycard { padding-bottom: var(--s2); }
+  .dt { font-size: var(--f-m); font-weight: 700; padding-bottom: var(--s3); border-bottom: 1.5px solid var(--line); }
+  .prog { margin: var(--s3) 0 var(--s1); }
+  .bar { height: 12px; border-radius: 999px; background: var(--card); border: var(--bw) solid var(--input-edge, var(--edge)); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+  .meta { margin-bottom: var(--s3); gap: 4px; }
+  .fn { display: flex; gap: var(--s2); align-items: flex-start; margin-top: var(--s3); padding: var(--s3); border-left: 4px solid var(--mustard); background: color-mix(in srgb, var(--mustard) 18%, transparent); border-radius: 4px 12px 12px 4px; }
+  .stay { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s3); padding: var(--s3); border-left: 4px solid var(--sky1); background: color-mix(in srgb, var(--sky1) 14%, transparent); border-radius: 4px 12px 12px 4px; text-decoration: none; color: inherit; }
+  .pinb { width: 40px; height: 40px; border-radius: 50%; border: var(--bw) solid var(--edge); background: var(--card); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .tl { margin: var(--s3) calc(var(--s4) * -1) 0; }
+  .tl > :global(* + *) { border-top: 1.5px dashed var(--line); }
 </style>

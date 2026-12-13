@@ -1,4 +1,5 @@
 <script>
+  import Icon from './Icon.svelte';
   import { app, act, toast } from '../lib/store.svelte.js';
   import * as Mo from '../lib/model.js';
   import { stayNav } from '../lib/base.js';
@@ -28,8 +29,8 @@
       <h3 class="m" style="margin:4px 0">{s.name}</h3>
       <div class="row xs muted"><span class="tag">{s.area}</span><span>{s.meal}</span></div>
       <div class="row" style="margin-top:12px">
-        <a class="btn sm pri" href={stayNav(s)} target="_blank" rel="noopener">🧭 導航</a>
-        <button class="btn sm" onclick={() => edit(s)}>✎ 編輯</button>
+        <a class="btn sm pri" href={stayNav(s)} target="_blank" rel="noopener"><Icon name="pin" size={18} />導航</a>
+        <button class="btn sm" onclick={() => edit(s)}><Icon name="pencil" size={18} />編輯</button>
       </div>
     </div>
   {/each}

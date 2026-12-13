@@ -2,7 +2,7 @@
    - 頁面與程式：網路優先，離線時用快取（所以永遠是最新版）
    - 圖片、帶版本號的程式檔：快取優先（檔名改了就是新檔案）
    - 雲端資料庫的連線從不經過這裡 */
-const C = 'hk-next-v1';
+const C = 'hk-next-v2';
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(C);

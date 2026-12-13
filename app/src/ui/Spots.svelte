@@ -1,4 +1,5 @@
 <script>
+  import Icon from './Icon.svelte';
   import { app } from '../lib/store.svelte.js';
   import * as Mo from '../lib/model.js';
   import PlaceRow from './PlaceRow.svelte';
@@ -19,7 +20,7 @@
     <button class="btn pri" onclick={() => onedit({ preset: { date: '' } })}>＋ 新增</button>
   </div>
   <div class="chips">
-    <button class="chip" aria-pressed={onlyFav} onclick={() => (onlyFav = !onlyFav)}>★ 收藏</button>
+    <button class="chip" aria-pressed={onlyFav} onclick={() => (onlyFav = !onlyFav)}><Icon name="star" size={16} /> 收藏</button>
     {#each types as t}<button class="chip" aria-pressed={filter === t} onclick={() => (filter = t)}>{t}</button>{/each}
   </div>
   <p class="xs muted">{list.length} 個地點 · 「收藏」＝還沒排進行程</p>
