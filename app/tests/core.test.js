@@ -44,7 +44,7 @@ describe('model matches the old version', () => {
     expect(() => recsFromBackup({ x: 1 })).toThrow();
   });
   it('a fresh phone shows the same days, stays, categories and packing list', () => {
-    expect(places(SEED).length).toBe(61);
+    expect(places(SEED).length).toBe(69);
     expect(stays(SEED).length).toBe(4);
     expect(stayOn(SEED, '2026-12-22').name).toMatch(/VIA INN/);
     expect(stayOn(SEED, '2026-12-27')).toBeNull();
@@ -187,5 +187,25 @@ describe('sync engine', () => {
     const A = createSync({ storage: mem(), fetch: fb.fetch, EventSource: fb.EventSource, seed: SEED, envCheck: u => (u.includes('prod') ? '不能連正式資料庫' : '') });
     expect((await A.start(URL0, 'short')).ok).toBe(false);
     expect((await A.start('https://prod.example', CODE)).msg).toBe('不能連正式資料庫');
+  });
+});
+
+import SEED17 from './seed-v17.json';
+import { v18Writes } from '../src/lib/v18plan.js';
+describe('v18 itinerary update', () => {
+  const apply = (R, ch) => { const o = { ...R }; for (const [k, v] of ch) o[k] = cj(v); return o; };
+  it('a phone that started on the v17 plan ends up with the same days as a fresh phone', () => {
+    const R = apply(SEED17, v18Writes(SEED17));
+    for (const d of DAYS) {
+      const a = daySpots(R, d).map(p => p.id + ' ' + (p.tm || '').slice(0, 5));
+      const b = daySpots(SEED, d).map(p => p.id + ' ' + (p.tm || '').slice(0, 5));
+      expect(a).toEqual(b);
+    }
+  });
+  it('runs to nothing on a fresh phone, and keeps a time the user changed', () => {
+    expect(v18Writes(SEED)).toEqual([]);
+    const R0 = { ...SEED17, 'ed/25': cj({ tm: '19:30' }) };
+    const R = apply(R0, v18Writes(R0));
+    expect(daySpots(R, '2026-12-24').find(p => p.id === '25').tm).toBe('19:30');
   });
 });

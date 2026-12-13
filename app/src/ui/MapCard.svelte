@@ -3,7 +3,7 @@
   import { DAYS } from '../lib/base.js';
   import Icon from './Icon.svelte';
   let { day } = $props();
-  const DA = ['小樽', '小樽', '札幌', '札幌', '札幌', '定山溪', '洞爺湖', '札幌', '新千歲'];
+  const DA = ['小樽', '小樽', '札幌', '札幌', '札幌', '札幌', '洞爺湖', '札幌', '新千歲'];
   const MPOS = { 小樽: [83.6, 51.4], 札幌: [175.8, 72.7], 定山溪: [130.3, 81.6], 新千歲: [227, 112.1], 洞爺湖: [57, 140.2] };
   const i = $derived(Math.max(0, DAYS.indexOf(day)));
   const area = $derived(DA[i] || '札幌');

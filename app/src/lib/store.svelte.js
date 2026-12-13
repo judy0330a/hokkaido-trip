@@ -5,6 +5,7 @@ import { cj, parse, rnd } from './records.js';
 import SEED from './seed-recs.json';
 import * as Mo from './model.js';
 import { stayExpId } from './base.js';
+import { V18_KEY, v18Writes } from './v18plan.js';
 
 const storage = typeof localStorage !== 'undefined' ? localStorage : { getItem: () => null, setItem() {}, removeItem() {} };
 const env = typeof window !== 'undefined' ? window.HK_ENV : null;
@@ -195,6 +196,15 @@ export const act = {
   replaceAll(recs) { return sync.replaceAll(recs); },
   writeRaw(changes) { return commit(changes, { pos: true }); },
 };
+
+/* v18 行程更新：已經有旅程資料的手機只跑一次（新手機的初始資料已經是新行程，不會有變動） */
+try {
+  if (!storage.getItem(V18_KEY)) {
+    const ch = v18Writes(app.R);
+    if (ch.length) commit(ch);
+    storage.setItem(V18_KEY, new Date().toISOString());
+  }
+} catch (_) {}
 
 export function setPalette(p) {
   ui.palette = p; try { storage.setItem('hk3-palette', p); } catch (_) {}
