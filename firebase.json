@@ -26,13 +26,6 @@
           }
         ]
       }
-    ],
-    "redirects": [
-      {
-        "source": "/next",
-        "destination": "/next/",
-        "type": 301
-      }
     ]
   },
   "database": {
