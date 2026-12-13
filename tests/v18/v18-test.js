@@ -36,7 +36,7 @@ const sorted = a => a.every((x, i) => i === 0 || a[i - 1].slice(0, 5) <= x.slice
   ok('migr 12/21 JINS 14:00 before 大丸', L['2026-12-21'].findIndex(x => x.includes('JINS')) >= 0 && L['2026-12-21'].findIndex(x => x.includes('JINS')) < L['2026-12-21'].findIndex(x => x.includes('大丸')));
   ok('migr 12/21 sorted', sorted(L['2026-12-21']));
   ok('migr 12/24 sorted', sorted(L['2026-12-24']), L['2026-12-24'].join(' | '));
-  ok('migr keeps hand edit 19:30', L['2026-12-24'].some(x => x.startsWith('19:30') && x.includes('藻岩山')));
+  ok('migr keeps hand edit 19:30', L['2026-12-24'].some(x => x.startsWith('19:30') && x.includes('走回市中心')));
   ok('migr 12/25 sorted', sorted(L['2026-12-25']));
   ok('migr backup kept', await p.evaluate(() => !!localStorage.getItem('hk-backup-pre-v18')));
   ok('migr no page errors', !errs.length, errs.join(' / '));
