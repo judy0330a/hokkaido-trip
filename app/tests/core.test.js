@@ -44,7 +44,7 @@ describe('model matches the old version', () => {
     expect(() => recsFromBackup({ x: 1 })).toThrow();
   });
   it('a fresh phone shows the same days, stays, categories and packing list', () => {
-    expect(places(SEED).length).toBe(70);
+    expect(places(SEED).length).toBe(72);
     expect(stays(SEED).length).toBe(4);
     expect(stayOn(SEED, '2026-12-22').name).toMatch(/VIA INN/);
     expect(stayOn(SEED, '2026-12-27')).toBeNull();

@@ -13,11 +13,11 @@ const sorted = a => a.every((x, i) => i === 0 || a[i - 1].slice(0, 5) <= x.slice
   let c = await mk(), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8765/index.html'); await ready(p); await p.waitForTimeout(1200);
   let L = await dayList(p); console.log(JSON.stringify(L, null, 1));
-  ok('fresh 12/21 has JINS at 14:00', L['2026-12-21'].some(x => x.startsWith('14:00') && x.includes('JINS')));
+  ok('fresh 12/21 has JINS at 14:15', L['2026-12-21'].some(x => x.startsWith('14:15') && x.includes('JINS')));
   ok('fresh 12/21 sorted', sorted(L['2026-12-21']));
   ok('fresh 12/24 no 定山溪/租車', !L['2026-12-24'].some(x => /定山|豐平|取車|還車/.test(x)));
   ok('fresh 12/24 sorted', sorted(L['2026-12-24']));
-  ok('fresh 12/25 sorted + 補買', sorted(L['2026-12-25']) && L['2026-12-25'].some(x => x.includes('補買')));
+  ok('fresh 12/25 sorted + 二條市場', sorted(L['2026-12-25']) && L['2026-12-25'].some(x => x.includes('二條市場')));
   await p.evaluate(() => { state.day = '2026-12-24'; renderDay(); }); await p.waitForTimeout(500); ok('fresh label', await p.evaluate(() => document.body.innerText.includes('平安夜・玩樂')));
   ok('fresh no page errors', !errs.length, errs.join(' / '));
   await c.close();
