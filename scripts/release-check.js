@@ -50,7 +50,7 @@ const sha = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 16
       await p.click('nav button:has-text("景點")'); await p.waitForTimeout(400);
       const nCards = await p.$$eval('#spotGrid .spot-card', a => a.length);
       await shot('2-spots');
-      const ed = await p.$('#spotGrid .spot-card [data-ed]');
+      const ed = await p.$('#spotGrid .spot-card [data-ed], #spotGrid .spot-card[data-sid]');
       let edited = false;
       if (ed) {
         await ed.click(); await p.waitForTimeout(300);
