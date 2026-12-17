@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const [prod, stag, out = 'release-check'] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
 const rows = []; const t = (name, ok, d) => { rows.push({ name, ok: !!ok, d }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${d ? '｜' + d : ''}`); };
-const FILES = ['index.html', 'sync-v2.js', 'env.js', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'rescue/rescue.html'];
+const FILES = ['index.html', 'sync-v2.js', 'env.js', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'rescue/rescue.html', 'img/spr/hurry.webp', 'img/spr/map.webp'];
 const sha = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 16);
 (async () => {
   // 1. same files on both sites
