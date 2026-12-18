@@ -3771,6 +3771,8 @@ textarea,#memo,#dmemo{max-width:100%;box-sizing:border-box}
 #memoBox .row .icon-btn.ownb img{width:20px!important;height:20px!important}
 #memoBox .row .icon-btn.trash{width:44px!important;min-width:44px!important;height:44px!important}
 #memoBox .row.ckr{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto auto;column-gap:8px;row-gap:2px;align-items:center}
+/* v19.15: 依人篩選要真的藏起來（上一行的 display:grid!important 原本蓋掉 .ownhide） */
+#memoBox .row.ckr.ownhide,#memoBox .ownhide{display:none!important}
 #memoBox .row.ckr>.ck{grid-column:1;grid-row:1/span 2}
 #memoBox .row.ckr>.g{grid-column:2;grid-row:1/span 2;align-self:center}
 #memoBox .row.ckr.ckd>.g{grid-row:1;align-self:end}
