@@ -3,6 +3,8 @@
 <head>
 <script src="env.js"></script>
 <meta charset="utf-8">
+<!-- v19.16: 程式整份讀完才顯示畫面，重新整理時不會先閃一下舊畫面（最多等 6 秒，萬一出錯也會顯示） -->
+<style id="bootcss">body>*{visibility:hidden!important}</style><script>setTimeout(function(){var s=document.getElementById("bootcss");if(s)s.remove()},6000)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f8fa">
 <meta name="description" content="2026 北海道冬日旅行｜小樽、札幌、旭川、洞爺湖，12 月 19 日至 27 日行程與住宿整理。">
@@ -1733,7 +1735,7 @@ const DEFCATS=[{n:'飲食',e:'🍜'},{n:'購物',e:'🛍️'},{n:'門票',e:'�
 function applyCats(){CATS.length=0;M.cats.forEach(c=>CATS.push(c.n));Object.keys(CE).forEach(k=>delete CE[k]);M.cats.forEach(c=>{CE[c.n]=c.e});FS.k=CATS.includes(FS.k)?FS.k:CATS[0];Object.assign(catOf,{美食:'飲食',購物:'購物',景點:'門票',溫泉:'門票',交通:'交通',其他:'其他'});KW.forEach(x=>{if(x[0]==='餐飲')x[0]='飲食'})}
 /* ---------- packing template ---------- */
 const PKC=['衣物','醫藥品','盥洗','電子用品','證件','其他'];
-const PKT={衣物:['發熱衣','厚外套','毛衣或刷毛','保暖褲','羊毛襪','保暖手套','毛帽','圍巾','防滑雪靴或鞋套','睡衣','內衣褲'],醫藥品:['常備藥','感冒藥','腸胃藥','暖暖包','護唇膏','退熱貼','OK 繃'],盥洗:['牙刷牙膏','保濕乳液','護手霜','洗面乳','口罩','衛生用品'],電子用品:['手機充電器','行動電源','轉接頭','網卡或 eSIM','耳機'],證件:['護照','日圓現金','信用卡','電子機票','租車駕照＋日文譯本（12/24）','旅遊保險資料'],其他:['折疊傘','洗衣袋','環保袋','塑膠袋','摺疊後背包']};
+const PKT={'衣物': ['保暖內衣（發熱衣 3–4 件）', '長袖上衣 4–5 件', '毛衣或刷毛 2 件', '輕羽絨（可塞包包）', '厚外套（上飛機直接穿）', '長褲 3 件', '發熱褲 2–3 件', '刷毛褲 1 件', '內衣褲 9 套', '羊毛襪 4 雙＋一般襪 5 雙', '毛帽、圍巾、耳罩', '防水手套＋觸控手套', '防滑雪靴', '睡衣（可不帶，飯店有）', '聖誕夜好看的一套（12/24）'], '醫藥品': ['常備藥品', '感冒藥', '胃藥', '止痛藥', '暈車藥', '暖暖包', '護唇膏', '退熱貼', 'OK 繃'], '盥洗': ['電動牙刷', '牙膏', '乳液', '護手霜', '洗面乳', '防曬', '口罩', '衛生用品'], '電子用品': ['手機充電器', '行動電源', '相機充電器', '相機備用電池', '延長線', '耳機'], '證件': ['護照', 'VJW QR Code（Visit Japan Web 截圖）', '日圓現金', '信用卡', '電子機票', '訂位截圖（餐廳、住宿、車票）', '旅遊保險資料', '眼鏡度數單'], '其他': ['折疊傘', '洗衣袋', '環保袋', '塑膠袋', '摺疊後背包']};
 const pkCat=t=>{for(const c in PKT)if(PKT[c].includes(t))return c;const r=[[/外套|衣|褲|襪|手套|帽|圍巾|鞋|睡/,'衣物'],[/藥|暖暖|唇|貼|繃/,'醫藥品'],[/牙|乳|洗|口罩|衛生/,'盥洗'],[/充電|電|轉接|網|耳機|eSIM/i,'電子用品'],[/護照|現金|日圓|卡|機票|證|駕照|保險/,'證件']].find(x=>x[0].test(t));return r?r[1]:'其他'};
 /* ---------- one-time migration (backup first) ---------- */
 (function migrate(){
@@ -1763,6 +1765,8 @@ const pkCat=t=>{for(const c in PKT)if(PKT[c].includes(t))return c;const r=[[/外
   if(!M.stx.l192){M.stx.l192=1;[['sh','冰爪：12/20 小樽札幌藥妝堺町店買'],['todo','現金：滝波食堂、うなぎ二葉只收現金'],['todo','eSIM：台灣先安裝，12/19 落地再啟用']].forEach(([k,t])=>{M[k]=M[k]||[];if(!M[k].some(x=>x.t===t))M[k].push({t,d:false,w:2})})}
   /* v19.14: 使用者是豬豬 → 她自己列的個人物品改到豬豬名下（只改還是「共用」的；已經手動改過負責人的不動） */
   if(!M.stx.l197){M.stx.l197=1;const P=["⚠️ 我的藥（必帶）：安眠藥、助眠藥、保健食品｜放隨身包、原包裝＋藥袋", "胃藥", "止痛藥", "墨鏡", "Sony 相機（出發前清記憶卡）", "相機充電器", "手機充電器", "電動牙刷", "牙膏", "乳液", "平板（出發前先下載影片）", "小腳架（天狗山、藻岩山拍夜景）"];(M.pk||[]).forEach(x=>{if(P.includes(x.t)&&(x.w===2||x.w===undefined))x.w=0})}
+  /* v19.17: 行李範本換成新版完整清單：還沒勾的舊範本項目改成新名稱（重複就合併）、拿掉用不到的，再補上新清單沒有的項目（同文字只會有一筆） */
+  if(!M.stx.l198){M.stx.l198=1;M.pk=M.pk||[];const MP={"保暖內衣": "保暖內衣（發熱衣 3–4 件）", "發熱衣": "保暖內衣（發熱衣 3–4 件）", "手套、帽子、圍巾": "毛帽、圍巾、耳罩", "毛帽": "毛帽、圍巾、耳罩", "圍巾": "毛帽、圍巾、耳罩", "保暖手套": "防水手套＋觸控手套", "保暖褲": "發熱褲 2–3 件", "防滑雪靴或鞋套": "防滑雪靴", "睡衣": "睡衣（可不帶，飯店有）", "常備藥": "常備藥品", "腸胃藥": "胃藥", "牙刷牙膏": "牙膏", "保濕乳液": "乳液", "厚外套": "厚外套（上飛機直接穿）", "毛衣或刷毛": "毛衣或刷毛 2 件", "內衣褲": "內衣褲 9 套", "羊毛襪": "羊毛襪 4 雙＋一般襪 5 雙"},DL=["轉接頭", "網卡或 eSIM", "租車駕照＋日文譯本（12/24）", "泡湯用毛巾（豐平峽要自備）"];const has=t=>M.pk.some(x=>x.t===t);const out=[];M.pk.forEach(x=>{if(!x.d&&DL.includes(x.t))return;const n=MP[x.t]||x.t,o=out.find(y=>y.t===n)||(n!==x.t&&M.pk.find(y=>y!==x&&y.t===n));if(o){if(x.d)o.d=true;return}if(n!==x.t){x.t=n;x.c=pkCat(n)}out.push(x)});M.pk=out;PKC.forEach(c=>PKT[c].forEach(t=>{if(!has(t))M.pk.push({t,d:false,c,w:2})}))}
   /* v19: 已訂位、到店付款的餐費 → 暫定記帳（每筆只加一次，可刪；兩支手機產生的 id 相同，不會重複） */
   [['女僕咖啡廳 めいどりーみん（現場付）',13860,'2026-12-24'],['にくまる 燒肉（預估 ¥11,000–15,400）',13200,'2026-12-24']].forEach(([n,a,d],i)=>{const id='17000000100'+String(i+1).padStart(3,'0'),f='r'+i;if(M.stx[f])return;M.stx[f]=1;if(M.exp.some(x=>x.id===id))return;M.exp.push({id,n,a,c:'¥',k:'飲食',d,p:null,s:null,src:'resv',tmp:true})});
   M.exp.forEach(x=>{if(!M.cats.some(c=>c.n===x.k))M.cats.push({n:x.k,e:'🏷️'})});
@@ -4639,4 +4643,5 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='lf_w'){WHO=e.
 const _rl=window.rLedger;window.rLedger=function(){const r=_rl.apply(this,arguments);try{apply()}catch(_){}return r};
 })();
 </script>
+<script>/* v19.16: 全部程式跑完、畫好最後一格才顯示 */document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){var s=document.getElementById("bootcss");if(s)s.remove()})})},0)});</script>
 </body></html>
