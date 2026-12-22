@@ -634,7 +634,7 @@ else if(d.qp!==undefined&&Q){Q.p=+d.qp;M.lastP=Q.p;document.querySelectorAll('#q
 else if(d.qc&&Q){Q.c=d.qc;document.querySelectorAll('#q_c button').forEach(x=>x.classList.toggle('on',x.dataset.qc===d.qc))}
 else if(d.qsave&&Q){const ai=document.getElementById('q_a'),a=Number(ai.value);if(!a||a<=0){ai.focus();ai.style.outline='2px solid var(--rose)';return}const k=document.getElementById('q_k').value,n=(document.getElementById('q_n').value||'').trim()||k;M.exp.unshift({id:''+Date.now(),n,a,c:Q.c,k,d:document.getElementById('q_d').value,p:Q.p,s:document.getElementById('q_s').value,ref:Q.ref||undefined});M.lastP=Q.p;sv();dlg.close();flash(`已記下 ${Q.c}${a.toLocaleString()}`);if(state.tab==='ledger')rLedger()}
 
-else if(d.lfp!==undefined){LF.p=d.lfp;rLedger()}else if(d.lfk!==undefined){LF.k=d.lfk;rLedger()}
+else if(d.lfp!==undefined){LF.p=d.lfp;rLedger()}
 else if(d.xlsx!==undefined)exportXlsx();else if(d.bk!==undefined)backup();
 else if(d.sted!==undefined){const x=STAYS[+d.sted],ex=dlg.querySelector('.ex');if(ex)ex.insertAdjacentHTML('beforebegin',`<label>訂房編號</label><input id="f_sb" value="${esc(x.bk||'')}"><label>地址／交通資訊</label><input id="f_sad" value="${esc(x.addr||'')}" placeholder="例如：地鐵大通站步行 3 分">`)}
 else if(d.stsave!==undefined){const i=+d.stsave,sb=document.getElementById('f_sb'),sa=document.getElementById('f_sad');if(sb&&sa){STAYS[i].bk=sb.value.trim();STAYS[i].addr=sa.value.trim();M.sn[i]={...(M.sn[i]||{}),bk:STAYS[i].bk,addr:STAYS[i].addr};sv();renderStays()}}});
