@@ -1773,9 +1773,11 @@ const pkCat=t=>{for(const c in PKT)if(PKT[c].includes(t))return c;const r=[[/外
    if(!M.stx.x1226){M.stx.x1226=1;
      const caf=M.exp.find(x=>x.id==='17000000100001');if(caf&&caf.tmp&&caf.a===13860){caf.n='女僕咖啡廳 めいどりーみん';if(caf.p==null){caf.p=0;caf.s='both'}delete caf.tmp}
      [['儲值（12/18 刷卡）',2864,'NT$','交通','2026-12-19',0,'self'],['天狗山纜車',4000,'¥','交通','2026-12-20',0,'both'],['禪 壽喜燒（晚餐）',4279,'NT$','飲食','2026-12-23',0,'both'],
-      ['札幌站商場（豬豬付，待確認分法）',2216,'NT$','購物','2026-12-23',null,null],['札幌站商場（豬豬付，待確認分法）',68,'NT$','購物','2026-12-23',null,null],['松本清（豬豬付，待確認分法）',2405,'NT$','購物','2026-12-24',null,null],
-      ['GO 計程車（豬豬付，待確認分法）',409,'NT$','交通','2026-12-25',null,null],['札幌站商場（豬豬付，待確認分法）',225,'NT$','購物','2026-12-25',null,null]
+      ['札幌站商場',2216,'NT$','購物','2026-12-23',0,'self'],['札幌站商場',68,'NT$','購物','2026-12-23',0,'self'],['松本清',2405,'NT$','購物','2026-12-24',0,'self'],
+      ['GO 計程車',409,'NT$','交通','2026-12-25',0,'self'],['札幌站商場',225,'NT$','購物','2026-12-25',0,'self']
      ].forEach(([n,a,c,k,d,p,s],i)=>{const id='17000000200'+String(i+1).padStart(3,'0');if(M.exp.some(x=>x.id===id||(x.a===a&&x.c===c&&!x.tmp)))return;M.exp.push({id,n,a,c,k,d,p,s})})}
+   /* 開發版先前載入過的舊文字 → 改成直接選付款人 */
+   M.exp.forEach(x=>{if(/^17000000200/.test(x.id)&&/（豬豬付，待確認分法）$/.test(x.n)){x.n=x.n.replace(/（豬豬付，待確認分法）$/,'');if(x.p==null){x.p=0;x.s='self'}}});
   M.exp.forEach(x=>{if(!M.cats.some(c=>c.n===x.k))M.cats.push({n:x.k,e:'🏷️'})});
   applyCats();sv();
 })();
