@@ -1769,6 +1769,13 @@ const pkCat=t=>{for(const c in PKT)if(PKT[c].includes(t))return c;const r=[[/外
   if(!M.stx.l198){M.stx.l198=1;M.pk=M.pk||[];const MP={"保暖內衣": "保暖內衣（發熱衣 3–4 件）", "發熱衣": "保暖內衣（發熱衣 3–4 件）", "手套、帽子、圍巾": "毛帽、圍巾、耳罩", "毛帽": "毛帽、圍巾、耳罩", "圍巾": "毛帽、圍巾、耳罩", "保暖手套": "防水手套＋觸控手套", "保暖褲": "發熱褲 2–3 件", "防滑雪靴或鞋套": "防滑雪靴", "睡衣": "睡衣（可不帶，飯店有）", "常備藥": "常備藥品", "腸胃藥": "胃藥", "牙刷牙膏": "牙膏", "保濕乳液": "乳液", "厚外套": "厚外套（上飛機直接穿）", "毛衣或刷毛": "毛衣或刷毛 2 件", "內衣褲": "內衣褲 9 套", "羊毛襪": "羊毛襪 4 雙＋一般襪 5 雙"},DL=["轉接頭", "網卡或 eSIM", "租車駕照＋日文譯本（12/24）", "泡湯用毛巾（豐平峽要自備）"];const has=t=>M.pk.some(x=>x.t===t);const out=[];M.pk.forEach(x=>{if(!x.d&&DL.includes(x.t))return;const n=MP[x.t]||x.t,o=out.find(y=>y.t===n)||(n!==x.t&&M.pk.find(y=>y!==x&&y.t===n));if(o){if(x.d)o.d=true;return}if(n!==x.t){x.t=n;x.c=pkCat(n)}out.push(x)});M.pk=out;PKC.forEach(c=>PKT[c].forEach(t=>{if(!has(t))M.pk.push({t,d:false,c,w:2})}))}
   /* v19: 已訂位、到店付款的餐費 → 暫定記帳（每筆只加一次，可刪；兩支手機產生的 id 相同，不會重複） */
   [['女僕咖啡廳 めいどりーみん（現場付）',13860,'2026-12-24'],['にくまる 燒肉（預估 ¥11,000–15,400）',13200,'2026-12-24']].forEach(([n,a,d],i)=>{const id='17000000100'+String(i+1).padStart(3,'0'),f='r'+i;if(M.stx[f])return;M.stx[f]=1;if(M.exp.some(x=>x.id===id))return;M.exp.push({id,n,a,c:'¥',k:'飲食',d,p:null,s:null,src:'resv',tmp:true})});
+   /* v19.23: 使用者 12/26 提供的實際消費（每筆只加一次；id 固定，兩支手機不會重複；已手動記過同金額就不加）。p:null＝未分配，不進結算 */
+   if(!M.stx.x1226){M.stx.x1226=1;
+     const caf=M.exp.find(x=>x.id==='17000000100001');if(caf&&caf.tmp&&caf.a===13860){caf.n='女僕咖啡廳 めいどりーみん';if(caf.p==null){caf.p=0;caf.s='both'}delete caf.tmp}
+     [['儲值（12/18 刷卡）',2864,'NT$','交通','2026-12-19',0,'self'],['天狗山纜車',4000,'¥','交通','2026-12-20',0,'both'],['禪 壽喜燒（晚餐）',4279,'NT$','飲食','2026-12-23',0,'both'],
+      ['札幌站商場（豬豬付，待確認分法）',2216,'NT$','購物','2026-12-23',null,null],['札幌站商場（豬豬付，待確認分法）',68,'NT$','購物','2026-12-23',null,null],['松本清（豬豬付，待確認分法）',2405,'NT$','購物','2026-12-24',null,null],
+      ['GO 計程車（豬豬付，待確認分法）',409,'NT$','交通','2026-12-25',null,null],['札幌站商場（豬豬付，待確認分法）',225,'NT$','購物','2026-12-25',null,null]
+     ].forEach(([n,a,c,k,d,p,s],i)=>{const id='17000000200'+String(i+1).padStart(3,'0');if(M.exp.some(x=>x.id===id||(x.a===a&&x.c===c&&!x.tmp)))return;M.exp.push({id,n,a,c,k,d,p,s})})}
   M.exp.forEach(x=>{if(!M.cats.some(c=>c.n===x.k))M.cats.push({n:x.k,e:'🏷️'})});
   applyCats();sv();
 })();
